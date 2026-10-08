@@ -86,3 +86,8 @@
 - 使用者決策：先寫清官方公式，再找優化切入點；減少盲目訓練。已查證總公式與未定義細節，見 [`docs/SCORING.md`](docs/SCORING.md)。先補齊 scoring contract，再做最小幾何消融。
 
 - 2026-10-08：三份模態探測提交已準備並重新格式驗證，1,392 keys 全涵蓋；尚未上傳。步驟、限制與 hashes 見 `docs/PROBES.md`。
+
+## IR→EO 轉移試驗（2026-10-08）
+- 依使用者要求做無訓練、annotation-only 短版 CPU 對照。`src/check_ir_transfer.py`／[`docs/IR_TRANSFER.md`](docs/IR_TRANSFER.md)。GT hotspot＋GT EO 面板候選，非模型成果／官方分數。
+- 1,016 對可評估（非凸 polygon 30 對明確排除）。原座標轉移 TP=0；panel-bbox 粗對齊 threshold .25，全體P=.495/R=.606，但 scene val 只有9 crack，TP1/FP128。不能直接複製進提交。下一步精確配準診斷或 OOF 場景融合；不以此結果調threshold。
+- test 異常比例未知，不假設與train相同；訓練集約98%正常指的是單片面板，不是整張圖片。

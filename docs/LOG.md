@@ -111,3 +111,7 @@
 - direct CPU smoke job 成功建立但 NodeAffinity 無可排程節點，已刪除。H100 no-queue direct job 回覆 insufficient GPU quota。最後 workload 空，GPU未占用。
 - 規格改 H100 且 queue=false，避免配額不足時留下待執行任務；對此叢集 CPU-only scheduling 不可用。
 - 研究產物在 `research_notes/太陽能 面板 核心分割 計畫審查/`，報告在 `reports/太陽能 面板 核心分割 計畫審查.md`；依來源修正 PLAN/literature，未將假設當實測。
+
+### 16. IR→EO annotation-only transfer（2026-10-08）
+- 使用者要求試用IR複製EO；Mac CPU完成短版JSON幾何對照，無模型／訓練／test修改。結果與oracle限制見 `IR_TRANSFER.md`。1,016對，30非凸pair排除；scene val僅9 crack。
+- 原座標TP0；粗bbox對齊P.495/R.606（全體）、valTP1/FP128。直接複製暫排除，不能推論精確配準或輔助融合也無效。
