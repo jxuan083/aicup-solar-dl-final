@@ -1,0 +1,97 @@
+# 工作紀錄（時間順序）
+
+每筆記錄：做了什麼 → 為什麼 → 結果 → 決策。數字都可由對應腳本重現。
+
+---
+
+## 2026-10-08
+
+### 1. 初步 EDA（`eda/visualize.py`，圖 01–08）
+- 做了什麼：統計類別數、每張面板數、物件大小、瑕疵位置、train vs test 像素分布、抽樣疊框。
+- 結果：
+  - EO：solar_panel 29,553、crack 352；IR：solar_panel 26,257、hotspot 444。
+  - 有 crack 的 EO 影像 258 張（25%），有 hotspot 的 IR 428 張（41%），兩者皆有 214 張。
+  - 背景都被塗黑（EO 約 50–58% 像素為黑）→ 像素統計改為只算面板區域。
+  - test EO 面板較亮（train 132.7 vs test 152.1）。
+  - **test IR 有 200/696 張偽色熱像，train 0 張**（飽和度門檻 30）。
+- 決策：偽色 IR 列為最大 domain shift。
+
+### 2. 讀取競賽規則（`9_16_train_set/make_submission.py`、競賽頁）
+- 提交格式：`{"test/EO/image/test_001.jpg": [{"label", "points", "reason"}]}`；沒有 confidence 欄位 → 多送的框都算進 Precision 分母。
+- 評分：`0.7·F1_TIoU + 0.3·F1_TEXT`；TIoU 會懲罰框太鬆或太緊；文字只算已配對的異常。
+- 「最後一次提交計分」→ 最後幾天不能交實驗版。
+- 驗證「瑕疵框是否等於整片面板」：瑕疵面積／同圖面板面積中位數 EO 1.05、IR 0.98；99% 以上是 4 點。→ 任務本質是面板偵測＋逐片分類。
+
+### 3. 文獻調查（詳見 `docs/literature.md`）
+- 太陽能板：CVPRW 2025 Corley et al.（先偵測面板再判瑕疵的 cascade）、IEEE Access 2025 Pinho et al.（RGB＋熱像 early fusion）、arXiv 2512.06504（對色表不敏感的熱像特徵）、REVL-PV。
+- 評分：TIoU 原論文公式已取得並實作。
+- IEEE VIS 2025：Embedding Atlas、AttributionScanner、VISTA、VisMoDAl、DifficultyEyes、OW-CLIP（另一堂視覺化課也可用）。
+- 偵測方法：SAM3 vs YOLO11（YOLO 找得到但邊界不貼，嚴格 IoU 下掉 48–50 點）、SAM 3、SAMRefiner、DPText-DETR、DBNet++。
+
+### 4. 影像 embedding 分析（`eda/embed.py`、`eda/embed_plot.py`、`eda/nn_examples.py`，圖 09–11）
+- 做了什麼：DINOv2-small（CLS＋平均 patch，L2 normalize）→ 各模態分別做 UMAP；計算每張影像的最近鄰相似度。
+- 卡關：網路約 190 KB/s，torch 127 MB 下載中途遇到 DNS 失敗；第二次漏裝 pillow。最後成功。
+- 結果：
+  - train 內最近鄰相似度中位 EO 0.987／IR 0.975；>0.95 的比例 EO 98%、IR 75%。
+  - test→train 只有 EO 0.904／IR 0.864；test 在 train 有 >0.95 近重複的只有 14%／11%。
+  - 檔名順序是打亂的，相鄰編號不是連拍。
+  - 一開始隨機抽的範例剛好抽到 train 最不像的 5%，造成誤解 → 改成取第 25／50／75 百分位的典型例子。
+- 決策：驗證集必須依場景分組（GroupKFold）。
+
+### 5. 標註與遮罩的關係（`eda/label_coverage.py`）
+- 做了什麼：把所有 GT polygon 畫成遮罩，跟影像的黑色區域比對。
+- 結果：框外像素 100% 純黑（≤10），框內純黑 EO 0%、IR 約 0.1%。前景沒被框到的比例 0%。
+- 決策：主辦方是依 GT 塗黑背景 → 非黑區域≈答案範圍 → 外緣可直接貼齊。風險：主辦方可能更換資料集，所以 pipeline 要兩種情況都能跑；技術報告須如實說明。
+
+### 6. Polygon 統計與白話報告（`eda/polygon_stats.py`、`eda/report.py`，圖 13–16、`eda/report.html`）
+- 結果：
+  - 頂點數：4 點 99.1%（EO）／99.2%（IR）；非 4 點多為邊上多一點或貼邊被切。
+  - 位置：正常面板集中畫面中央；瑕疵集中在少數位置（EO crack 有 35% 落在右上格）。
+  - 近拍 vs 遠拍（>40 片／張）：EO 近拍 797 張、遠拍 249 張；**EO 遠拍 0 個 crack**；IR 遠拍有 187 個 hotspot。
+  - 75% 面板長邊水平，傾斜多在 3° 內。
+- 修正：第一版面積直方圖在 log bin 上用 density，會壓扁大面板 → 改成「佔該類 %」；傾斜角 0°／180° 同方向 → 改成方向＋偏離角。
+- 使用者回饋「圖表不清晰」→ 改做單頁報告（每段一句結論＋九宮格／長條／實例照片）。
+
+### 7. 本地評分器（`src/evaluate.py`）
+- 實作：TIoU 依 Liu et al. 2019；一對一貪婪配對、需同類別、IoU<0.5 記 0；輸出 micro、macro、分模態 micro／macro。
+- Sanity：GT vs GT 0.998（GT 本身相鄰框有微小重疊被 Ot 罰）；角點抖動 σ=2px → micro 0.858；σ=5px → 0.681；只交完美正常面板 → micro 0.991、macro 0.333、分模態 macro 0.499。
+- 結論：貼合度極敏感，這也解釋了 baseline 0.65 與第一名 0.88 的差距。
+
+### 8. 無模型 mask baseline（`src/mask_baseline.py`）
+- 方法：非黑（max channel >10）4-連通塊 → approxPolyDP 找 4 角 → 每邊用最小平方法重擬合直線、相鄰邊求交 → 往外推 0.5 px（像素中心 → 邊界）。
+- 先量：EO 有 52.4%、IR 有 32.7% 的 GT 面板本身就是一個獨立連通塊（IoU>0.9）；平均每塊含 1.7／2.0 片。
+- 結果（train 全部）：micro 0.533、macro 0.179；EO solar_panel R 0.505 P 0.842；IR R 0.321 P 0.630。配對到的面板平均 TIoU ≈0.96。
+- Bug：近乎平行的邊求交點會飛出去，test_222 出現超出範圍的座標 → 加上「修正後的角離原近似角太遠就退回」＋座標夾在影像內。
+
+### 9. 規則探測提交（`src/make_probes.py`）
+- 目的：官方沒公布類別怎麼合併、EO/IR 是否分開 → 用能事先算出分數的提交反推。
+- probe1（全部只交 solar_panel）預估：micro 0.373／macro 0.125／分模態 micro 0.366／分模態 macro 0.185。
+- probe2（只交 EO）預估：0.281／0.095／0.219／0.110。
+- 兩份都通過官方 `--check`。`test_images.csv` 由程式依 test 資料夾產生（官方檔未取得）。
+- 狀態：待使用者上傳。
+
+### 10. 公開排行榜觀察
+- 2026-10-08 Public 第一名 0.8768。反推：若文字分 0.85 → 定位分約 0.889；文字分 1.0 → 定位分至少 0.824。
+- 推論（未證實）：較可能是 micro 混算；第一名可能也利用了黑色遮罩貼齊。
+
+### 11. 場景分組切分（`src/prepare_yolo.py`）
+- v1：相似度 >0.95 的連通分量 → 鏈式串接，最大群 365 張（35%），val 只剩遠拍、0 個 crack。✗
+- v2：average linkage、cut 0.08 → 192 群，但 val→train 相似度 0.967，比 test（0.90）簡單太多。✗
+- 掃 cut 0.08／0.12／0.15／0.2／0.25：瑕疵集中在少數大場景，「val 難度接近 test」與「各 fold crack 平均」無法兼得。
+- 採用：**cut 0.12、StratifiedGroupKFold（依近拍/遠拍×有無 crack×有無 hotspot 分層）、fold 0 當 val**。81 個場景；val 265 張；val→train 相似度 EO 0.927／IR 0.891（test 0.904／0.864）；val crack 只有 9 → 瑕疵分類器之後改用 5-fold OOF。
+- iCloud 資料夾刪除不穩定 → 訓練資料改放 `~/work/aicup2026_solar/`。
+
+### 12. YOLO11-seg 面板模型（`src/train_seg.py`、`src/infer_seg.py`）— 已暫停
+- 設計：單一類別 panel、imgsz 1024；推論時每個實例與非黑連通塊取交集再擬合四邊形；偽色 IR 先轉灰階。
+- Smoke test（5% 資料、1 epoch）：**101 s/it，記憶體 26.8 GB > M5 24 GB 而 swap**。原因：`mask_ratio=2`＋`overlap_mask=False` 在遠拍圖（約 90 片／張）每片都配高解析 mask。驗證時出現大量 NMS 超時警告。
+- 修正：改回 `mask_ratio=4`、`overlap_mask=True`、`deterministic=False`（MPS 無 deterministic 實作）→ 約 6 s/it，每 epoch 約 20 分鐘。
+- 啟動 25 epoch（預估 9 小時），跑到第 1 epoch 9% 時依使用者指示停止。
+
+### 13. 方法檢討 → 改走 DBNet 式「核心＋擴張」
+- YOLO 實例分割的問題：
+  1. 問題定義錯：外緣已由遮罩給定，只缺相鄰面板的分界線，卻讓模型重新找每片面板且 mask 粗糙。
+  2. 遠拍約 90 片小物件正是 YOLO 弱項（NMS 超時、記憶體爆）。
+  3. 回饋迴圈 9 小時，且沒先量方法上限。
+  4. M5 訓練太慢。
+- 新方案：U-Net 語意分割預測「內縮的面板核心」→ 每個核心連通塊＝一片面板（無數量上限、無 NMS）→ watershed 擴張且限制在非黑區域內（外緣自動貼齊）→ 擬合四邊形。這是場景文字偵測（TIoU 的發源領域）處理緊貼物件的標準做法（DBNet／PSENet 類）。
+- 下一步：先跑「理想上限」實驗（GT 內縮核心＋watershed），上限接近 1 才開始訓練。

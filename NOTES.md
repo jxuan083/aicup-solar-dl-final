@@ -1,44 +1,63 @@
-# AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記
+# AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記（總覽）
 
-競賽頁：https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699
-提交截止 2026-12-04 23:59（每日 3 次，以最後一次有效提交計 Private）。報名截止 11-16。
+> 這份是「目前狀態」。完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
+> 最後更新：2026-10-08
 
-## 評分
-Score = 0.7·F1_TIoU + 0.3·F1_TEXT（BERTScore-F1，只算已配對的異常實例）。Baseline 0.6523。
-類別整合方式、EO/IR 是否分開算：官方 evaluation kit 未公布 → 用探測提交確認（見下）。
+## 競賽基本資訊
+- 競賽頁：https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699
+- 時程：報名截止 2026-11-16；結果提交 2026-09-30 ～ **2026-12-04 23:59**；12-09 公布 Private；12-09～12-16 交報告與程式碼（須能在 Colab 重現）。
+- 提交：每日 3 次；Public／Private 共用；**以截止前最後一次有效提交計 Private**（不取最高分）。
+- 規則重點：可用外部資料／預訓練模型（報告須寫名稱、來源、授權、用途）；**禁止人工標註或修改測試資料與預測**；隊伍 1–5 人。
+- 評分：`Score = 0.7·F1_TIoU + 0.3·F1_TEXT`；Baseline 0.6523；2026-10-08 Public 第一名 0.8768。
+  - F1_TIoU：TIoU（Liu et al., CVPR 2019），涵蓋 Normal 與異常類別；類別整合方式、EO/IR 是否分開 → 官方 kit 未公布。
+  - F1_TEXT：BERTScore-F1，只算已配對的異常實例；模型與正規化方式未公布。
 
-## 已確認的資料事實（EDA，`eda/`）
-- 瑕疵框＝整片面板；99% 框是 4 點。
-- **黑色背景＝所有 GT polygon 聯集以外**（train 驗證：框外 100% 純黑）→ 非黑區域即答案範圍。
-- train 內近重複極多（最近鄰相似度中位 0.987），test→train 僅 0.90 → CV 必須依場景分組。
-- 照片分近拍（每張 5–10 片）與遠拍（約 90 片）；EO 遠拍 0 個 crack。
-- test IR 有 200/696 張偽色熱像，train 全灰階。
+## 資料（`9_16_train_set/`, `9_30_test_set/`）
+- train 1,046 對 EO（1920×1080）＋ IR（640×512），LabelMe polygon；test 696 對，無標註。EO 與 IR 視野不同、像素不對齊。
+- 類別：`solar_panel`（正常）／`crack`（只在 EO）／`hotspot`（只在 IR）；異常附中文 `reason`。
 
-## 本地評分器（`src/evaluate.py`）
-TIoU 依 Liu et al. CVPR 2019 實作，輸出 micro / macro / 分模態 四種假設。
-Sanity：GT vs GT 0.998；角點抖動 σ=2px → micro 0.858，σ=5px → 0.681（貼合度極敏感）。
+## 已確認的關鍵事實
+| # | 事實 | 證據 | 影響 |
+|---|---|---|---|
+| 1 | 瑕疵框＝整片面板（面積比同圖面板中位數 ≈1.0），99.1–99.2% 框是 4 點 | `eda/polygon_stats.py`、圖 13 | 任務＝面板偵測＋逐片分類 |
+| 2 | **黑色背景＝所有 GT polygon 聯集以外**（框外 100% 純黑） | `eda/label_coverage.py` | 外緣可直接用遮罩貼齊 |
+| 3 | 所有可見面板都有標，含被切到的半片（碰邊 EO 7%、IR 15%） | 同上 | 要全部框 |
+| 4 | train 內近重複極多（最近鄰相似度中位 EO 0.987／IR 0.975），test→train 只有 0.904／0.864 | `eda/embed_plot.py`、圖 10–11 | 隨機切 val 會高估 → 依場景分組 |
+| 5 | 照片分近拍（5–10 片）與遠拍（約 90 片，單片 0.2%）；**EO 遠拍 22,496 片面板中 0 個 crack** | `eda/report.py` | 小面板要高解析度；EO 遠拍可考慮直接判無 crack（需驗證） |
+| 6 | 瑕疵極少：crack 352／hotspot 444，約佔 1–2%；位置集中在少數場景 | 圖 01、14 | 需不平衡處理、位置增強 |
+| 7 | EO crack 肉眼放大仍難辨，83% 有 crack 的 EO 對應 IR 有 hotspot | 圖 16、01 | EO 判斷要融合 IR |
+| 8 | test IR 有 **200/696 張偽色熱像**，train 0 張 | 圖 08 | 推論前轉灰階或色表反查 |
+| 9 | reason 是範本改寫（EO 49 種、IR 80 種） | `eda/visualize.py` | BERTScore medoid 搜尋 |
+| 10 | 角點偏 2px → micro TIoU 掉到 0.858；偏 5px → 0.681 | `src/evaluate.py` sanity | **貼合度是最大分數槓桿** |
 
-## 版本紀錄
-| 版本 | 方法 | train micro | train macro | 備註 |
+## 程式碼地圖
+| 檔案 | 用途 |
+|---|---|
+| `src/evaluate.py` | 本地 TIoU F1 評分器（micro／macro／分模態四種假設） |
+| `src/mask_baseline.py` | 無模型 baseline：非黑連通塊 → 擬合 4 點 |
+| `src/make_probes.py` | 產生規則探測提交＋各假設預估分數 |
+| `src/prepare_yolo.py` | 場景分群（DINOv2＋average linkage）＋ StratifiedGroupKFold ＋ YOLO-seg 資料集 |
+| `src/train_seg.py` / `src/infer_seg.py` | YOLO11-seg 面板模型訓練／推論（已暫停，見下） |
+| `eda/*.py` | EDA 與視覺化；`eda/report.html` 為白話報告頁 |
+| `9_16_train_set/make_submission.py` | 官方格式檢查（需 `9_30_test_set/test_images.csv`，由 `make_probes.py` 產生） |
+
+本機工作目錄（不進 iCloud、不進 git）：`~/work/aicup2026_solar/`（YOLO 資料集、runs、權重、訓練 log）。
+
+## 版本與分數
+| 版本 | 方法 | 評估集 | micro | macro | 備註 |
+|---|---|---|---|---|---|
+| mask_baseline v0 | 非黑連通塊 → 4 點擬合，全標 solar_panel | train 全部 | 0.533 | 0.179 | 配對到的面板平均 TIoU ≈0.96；EO 52%、IR 33% 面板是獨立連通塊 |
+
+## 提交紀錄
+| 日期 | 檔案 | 內容 | 預估（micro／macro／分模態 micro／分模態 macro） | Public 實際 |
 |---|---|---|---|---|
-| mask_baseline v0 | 非黑連通塊 → 4 點擬合，全標 solar_panel | 0.533 | 0.179 | EO 52%、IR 33% 面板是獨立連通塊；配對到的平均 TIoU≈0.96 |
+| 待上傳 | `submissions/probe1_mask_panels_all.json` | mask baseline，EO＋IR，只有 solar_panel | 0.373／0.125／0.366／0.185 | （待填） |
+| 待上傳 | `submissions/probe2_mask_panels_EO_only.json` | 同上但 IR 全空 | 0.281／0.095／0.219／0.110 | （待填） |
 
-## 探測提交（確認計分規則）
-預估總分（0.7×定位，無瑕疵→文字 0；train 估計）：
-
-| 假設 | probe1 全部 | probe2 只 EO |
-|---|---|---|
-| micro（全部混算） | 0.373 | 0.281 |
-| macro（三類平均） | 0.125 | 0.095 |
-| 分模態後平均 micro | 0.366 | 0.219 |
-| 分模態後平均 macro | 0.185 | 0.110 |
-
-判讀：probe1 分辨 micro vs macro；probe2 分辨 EO/IR 是否分開算。
-實際 Public 分數：probe1 = （待填）、probe2 = （待填）
-
-## 下一步
-1. 依探測結果確定評分器的主要指標。
-2. 切開黏在一起的面板：instance segmentation（YOLO11-seg + SAHI），外緣再用黑色邊界貼齊。
-3. 瑕疵分類器（面板拉正裁切；EO 參考同組 IR）。
-4. reason：BERTScore medoid 搜尋。
-5. 依場景分組的 GroupKFold。
+## 下一步（依優先順序）
+1. **理想上限實驗**：用 GT 內縮核心＋限制在非黑區域內的 watershed＋擬合四邊形，量這條路的 TIoU 上限。
+2. 若上限接近 1：訓練 DBNet 式「面板核心」語意分割（U-Net，512 切塊）取代 YOLO 實例分割。
+3. 上傳 probe1／probe2，依分數確定類別整合方式。
+4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
+5. reason：用 BERTScore 搜尋各類別最佳句。
+6. 訓練改到 Colab／GPU（審查也要求 Colab 可重現）。
