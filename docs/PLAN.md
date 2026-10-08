@@ -110,3 +110,5 @@ EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fus
 
 - 2026-10-08：依原始文獻與評分器靜態審查修訂：P2 拆 A/B/C 與核心擾動；P1 不再以 probes 唯一確認規則；純定位／class-aware 評分分開，歷史分數附版本。灰階不視為溫度還原，EO／IR 優先 OOF 場景 late fusion；文字改折外驗證，降低未重現論文性能數字的證據權重。全部為研究與待驗建議，沒有新增實測。
 - 2026-10-08：遠端啟動受阻：空 allocation／usage 不代表有 H100 配額，H100 no-queue 回覆 insufficient GPU quota；資料上傳 finalize 被 upstream rejected。程式與 spec 已準備，尚無 oracle 分數；詳見 CLOUD.md。
+
+- 2026-10-08：依使用者決策，第一步改為官方公式／scoring contract 查證與切入點分析，見 `SCORING.md`；配對與 aggregation 不用代理實作補成官方規格。訓練由可驗證的具體假設驅動。

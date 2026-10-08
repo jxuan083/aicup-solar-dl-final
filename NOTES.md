@@ -80,3 +80,6 @@
 - `src/evaluate.py` 是近似代理，與 TIoU 作者程式不完全一致；歷史分數不當成官方分數。既有 CLI 的 gt∩dt 自動篩選可能忽略漏圖片，待修；oracle 使用全部 val keys。
 - 偽色 RGB→灰階（含後續 rank）不保證熱順序；先做色表增強消融，確認 LUT 才反查。EO／IR 優先 OOF 場景 late fusion，逐片融合須先驗證配準與 FoV。
 - 文字 medoid 需折內選、折外驗證；部分文獻性能／資料集相容性不足，已在 literature 降權。以上是研究回饋，沒有新增實測。
+
+## 優先順序調整（2026-10-08）
+- 使用者決策：先寫清官方公式，再找優化切入點；減少盲目訓練。已查證總公式與未定義細節，見 [`docs/SCORING.md`](docs/SCORING.md)。先補齊 scoring contract，再做最小幾何消融。
