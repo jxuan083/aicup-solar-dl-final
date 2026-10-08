@@ -101,3 +101,13 @@
 - `zb v0.1` macOS arm64 已安裝並通過 SHA256 校驗；登入/API 正常，GPU 類型為 h100。
 - 官方 CLI 文件確認：`-w` 等到 RUNNING；任務完成須用 `zb wait NAME --for SUCCEEDED`。`workdir` 唯讀、上限 1 GiB，預設 `.gitignore` 會排除原始資料。
 - 新增 `docs/CLOUD.md` 記錄資料 volume、可寫工作目錄與 outputs 回收流程。尚未建立 volume、上傳資料或啟動運算；下一步仍是 P2 理想上限實驗。
+
+### 15. 遠端 oracle 準備與啟動失敗（2026-10-08）
+- 使用者授权：無人在用時上傳執行；另要求研究計畫並記錄回饋。租戶 workload 一開始為空，其他租戶不可見。
+- 新增 `src/oracle_core.py`：場景分組 val 265 對、GT 二值核心 CC、兩種 watershed、三種 shrink ratio；所有 label collapse 為 panel，明確是幾何上限，不是分類／文字模型結果。
+- 程式不透過 evaluate.py CLI 的 gt∩dt 自動篩選，明確以全部 val keys 評分，避免漏圖片被忽略；既有 evaluator 仍為近似，待官方 kit。
+- 本機只 AST 語法檢查與 CLI dry-run，未跑資料分析／評分；遠端 synthetic test 和全 val 尚未跑。
+- 新建 5 GB data volume；volume put 538.30 MiB 與 workdir snapshot 538.42 MiB 上傳皆在 finalization 遭 upstream 拒絕。
+- direct CPU smoke job 成功建立但 NodeAffinity 無可排程節點，已刪除。H100 no-queue direct job 回覆 insufficient GPU quota。最後 workload 空，GPU未占用。
+- 規格改 H100 且 queue=false，避免配額不足時留下待執行任務；對此叢集 CPU-only scheduling 不可用。
+- 研究產物在 `research_notes/太陽能 面板 核心分割 計畫審查/`，報告在 `reports/太陽能 面板 核心分割 計畫審查.md`；依來源修正 PLAN/literature，未將假設當實測。

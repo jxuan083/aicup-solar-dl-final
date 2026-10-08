@@ -63,3 +63,13 @@
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
 5. reason：用 BERTScore 搜尋各類別最佳句。
 6. 運算使用 zCLOUD H100；Colab 用於最終可重現驗收。
+
+## zCLOUD 執行狀態（2026-10-08）
+- 已準備 `src/oracle_core.py`、`.zbignore`、`cloud-oracle.yaml`。實驗只量幾何定位：GT/預測類別均視為 panel，GT 核心先合併成二值再找連通塊，不保留 GT instance ID。
+- 265 對場景分組 val；比較 r=0.4/0.6/0.8 × flat/distance watershed、同 val mask baseline 與 GT direct ceiling。輸出每圖分數／最差 20 圖／missing core 等診斷。
+- **實驗尚未執行，沒有分數。** Python 語法及 CLI spec dry-run 通過；synthetic touching-panel checks 設為遠端執行前檢查，尚未運行。
+- 一開始租戶工作負載為空。`zb gpus -o json` 的 allocation/usage 均為空物件；h100 PER NODE=8 不是帳號可用配額。
+- `aicup-solar-data` volume（5 GB）建立成功、Bound。`volume put` 與 workdir snapshot 都上傳到暫存區 100%，但後續 API 被 upstream 拒絕；**無法確認資料已成功安裝到 volume**。
+- 無上傳的 CPU smoke job 可建立，但所有節點 NodeAffinity 排程失敗；已刪除。H100 `--no-queue` 啟動直接回覆 **insufficient GPU quota**，沒有建立 job。
+- 最後 `zb status -o json` 為空；沒有留下運算中的 workload。volume 保留，平台回報 allow_delete=false，未嘗試刪除。
+- 下一步：在平台確認此租戶 GPU allocation（或登入有配額的租戶），排除上傳 finalization 的 upstream rejection，再執行 oracle。沒有改在本機跑。

@@ -2,7 +2,7 @@
 
 決策日期：2026-10-08。來源：使用者要求基本上不要本地跑。
 
-EDA、評分、上限實驗、訓練與推論預設遠端執行。本機只編輯、送出任務、取回與查看結果。沒有 GPU 時保留 queued 狀態或回報，不自動改用本機。下列是操作準備文件，尚未建立 volume 或執行 job。
+EDA、評分、上限實驗、訓練與推論預設遠端執行。本機只編輯、送出任務、取回與查看結果。沒有 GPU 時保留 queued 狀態或回報，不自動改用本機。下列為操作流程；最新實際狀態見文末。資料傳輸與運算尚未成功完成。
 
 ## 已確認
 
@@ -62,3 +62,24 @@ zb down solar-experiment
 ```
 
 名稱使用實際 job 名稱。`zb pull` 單次上限 5 GB；大產物另用持久 volume／S3。互動 box 的 `/tmp` 不持久，離開前將產物複製回資料 volume；正式實驗優先用有 outputs mount 的 job。TTL 到期會清除工作負載，時間需涵蓋啟動、安裝與實驗。
+
+## 實際狀態與恢復入口（2026-10-08）
+
+- 已建立 `aicup-solar-data` 5 GB volume（Bound），不能再次照上方範例 create；上傳後續步驟失敗，先不要假設資料完整。
+- CLI 兩条傳輸路徑（volume put / workdir）皆上傳 100% 後 upstream rejected。此問題需由平台回應或能成功的 transfer route 排除，不用重複無限重傳。
+- CPU-only smoke job 在此叢集無符合 affinity 的節點，已刪除；目前只能嘗試有配額的 GPU workload。
+- H100 direct launch 回覆 insufficient GPU quota；CLI 的 gpus model table 無法證明租戶有可用 allocation。
+- oracle code 語法及 spec dry-run 通過，實驗與 synthetic checks 未運行；沒有本機 fallback。
+- `.zbignore` 目前特別包含 train 和 split，排除 test/embeddings/產物／env，供第一輪 snapshot（約 538 MiB）；它取代 `.gitignore`，所以正式 inference 需要調整。
+
+配額與上傳問題解決後，在 Final 根目錄：
+
+```bash
+zb launch cloud-oracle.yaml
+zb logs -f solar-oracle-1008
+zb wait solar-oracle-1008 --for SUCCEEDED
+zb pull solar-oracle-1008 ./outputs/solar-oracle-1008
+zb down solar-oracle-1008
+```
+
+這份 job 有 3 小時 TTL、queue=false、不啟動本機計算。程式只讀唯讀 `/workspace`；結果寫 `/outputs/oracle`，套件清單在 `/outputs/environment.txt`。
