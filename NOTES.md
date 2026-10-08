@@ -1,6 +1,6 @@
 # AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記（總覽）
 
-> 這份是「目前狀態」。完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
+> 這份是「目前狀態」。計畫（目標、架構、階段門檻、時程、風險）在 [`docs/PLAN.md`](docs/PLAN.md)，完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
 > 最後更新：2026-10-08
 
 ## 競賽基本資訊
