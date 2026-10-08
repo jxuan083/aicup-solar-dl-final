@@ -57,11 +57,11 @@
 | 待上傳 | `submissions/probe2_mask_panels_EO_only.json` | 同上但 IR 全空 | 0.281／0.095／0.219／0.110 | （待填） |
 
 ## 下一步（依優先順序）
-1. **理想上限實驗**：用 GT 內縮核心＋限制在非黑區域內的 watershed＋擬合四邊形，量這條路的 TIoU 上限。
+1. **解碼上限實驗**：先 GT raster→擬合隔離量化誤差，再二值核心 CC→watershed；按小面板、碰邊分層並測核心擾動。詳見 `docs/PLAN.md` P2。
 2. 若上限接近 1：訓練 DBNet 式「面板核心」語意分割（U-Net，512 切塊）取代 YOLO 實例分割。
-3. 上傳 probe1／probe2，依分數確定類別整合方式。
+3. 上傳 probe1／probe2 作弱證據；正式規則需官方 kit／主辦方確認，不能用探測分數唯一確定。
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
-5. reason：用 BERTScore 搜尋各類別最佳句。
+5. reason：折內選代表句、折外 BERTScore 驗證，並報 matched-defect coverage。
 6. 運算使用 zCLOUD H100；Colab 用於最終可重現驗收。
 
 ## zCLOUD 執行狀態（2026-10-08）
@@ -73,3 +73,10 @@
 - 無上傳的 CPU smoke job 可建立，但所有節點 NodeAffinity 排程失敗；已刪除。H100 `--no-queue` 啟動直接回覆 **insufficient GPU quota**，沒有建立 job。
 - 最後 `zb status -o json` 為空；沒有留下運算中的 workload。volume 保留，平台回報 allow_delete=false，未嘗試刪除。
 - 下一步：在平台確認此租戶 GPU allocation（或登入有配額的租戶），排除上傳 finalization 的 upstream rejection，再執行 oracle。沒有改在本機跑。
+
+## 計畫研究回饋（2026-10-08）
+- 完整報告：[`reports/太陽能 面板 核心分割 計畫審查.md`](reports/太陽能%20面板%20核心分割%20計畫審查.md)。原始來源紀錄在 `research_notes/太陽能 面板 核心分割 計畫審查/`；已修訂 PLAN／literature。
+- 核心＋watershed 是自訂解碼，不是 DBNet 官方流程。黑色遮罩提供外緣聯集，不保證內部分界；訓練前先把 raster／fitting／核心拓撲／擴張誤差拆開。
+- `src/evaluate.py` 是近似代理，與 TIoU 作者程式不完全一致；歷史分數不當成官方分數。既有 CLI 的 gt∩dt 自動篩選可能忽略漏圖片，待修；oracle 使用全部 val keys。
+- 偽色 RGB→灰階（含後續 rank）不保證熱順序；先做色表增強消融，確認 LUT 才反查。EO／IR 優先 OOF 場景 late fusion，逐片融合須先驗證配準與 FoV。
+- 文字 medoid 需折內選、折外驗證；部分文獻性能／資料集相容性不足，已在 literature 降權。以上是研究回饋，沒有新增實測。

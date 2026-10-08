@@ -11,51 +11,63 @@
 |---|---|---|---|
 | F1_TIoU（定位） | 0.533（train, micro, mask baseline） | ≥ 0.93 | 切開黏住的面板；四角貼合度（偏 2px 就掉到 0.86） |
 | F1_TEXT（文字） | 0（未提交異常） | 盡量接近 BERTScore 上限 | 各類別最佳句；異常要先配對成功才有分 |
-| 異常分類 | 未做 | 依規則權重決定投入 | 若 micro 混算，異常只影響少量定位分＋文字分 |
+| 異常分類 | 未做 | 先建立可信的單模態 baseline | 同時看 class-aware TIoU、異常 recall 與文字配對 coverage |
 
-優先順序原則：**先拿確定的分（貼合度、文字），再拚困難的分（EO crack）**。
+優先順序原則：**先驗證幾何與評分，再建立定位、分類、文字 baseline；依場景外端到端收益安排投入**。
 
 ## 2. 流程架構（目標版本）
 
 ```
-影像 ─┬─ 非黑遮罩（外緣真值）
+影像 ─┬─ 非黑遮罩（現有資料外緣線索，非內部分界真值）
       │
-      ├─ 面板核心分割（U-Net，DBNet 式內縮核心）
-      │       └─ 每個核心連通塊 = 一片面板
+      ├─ 面板核心分割（U-Net，借用 DBNet／PSENet 內縮標籤）
+      │       └─ 二值核心聯集 → CC；需驗證一塊對一片
       │
-      ├─ watershed 擴張（限制在非黑區域內）→ 每片面板的精確區域
+      ├─ watershed 擴張（限制在非黑區域內）→ 每片面板候選區域（精度待 oracle）
       │       └─ 擬合四邊形（逐邊最小平方＋交點）
       │
       ├─ 面板分類（透視校正裁切 → 正常／瑕疵）
-      │       ├─ EO crack：融合同組 IR 的 hotspot 訊號
-      │       └─ IR hotspot：偽色先轉灰階／色表反查
+      │       ├─ EO crack：先單模態，再融合 OOF IR 場景 hotspot 訊號
+      │       └─ IR hotspot：RGB＋色表增強；已確認 LUT 才反查
       │
-      └─ reason：依類別（或子群）輸出 BERTScore 最佳句
+      └─ reason：折內搜尋類別／子群代表句，折外 BERTScore 驗證
 ```
 
-外緣精度來自遮罩、分界線精度來自 watershed、類別來自分類器、文字來自離線搜尋。四個部分可以各自用本地評分器量化、各自改進。
+非黑聯集不提供內部分界，watershed 的定位能力待 P2 驗證。此路線是自訂核心解碼，並非完整 DBNet。分開量化幾何、分類、文字，最後檢查端到端配對 coverage。現有評分器是代理指標，不等於競賽官方 kit。
 
 ## 3. 階段與驗收門檻
 
-每一階段結束都要有本地分數，過了門檻才進下一階段。本地分數一律用 `data/split.json` 的場景分組 val（或 5-fold OOF）。
+每一階段結束都要有遠端計算的離線分數與評分器版本，過了門檻才進下一階段。泛化驗收一律用 `data/split.json` 的場景分組 val（或 5-fold OOF）。
 
 | 階段 | 內容 | 驗收門檻 | 狀態 |
 |---|---|---|---|
-| P0 基礎建設 | EDA、評分器、mask baseline、場景分組切分 | 評分器 sanity 通過；切分 val 難度接近 test | ✅ 完成 |
-| P1 規則確認 | 上傳 probe1／probe2，判讀類別整合與 EO/IR 是否分開 | 實際分數明確落在某一假設附近 | ⏳ 待上傳 |
-| P2 理想上限 | GT 內縮核心＋watershed＋擬合，量方法上限 | 上限 micro ≥ 0.97，否則先修擴張／擬合 | ⏭ 下一步 |
-| P3 面板核心模型 | U-Net（512 切塊、全解析度）預測核心 | val micro TIoU 明顯超越 mask baseline，目標 ≥ 0.90 | |
-| P4 文字 | BERTScore 最佳句搜尋（bert-base-chinese 與多語模型都測） | 對 train reason 的平均 BERTScore 高於中位句 | |
-| P5 異常分類 | 透視校正裁切＋分類器，EO 融合 IR；5-fold OOF 調門檻 | OOF 上 F1 提升且門檻穩定 | |
+| P0 基礎建設 | EDA、代理評分器、mask baseline、場景分組 | 固定 split manifest 全圖分母；sanity／作者程式差異記錄；scene 稽核 | 既有完成；評分修正待遠端核驗 |
+| P1 規則確認 | probe 僅作弱證據；取得官方 kit／明確回覆 | 官方確認配對、類別／模態整合、文字模型與分母 | 待官方確認 |
+| P2 解碼上限 | A GT raster 擬合；B 二值核心 CC；C watershed；分層及擾動 | 指定代理模式定位 F1 ≥0.97；seed recall ≥99.5%、合併／碎裂各 <0.5%（工程目標） | 程式／spec 已準備；尚無遠端結果 |
+| P3 面板核心模型 | U-Net（512 切塊、全解析度）預測核心 | 同版本 val 純定位 F1 ≥0.90；另報 class-aware F1、漏檢與小／border 層 | |
+| P4 文字 | BERTScore 最佳句搜尋（bert-base-chinese 與多語模型都測） | 折內選句、折外高於固定代表句；報模型 hash 與 matched-defect coverage | |
+| P5 異常分類 | 單模態 → OOF IR 場景 late fusion；配準驗收後才 panel fusion | 場景外 PR-AUC／固定 FP recall 提升；折內調門檻；場景不足不強用五折 | |
 | P6 衝分 | 偽色處理、TTA、ensemble、pseudo-label、邊界精修（SAM 系） | 每項都要在 val 上有正向貢獻 | |
 | P7 凍結與交件 | Colab 重現腳本、權重、環境、技術報告 | 乾淨環境從頭跑出相同提交 | |
+
+### P2 實驗拆解（研究建議，尚未產生分數）
+
+A：每片 GT polygon raster→contour→四線擬合，隔離像素座標／擬合誤差；比較 minAreaRect，不預設固定 0.5px 補償。B：`r=0.4/0.6/0.8` 內縮後合成二值 union，再做 CC；不得把 GT instance ID 送入解碼。比較原解析度／1/4 stride 與空核心 fallback 比例。C：同一批 CC 比較 flat、負 union-distance、image-gradient watershed，`watershed_line=False/True`；使用同一 fitter。A 不達標先修擬合，B 不達標改核心尺度／解析度，C 不達標比較 learned boundary 或 PSENet 多尺度擴張。
+
+EO／IR、touching／isolated、尺度四分位、真影像碰邊分層，列定位 F1、recall、合併／碎裂及角點誤差；另做 ±1px 位移、侵蝕／膨脹、漏／split seed 壓力測試。tile 與真圖邊界分開：原圖生成標籤再裁切，overlap 機率回原圖融合後 CC／解碼。幾何 oracle 全部標 panel；借用 GT 類別的 oracle 要標記完美分類假設，不能稱端到端成果。全 train oracle 是診斷，shrink 與門檻選擇使用 train/val 隔離。
+
+### 偽色與融合的最小消融
+
+IR 先比較原 RGB、灰階＋rank、RGB＋palette/gamma 增強；保留未改動與已見／未見合成 palette val。同底圖變體留在同一 scene fold，先固定非黑遮罩。已知 LUT 反查附 residual／confidence，只估相對 index；普通灰階 rank 不保證熱順序。比較 scene scalar＋panel rank，避免逐片正規化抹掉整片異常熱度。
+
+EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fusion；加入 IR dropout／別場景置換，不用 GT hotspot。只有自動 registration＋匹配通過驗收的 subset 才做逐片融合。每 fold 列異常 scene 數，少於可支持的折數時改 repeated group holdout；分類門檻、medoid、pseudo-label 均在折內建立。詳細來源與回饋見 [研究報告](../reports/太陽能%20面板%20核心分割%20計畫審查.md)。
 
 ## 4. 時程（到 2026-12-04）
 
 | 期間 | 重點 |
 |---|---|
-| 10/08–10/12 | P1 上傳探測；P2 上限實驗；P4 文字最佳句（不需 GPU） |
-| 10/13–10/26 | P3 面板核心模型（移到 Colab／GPU）；第一份「面板＋文字」正式提交 |
+| 10/08–10/12 | P1 上傳探測；P2 上限實驗；P4 文字代表句（BERTScore 推論也放遠端） |
+| 10/13–10/26 | P3 面板核心模型（zCLOUD H100）；第一份「面板＋文字」正式提交 |
 | 10/27–11/16 | P5 異常分類；**11/16 前完成報名與隊伍確認** |
 | 11/17–11/30 | P6 衝分 |
 | 12/01–12/04 | P7 凍結；最後一次提交只交 CV 最穩的版本，不交實驗版 |
@@ -78,15 +90,15 @@
 | 風險 | 影響 | 對策 |
 |---|---|---|
 | 主辦方更換資料集，拿掉「依 GT 塗黑」的特性 | 外緣貼齊失效 | 面板核心模型自己也要能預測外緣；遮罩只當加分項 |
-| 計分規則與假設不同（例如每類平均） | 異常類別權重大增 | P1 探測先確認；評分器四種假設都算 |
-| test 偽色 IR（200 張） | 模型在 29% IR 上失效 | 轉灰階／色表反查＋訓練時隨機套色表 |
+| 計分規則與假設不同（例如每類平均） | 異常類別權重大增 | 取得官方 kit／回覆；probe 不能唯一確認公式，先保留四種假設 |
+| test 偽色 IR（200 張） | 模型在 29% IR 上失效 | 先比較原 RGB／灰階／palette 增強；已確認 LUT 才反查，灰階 rank 不還原熱順序 |
 | 本地 val 與 test 分布不同 | 調出錯的門檻 | 場景分組切分；比對本地與 Public 的變化方向 |
-| EO crack 肉眼難辨、資料少且集中 | 分類不穩 | 融合 IR；5-fold OOF；若 micro 混算則降低投入 |
+| EO crack 肉眼難辨、資料少且集中 | 分類不穩 | 先單模態；OOF 場景 IR 融合＋置換／dropout；以異常配對與文字 coverage 決定投入 |
 | 網路慢（約 190 KB/s） | 下載模型與套件耗時 | 提前在背景下載；能用已快取的就用 |
 | 審查無法重現 | 失去名次 | 固定 seed、版本、權重；P7 在乾淨 Colab 從頭跑一次 |
 
 ## 8. 待確認問題
-1. 類別整合方式（micro／macro）與 EO/IR 是否分開 → P1 探測或寫信問主辦方。
+1. 類別整合方式（micro／macro）與 EO/IR 是否分開 → 官方 kit 或主辦方明確回覆；probe 只作弱證據。
 2. BERTScore 用哪個模型、是否 rescale → 等官方 evaluation kit。
 3. 官方 `test_images.csv` 與 evaluation kit 是否在登入後的下載區。
 4. 隊伍組成與報名（11/16 截止）。
@@ -95,3 +107,6 @@
 - 2026-10-08：初版。面板模型由 YOLO11-seg 實例分割改為 DBNet 式「核心＋擴張」（理由見 `LOG.md` 第 13 段）。
 
 - 2026-10-08：依使用者決策，運算預設由本機／Colab 改為 zCLOUD；Colab 僅保留交件重現用途。
+
+- 2026-10-08：依原始文獻與評分器靜態審查修訂：P2 拆 A/B/C 與核心擾動；P1 不再以 probes 唯一確認規則；純定位／class-aware 評分分開，歷史分數附版本。灰階不視為溫度還原，EO／IR 優先 OOF 場景 late fusion；文字改折外驗證，降低未重現論文性能數字的證據權重。全部為研究與待驗建議，沒有新增實測。
+- 2026-10-08：遠端啟動受阻：空 allocation／usage 不代表有 H100 配額，H100 no-queue 回覆 insufficient GPU quota；資料上傳 finalize 被 upstream rejected。程式與 spec 已準備，尚無 oracle 分數；詳見 CLOUD.md。
