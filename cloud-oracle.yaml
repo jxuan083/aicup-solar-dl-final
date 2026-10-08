@@ -2,12 +2,12 @@ kind: job
 name: solar-oracle-1008
 image: pytorch
 resources:
-  cpu: 8
-  memory: 32
+  gpu: h100:1
 workdir: .
 outputs: /outputs
 ttl: 3h
 max_restarts: 0
+queue: false
 run: >-
   sh -eu -c 'python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 shapely==2.1.2 scikit-image==0.25.2;
   python -m pip freeze > /outputs/environment.txt;
