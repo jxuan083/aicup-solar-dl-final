@@ -41,7 +41,9 @@
 | `eda/*.py` | EDA 與視覺化；`eda/report.html` 為白話報告頁 |
 | `9_16_train_set/make_submission.py` | 官方格式檢查（需 `9_30_test_set/test_images.csv`，由 `make_probes.py` 產生） |
 
-本機工作目錄（不進 iCloud、不進 git）：`~/work/aicup2026_solar/`（YOLO 資料集、runs、權重、訓練 log）。
+運算預設：**zCLOUD 遠端執行**（2026-10-08 使用者決策），涵蓋 EDA、評分、上限實驗、訓練與推論。本機只編輯、送出任務與查看／取回結果；不自動 fallback 到本機 CPU／MPS。遠端操作見 [`docs/CLOUD.md`](docs/CLOUD.md)。
+
+歷史本機工作目錄：`~/work/aicup2026_solar/`（既有 YOLO 資料集、runs、權重與 log；保留作為歷史產物）。
 
 ## 版本與分數
 | 版本 | 方法 | 評估集 | micro | macro | 備註 |
@@ -60,4 +62,4 @@
 3. 上傳 probe1／probe2，依分數確定類別整合方式。
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
 5. reason：用 BERTScore 搜尋各類別最佳句。
-6. 訓練改到 Colab／GPU（審查也要求 Colab 可重現）。
+6. 運算使用 zCLOUD H100；Colab 用於最終可重現驗收。
