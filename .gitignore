@@ -1,0 +1,14 @@
+# data (distributed by organizer, large)
+9_16_train_set/train/
+9_30_test_set/test/
+# generated artifacts
+eda/embeddings/
+eda/report.html
+outputs/
+submissions/*.json
+runs/
+weights/
+*.pt
+.DS_Store
+__pycache__/
+.venv/
