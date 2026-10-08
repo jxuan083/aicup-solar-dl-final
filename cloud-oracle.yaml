@@ -1,0 +1,15 @@
+kind: job
+name: solar-oracle-1008
+image: pytorch
+resources:
+  cpu: 8
+  memory: 32
+workdir: .
+outputs: /outputs
+ttl: 3h
+max_restarts: 0
+run: >-
+  sh -eu -c 'python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 shapely==2.1.2 scikit-image==0.25.2;
+  python -m pip freeze > /outputs/environment.txt;
+  python -u src/oracle_core.py --train-dir /workspace/9_16_train_set/train
+  --split-file /workspace/data/split.json --out /outputs/oracle --workers 6'

@@ -1,0 +1,14 @@
+9_30_test_set/
+eda/
+outputs/
+submissions/
+runs/
+weights/
+.venv/
+__pycache__/
+*.pt
+.DS_Store
+research_notes/
+reports/
+.env
+.env.*
