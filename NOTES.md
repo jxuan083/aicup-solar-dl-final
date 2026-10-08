@@ -55,6 +55,7 @@
 |---|---|---|---|---|
 | 待上傳 | `submissions/probe1_mask_panels_all.json` | mask baseline，EO＋IR，只有 solar_panel | 0.373／0.125／0.366／0.185 | （待填） |
 | 待上傳 | `submissions/probe2_mask_panels_EO_only.json` | 同上但 IR 全空 | 0.281／0.095／0.219／0.110 | （待填） |
+| 待上傳 | `submissions/probe3_mask_panels_IR_only.json` | 同上但 EO 全空 | 未新增代理估計 | （待填） |
 
 ## 下一步（依優先順序）
 1. **解碼上限實驗**：先 GT raster→擬合隔離量化誤差，再二值核心 CC→watershed；按小面板、碰邊分層並測核心擾動。詳見 `docs/PLAN.md` P2。
@@ -83,3 +84,5 @@
 
 ## 優先順序調整（2026-10-08）
 - 使用者決策：先寫清官方公式，再找優化切入點；減少盲目訓練。已查證總公式與未定義細節，見 [`docs/SCORING.md`](docs/SCORING.md)。先補齊 scoring contract，再做最小幾何消融。
+
+- 2026-10-08：三份模態探測提交已準備並重新格式驗證，1,392 keys 全涵蓋；尚未上傳。步驟、限制與 hashes 見 `docs/PROBES.md`。
