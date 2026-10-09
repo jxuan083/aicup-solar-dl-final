@@ -91,3 +91,6 @@
 - 依使用者要求做無訓練、annotation-only 短版 CPU 對照。`src/check_ir_transfer.py`／[`docs/IR_TRANSFER.md`](docs/IR_TRANSFER.md)。GT hotspot＋GT EO 面板候選，非模型成果／官方分數。
 - 1,016 對可評估（非凸 polygon 30 對明確排除）。原座標轉移 TP=0；panel-bbox 粗對齊 threshold .25，全體P=.495/R=.606，但 scene val 只有9 crack，TP1/FP128。不能直接複製進提交。下一步精確配準診斷或 OOF 場景融合；不以此結果調threshold。
 - test 異常比例未知，不假設與train相同；訓練集約98%正常指的是單片面板，不是整張圖片。
+
+## 2026-10-09 提交狀態
+- 使用者確認昨日未上傳；三份EO/IR probe仍待提交，沒有Public分數。先比較模態計分，新取色／鄰域方案另行驗證，不混入本輪探測。
