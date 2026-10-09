@@ -83,3 +83,8 @@ zb down solar-oracle-1008
 ```
 
 這份 job 有 3 小時 TTL、queue=false、不啟動本機計算。程式只讀唯讀 `/workspace`；結果寫 `/outputs/oracle`，套件清單在 `/outputs/environment.txt`。
+
+## 2026-10-09 復查
+- `zb status -o json`仍空；quota allocation/usage仍為空物件。
+- H100 no-queue、5分鐘TTL的無資料smoke launch再次直接回覆insufficient GPU quota，未建立workload。没有重傳已知會失敗的538MB資料。
+- 新增cloud-hotspot.yaml，dry-run通過；只做train IR亮斑／鄰板場景驗證，與現有.zbignore相容。正式資料實驗未啟動。

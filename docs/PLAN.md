@@ -112,3 +112,5 @@ EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fus
 - 2026-10-08：遠端啟動受阻：空 allocation／usage 不代表有 H100 配額，H100 no-queue 回覆 insufficient GPU quota；資料上傳 finalize 被 upstream rejected。程式與 spec 已準備，尚無 oracle 分數；詳見 CLOUD.md。
 
 - 2026-10-08：依使用者決策，第一步改為官方公式／scoring contract 查證與切入點分析，見 `SCORING.md`；配對與 aggregation 不用代理實作補成官方規格。訓練由可驗證的具體假設驅動。
+
+- 2026-10-09：三份Public分項支持正常類別约1/3權重，異常不可忽略；第二輪probe4～6已完成，待提交。使用者要求同步開始衝分：先做IR無訓練亮斑／鄰板基線，場景分組校正和自動框端到端驗證，改善後才導出候選；程式與遠端spec已備，但GPU配額再次不足。細節見SCORE_PUSH.md；不是已完成實測。

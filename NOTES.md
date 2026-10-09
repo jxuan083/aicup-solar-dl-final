@@ -1,7 +1,7 @@
 # AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記（總覽）
 
 > 這份是「目前狀態」。計畫（目標、架構、階段門檻、時程、風險）在 [`docs/PLAN.md`](docs/PLAN.md)，完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
-> 最後更新：2026-10-08
+> 最後更新：2026-10-09
 
 ## 競賽基本資訊
 - 競賽頁：https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699
@@ -53,14 +53,14 @@
 ## 提交紀錄
 | 日期 | 檔案 | 內容 | 預估（micro／macro／分模態 micro／分模態 macro） | Public 實際 |
 |---|---|---|---|---|
-| 待上傳 | `submissions/probe1_mask_panels_all.json` | mask baseline，EO＋IR，只有 solar_panel | 0.373／0.125／0.366／0.185 | （待填） |
-| 待上傳 | `submissions/probe2_mask_panels_EO_only.json` | 同上但 IR 全空 | 0.281／0.095／0.219／0.110 | （待填） |
-| 待上傳 | `submissions/probe3_mask_panels_IR_only.json` | 同上但 EO 全空 | 未新增代理估計 | （待填） |
+| 2026-10-09 | `submissions/probe1_mask_panels_all.json` | mask baseline，EO＋IR，只有 solar_panel | 歷史代理估計，非官方 | 0.0649634 |
+| 2026-10-09 | `submissions/probe2_mask_panels_EO_only.json` | 同上但 IR 全空 | 歷史代理估計，非官方 | 0.0414104 |
+| 2026-10-09 | `submissions/probe3_mask_panels_IR_only.json` | 同上但 EO 全空 | 未新增代理估計 | 0.0318205 |
 
 ## 下一步（依優先順序）
 1. **解碼上限實驗**：先 GT raster→擬合隔離量化誤差，再二值核心 CC→watershed；按小面板、碰邊分層並測核心擾動。詳見 `docs/PLAN.md` P2。
 2. 若上限接近 1：訓練 DBNet 式「面板核心」語意分割（U-Net，512 切塊）取代 YOLO 實例分割。
-3. 上傳 probe1／probe2 作弱證據；正式規則需官方 kit／主辦方確認，不能用探測分數唯一確定。
+3. 首輪probe已提交；第二輪probe4～6已完成並格式驗證，待10/10。探測與正式加分候選分開。
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
 5. reason：折內選代表句、折外 BERTScore 驗證，並報 matched-defect coverage。
 6. 運算使用 zCLOUD H100；Colab 用於最終可重現驗收。
@@ -105,3 +105,10 @@
 - 分項支持三類macro平均，但只識別正常類別約1/3係數；類別內逐圖／micro、模態聚合仍未知。全部猜正常不能依98%單片正常率取得高分，異常辨識必須納入計畫。probe3尚未取得成績。
 
 - 2026-10-09 17:03:23：probe3總分0.0318205、定位0.04545、正常0.13637，其他分項零、排名67/67。三份皆已提交；正常分數不可相加（0.31384≠0.27841），不支持固定權重且空預測記零的簡單逐圖／模態平均；pooling F1仍是相容假設，非已證實公式。
+
+## 開始正式加分工作（2026-10-09）
+- `src/make_class_probes.py`已產生probe4～6，官方格式檢查通過；1,392 keys、5,537／4,590／10,127 objects，座標不变、文字留空。明細與hash見docs/PROBES.md。
+- 新增`src/hotspot_rules.py`、`src/hotspot_baseline.py`及`cloud-hotspot.yaml`。訓練場景校正M0～M3門檻，val場景與自動框端到端驗證；改善三類代理分數才輸出候選。無神經網路訓練，EO未加crack，未知偽色IR保留正常。
+- 灰階white-hot是明示工程假設，不是已驗證攝氏；train-only高頻reason暫代文字，未宣稱BERTScore最佳。
+- 10/09再次無資料GPU smoke launch仍回覆insufficient GPU quota；workload空。完整實驗未跑，沒有正式加分JSON或分數。已詢問Windows5080遠端連線資訊，不自行改在Mac跑資料實驗。
+- 下一步與可執行指令：docs/SCORE_PUSH.md。
