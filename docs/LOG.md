@@ -125,3 +125,7 @@
 - 依使用者指示完成probe4～6，自動保留既有座標、空reason，官方checker全部通過；未提交。
 - 新增標準化規則校正、IR多尺度特徵、train-only代表句與場景val端到端導出門檻；獨立commits保存程式與cloud spec。
 - 只運行JSON生成／格式檢查與合成程式測試，不在Mac運行競賽資料或模型；正式試驗受GPU配額阻擋。10/09重試無資料H100 launch仍不足，workload空。
+
+### 19. 停止採用zCLOUD（2026-10-09）
+- 使用者明確要求不再使用zCLOUD。更新目前預設為Windows RTX5080，後續不再查配額、重試上傳或提交cloud job。
+- 保留cloud specs、CLI、volume與失敗記錄；未執行刪除資源。Windows環境／連線待接通，Mac仍僅編輯與合成程式測試。

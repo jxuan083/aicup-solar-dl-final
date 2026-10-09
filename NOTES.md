@@ -41,7 +41,7 @@
 | `eda/*.py` | EDA 與視覺化；`eda/report.html` 為白話報告頁 |
 | `9_16_train_set/make_submission.py` | 官方格式檢查（需 `9_30_test_set/test_images.csv`，由 `make_probes.py` 產生） |
 
-運算預設：**zCLOUD 遠端執行**（2026-10-08 使用者決策），涵蓋 EDA、評分、上限實驗、訓練與推論。本機只編輯、送出任務與查看／取回結果；不自動 fallback 到本機 CPU／MPS。遠端操作見 [`docs/CLOUD.md`](docs/CLOUD.md)。
+運算預設：**Windows RTX 5080**（2026-10-09 使用者停止採用 zCLOUD）。Mac 只做編輯、檔案生成與合成程式檢查，不自動跑競賽資料實驗／訓練。Windows 遠端連線與環境尚待接通；操作入口見 [`docs/SCORE_PUSH.md`](docs/SCORE_PUSH.md)。zCLOUD 記錄僅保留歷史用途，不再查配額、重試或提交任務。
 
 歷史本機工作目錄：`~/work/aicup2026_solar/`（既有 YOLO 資料集、runs、權重與 log；保留作為歷史產物）。
 
@@ -63,7 +63,7 @@
 3. 首輪probe已提交；第二輪probe4～6已完成並格式驗證，待10/10。探測與正式加分候選分開。
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
 5. reason：折內選代表句、折外 BERTScore 驗證，並報 matched-defect coverage。
-6. 運算使用 zCLOUD H100；Colab 用於最終可重現驗收。
+6. 運算改用 Windows RTX 5080，待接通環境；Colab 用於最終可重現驗收。
 
 ## zCLOUD 執行狀態（2026-10-08）
 - 已準備 `src/oracle_core.py`、`.zbignore`、`cloud-oracle.yaml`。實驗只量幾何定位：GT/預測類別均視為 panel，GT 核心先合併成二值再找連通塊，不保留 GT instance ID。
@@ -112,3 +112,8 @@
 - 灰階white-hot是明示工程假設，不是已驗證攝氏；train-only高頻reason暫代文字，未宣稱BERTScore最佳。
 - 10/09再次無資料GPU smoke launch仍回覆insufficient GPU quota；workload空。完整實驗未跑，沒有正式加分JSON或分數。已詢問Windows5080遠端連線資訊，不自行改在Mac跑資料實驗。
 - 下一步與可執行指令：docs/SCORE_PUSH.md。
+
+## 停用zCLOUD路線（2026-10-09）
+- 使用者明確要求不再使用zCLOUD；不再查配額、重試上傳或啟動workload。既有cloud specs與CLOUD.md僅保留歷史記錄。
+- 下一個運算環境為Windows RTX5080，尚未接通；不因此改在Mac跑資料實驗。現有IR基線不依賴zCLOUD，可直接在Windows／WSL環境執行。
+- 未刪除CLI、登入設定或既有volume；本次是工作路線調整，非資源刪除。
