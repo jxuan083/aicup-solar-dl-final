@@ -1,0 +1,16 @@
+kind: job
+name: solar-hotspot-1009
+image: pytorch
+resources:
+  gpu: h100:1
+workdir: .
+outputs: /outputs
+ttl: 3h
+max_restarts: 0
+queue: false
+run: >-
+  sh -eu -c 'python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88 shapely==2.1.2;
+  python -m pip freeze > /outputs/environment.txt;
+  python -m unittest discover -s tests;
+  python -u src/hotspot_baseline.py --train-dir /workspace/9_16_train_set/train
+  --split-file /workspace/data/split.json --direction white-hot --out /outputs/hotspot'
