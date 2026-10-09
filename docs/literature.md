@@ -47,3 +47,15 @@
 | [Bommes 跨場域 PV 研究](https://onlinelibrary.wiley.com/doi/full/10.1002/pip.3518)、[ModDrop](https://arxiv.org/abs/1501.00102) | 跨電廠驗證、模態缺失與噪聲穩健性有必要 | 支持場景 split、IR dropout／置換實驗；不能保證本資料融合提升 |
 | [BERTScore 原論文](https://arxiv.org/abs/1904.09675)、[作者實作](https://github.com/Tiiiger/bert_score#usage) | contextual token 相似度；模型／層數／IDF／rescale 與版本會影響分數 | medoid 折內選、折外驗證；不是因果診斷正確性或官方上限 |
 | [StratifiedGroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html)、[leakage](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage) | 指定 group 不跨 fold、盡可能平衡；preprocessing 與參數選擇需隔離 val | embedding 群不保證真場域；每折列異常 scene 數，不足五折改 group holdout |
+
+## 熱像鄰域與無訓練取色（2026-10-08～2026-10-09 查）
+
+完整決策與待跑對照見[鄰域比較報告](../reports/太陽能%20熱像%20鄰域比較%20方法.md)。以下新增方法依據；不是本資料集實測。`k=2/6/12`、Q95與MAD門檻是本專案待驗證選項，沒有論文證明固定兩片最佳。
+
+| 來源 | 原文具體依據 | 適用限制 |
+|---|---|---|
+| [Bommes et al. 2022 原文 §III-F/G](https://arxiv.org/html/2204.02733)、[PV-Hawk 作者工具](https://github.com/LukasBommes/PV-Hawk) | 16-bit radiometric module crops去除5%邊框，跨影像平均Tmax，再減7m鄰近modules的Tmax中位數 | 真正的鄰板比較；7m／攝氏不能直接套未知尺度JPEG。工具主要做extraction/mapping；局部差分會掩蓋共同過熱 |
+| [SunMap 2023 §2.5–2.6](https://www.mdpi.com/2504-446X/7/2/129/xml) | panel／array雙層median、MAD、BWMV；hotspot要求至少3張熱像重現及相對鄰域溫差 | 校正資料、多視角前提；先借標準MAD，不直接照抄原文記號混用公式 |
+| [Corley 2025 §3](https://arxiv.org/html/2503.02128v1) | 小grid max–median、鄰近cells的5°C相對升溫；邊緣buffer排除假警報 | 修正先前理解：buffer不等於擴大crop看鄰板；grid／cell實作與buffer大小未公布，無固定兩格設定 |
+| [Kaya 2026-09-29，Sensors §2.3／Table2](https://www.mdpi.com/1424-8220/26/19/6163) | training-free top-hat＋panel percentile候選，local-background排除候選H；`ΔI=mean(I_H)−mean(I_B)` | 8-bit亮度非°C；5張公開＋4張實拍與image-derived pseudo-reference。固定41×41背景窗／31×31內縮需按面板尺度改造；效果證據弱 |
+| [FLIR 色表／量測手冊](https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html)、[顯示均衡說明](https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/) | palette、level/span、histogram equalization改顯示；影像含放射與反射 | 取色量區域分布；已知LUT只估相對序位，無radiometric plane不稱°C；未知色表不以普通灰階宣稱熱順序 |
