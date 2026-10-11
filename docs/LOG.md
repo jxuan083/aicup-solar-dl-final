@@ -129,3 +129,9 @@
 ### 19. 停止採用zCLOUD（2026-10-09）
 - 使用者明確要求不再使用zCLOUD。更新目前預設為Windows RTX5080，後續不再查配額、重試上傳或提交cloud job。
 - 保留cloud specs、CLI、volume與失敗記錄；未執行刪除資源。Windows環境／連線待接通，Mac仍僅編輯與合成程式測試。
+
+### 20. Windows第一輪IR實測完成（2026-10-11）
+- 查共用memory更正「未接通」錯誤，SSH複驗成功；project-isolated Python3.12.13／三個固定依賴建立，97MB IR包hash一致，資料只傳一次。
+- Windows排程任務完成7個合成測試、全train IR特徵、scene-val自動框驗證與test候選；修正Windows cp950 JSON編碼，變更分別commit。
+- 完整EO＋IR 530圖定位代理0.205544→0.212696；正常−0.000723、hotspot+0.022179。候選95 hotspot、10,032正常，全部座標保留，EO不變、未知偽色200圖不改。
+- 官方格式檢查遠端／本機皆通過；正式候選v1_IR_contrast_conservative.json已取回，尚未提交。原始結果與限制見IR_BASELINE.md；沒有GPU訓練／Public新成績。

@@ -1,7 +1,7 @@
 # AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記（總覽）
 
 > 這份是「目前狀態」。計畫（目標、架構、階段門檻、時程、風險）在 [`docs/PLAN.md`](docs/PLAN.md)，完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
-> 最後更新：2026-10-09
+> 最後更新：2026-10-11
 
 ## 競賽基本資訊
 - 競賽頁：https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699
@@ -41,7 +41,7 @@
 | `eda/*.py` | EDA 與視覺化；`eda/report.html` 為白話報告頁 |
 | `9_16_train_set/make_submission.py` | 官方格式檢查（需 `9_30_test_set/test_images.csv`，由 `make_probes.py` 產生） |
 
-運算預設：**Windows RTX 5080**（2026-10-09 使用者停止採用 zCLOUD）。Mac 只做編輯、檔案生成與合成程式檢查，不自動跑競賽資料實驗／訓練。Windows SSH 已接通並於2026-10-11複驗；專案環境正在獨立配置；操作入口見 [`docs/SCORE_PUSH.md`](docs/SCORE_PUSH.md)。zCLOUD 記錄僅保留歷史用途，不再查配額、重試或提交任務。
+運算預設：**Windows RTX 5080**（2026-10-09 使用者停止採用 zCLOUD）。Mac 只做編輯、檔案生成與合成程式檢查，不自動跑競賽資料實驗／訓練。Windows SSH 已接通並於2026-10-11複驗；專案獨立環境已配置並完成第一輪IR實測；操作入口見 [`docs/SCORE_PUSH.md`](docs/SCORE_PUSH.md)。zCLOUD 記錄僅保留歷史用途，不再查配額、重試或提交任務。
 
 歷史本機工作目錄：`~/work/aicup2026_solar/`（既有 YOLO 資料集、runs、權重與 log；保留作為歷史產物）。
 
@@ -63,7 +63,7 @@
 3. 首輪probe已提交；第二輪probe4～6已完成並格式驗證，待10/10。探測與正式加分候選分開。
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
 5. reason：折內選代表句、折外 BERTScore 驗證，並報 matched-defect coverage。
-6. 運算改用 Windows RTX 5080，SSH已接通，正在配置專案環境；Colab 用於最終可重現驗收。
+6. 運算改用 Windows RTX 5080，SSH與專案環境已接通；Colab 用於最終可重現驗收。
 
 ## zCLOUD 執行狀態（2026-10-08）
 - 已準備 `src/oracle_core.py`、`.zbignore`、`cloud-oracle.yaml`。實驗只量幾何定位：GT/預測類別均視為 panel，GT 核心先合併成二值再找連通塊，不保留 GT instance ID。
@@ -123,3 +123,10 @@
 - 10/11重新SSH成功、nvidia-smi確認RTX5080／16303MiB，當時使用2860MiB、GPU利用率0%。
 - 桌機專案目錄：`C:\Users\user\agent-workspace\projects\aicup-solar`。僅傳IR train／test與必要程式的97,119,164-byte archive，SHA256核對後才解壓。
 - 現有python指令的uv trampoline失效，故建立project-isolated Python3.12與.venv，不修改Hermes或其他專案環境。運算runner為scripts/windows_hotspot.ps1，具逐步日誌／job-state.json／無改善不導出門檻。
+
+## IR加分候選已完成（2026-10-11）
+- Windows原生Python3.12.13獨立venv完成，桌機7個合成測試通過；完整train／val與test推論已在桌機跑完。
+- 新候選：`submissions/v1_IR_contrast_conservative.json`；1,392 keys／10,127框位置完全保持probe1，EO不變，95個IR改hotspot並補train-only高頻reason。200張未知偽色保持正常，官方格式檢查通過，尚未提交。
+- 530張scene val完整EO＋IR對照：三類定位代理0.205544→0.212696；正常0.616632→0.615910、hotspot0→0.022179、crack仍0。定位權重換算離線增益0.005007，非Public預言。
+- M0訓練門檻60.25；GT-crop val recall6.25%，AP0.53249，鄰域未優於板內。是小幅保守基線，不代表已解決分類。
+- 完整紀錄docs/IR_BASELINE.md，結果outputs/desktop-hotspot-1011；原始features與資料留在桌機。下一步不再以未接通當阻擋，不使用zCLOUD。

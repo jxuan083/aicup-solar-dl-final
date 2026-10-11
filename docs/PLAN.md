@@ -118,3 +118,5 @@ EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fus
 - 2026-10-09：使用者停止使用zCLOUD；不再重試配額或上傳。後續採Windows RTX5080，待接通環境；既有程式可移植，Mac不自動承接資料運算。
 
 - 2026-10-11：按共用memory更正WindowsSSH早在10/09已接通，當日重新複驗成功；獨立配置Python3.12與IR基線任務，不再以缺連線當阻擋。
+
+- 2026-10-11：第一輪IR無訓練基線在Windows完成，保留全部test幾何，95 IR改hotspot。完整530張scene val三類定位代理0.205544→0.212696，正常略降但hotspot增益較大；官方格式通過、尚未提交。M0保守門檻recall6.25%，不代表分類完成；下一步驗證跨場景門檻與色表，詳見IR_BASELINE.md。
