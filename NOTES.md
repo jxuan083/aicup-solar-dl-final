@@ -145,3 +145,8 @@
 - Windows完成中文BERTScore，796筆原因無缺漏，五折場景OOF；hotspot每筆代表句原始0.74677→0.77868、場景平均0.73495→0.75186。rescale後0.44030→0.51084，不能當官方F1_TEXT。
 - 三份reason-only JSON官方格式通過，定位／label完全不變；frequency與v1同SHA，不重複提交。優先v2_text_instance_medoid.json，95個原因變更，尚未上傳。
 - 多語模型敏感度檢查仍下載；來源與限制見docs/TEXT_BASELINE.md。
+
+## v2 Public回報（2026-10-11 16:21:40）
+- v2 instance總分0.0643389，L0.09191，T／crack／hotspot皆0，normal0.27573，72/72。比probe1降低0.0006245，平台最佳仍probe1。
+- 原0.22點預估錯誤，條件BERTScore0.51不可直接當平台文字分，正常倍率套hotspot失敗。不推薦再提交只換句子的同框版本；先修異常配對與定位。
+- 原預測不覆寫，回報與反饋見docs/PUBLIC_V2_REVIEW.md與docs/results/2026-10-11_v2_text_instance.json。

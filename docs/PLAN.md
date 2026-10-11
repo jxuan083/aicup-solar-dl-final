@@ -132,3 +132,5 @@ IR v1只增加約0.005的離線總分代理，是保守baseline而非0.85主線�
 - 2026-10-11：IR-only 265圖oracle完成，GT直接0.998630、mask0.276557、最佳flat r=.8為0.953969，未達0.97工程門檻。先診斷raster／fitting／watershed損失，不以GT種子高分宣稱模型達標。原始報告outputs/desktop-oracle-ir-1011/report.json；EO尚未跑。
 
 - 2026-10-11：依「文字先拉跟測試」完成主模型下載與場景OOF，不訓練文字模型；候選只改95個hotspot原因。hotspot每筆代表句優於高頻句但文字分受漏檢／配對制約，先比較固定幾何v1/v2 instance。多語敏感度測試仍進行，詳見TEXT_BASELINE.md。
+
+- 2026-10-11 16:21:40：v2平台總分0.0643389，異常與文字皆0，低於probe1。撤回v2作加分首選；先驗證異常配對／召回與定位，不再以條件BERTScore推主預測。原預估0.22保留供稽核，回報見PUBLIC_V2_REVIEW.md。
