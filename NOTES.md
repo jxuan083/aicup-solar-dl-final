@@ -130,3 +130,8 @@
 - 530張scene val完整EO＋IR對照：三類定位代理0.205544→0.212696；正常0.616632→0.615910、hotspot0→0.022179、crack仍0。定位權重換算離線增益0.005007，非Public預言。
 - M0訓練門檻60.25；GT-crop val recall6.25%，AP0.53249，鄰域未優於板內。是小幅保守基線，不代表已解決分類。
 - 完整紀錄docs/IR_BASELINE.md，結果outputs/desktop-hotspot-1011；原始features與資料留在桌機。下一步不再以未接通當阻擋，不使用zCLOUD。
+
+## 0.85與三線主線（2026-10-11）
+- 使用者要求目標總分約0.85，工作拆EO／IR／文字三條；共享定位底座。L≥0.90與T≥0.75作工程目標（總分0.855），不是分數承諾。
+- 若三類等權成立，任何類別零分時總分最多0.766667；文字零時總分最多0.7。EO crack與文字必須納入主線，不能只靠95個hotspot微調。
+- 新增Windows IR-only幾何oracle runner，排程任務AICUP-Solar-OracleIR-20261011；原始結果將存outputs/oracle-ir-1011。純幾何GT種子診斷，非模型、非提交分數；EO完整oracle仍需傳EO圖片。
