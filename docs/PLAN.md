@@ -80,7 +80,7 @@ EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fus
 - 最後 3 天不交未驗證的東西；若中途交過實驗版，最後一定交回穩定版。
 
 ## 6. 算力與環境
-- **預設所有實驗运算在 Windows RTX5080 執行**（2026-10-09停止使用zCLOUD）。環境與遠端連線尚待接通；Mac只編輯、生成檔案及合成測試，不自動改在Mac CPU／MPS跑資料實驗。
+- **預設所有實驗运算在 Windows RTX5080 執行**（2026-10-09停止使用zCLOUD）。2026-10-11已複驗SSH，專案環境正配置；Mac只編輯、生成檔案及合成測試，不自動改在Mac CPU／MPS跑資料實驗。
 - GPU 訓練用Windows RTX5080／CUDA；Colab保留作為P7審查的可重現驗收。
 - CLI `zb v0.1` 已安裝，登入與 API 連線已確認，`zb gpus` 列出 h100（PER NODE=8；此數字不是剩餘配額）。
 - `workdir` 唯讀掛載於 `/workspace`，上傳上限 1 GiB；資料使用 persistent volume，結果寫入 `/outputs`。操作見 `CLOUD.md`。
@@ -116,3 +116,5 @@ EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fus
 - 2026-10-09：三份Public分項支持正常類別约1/3權重，異常不可忽略；第二輪probe4～6已完成，待提交。使用者要求同步開始衝分：先做IR無訓練亮斑／鄰板基線，場景分組校正和自動框端到端驗證，改善後才導出候選；程式與遠端spec已備，但GPU配額再次不足。細節見SCORE_PUSH.md；不是已完成實測。
 
 - 2026-10-09：使用者停止使用zCLOUD；不再重試配額或上傳。後續採Windows RTX5080，待接通環境；既有程式可移植，Mac不自動承接資料運算。
+
+- 2026-10-11：按共用memory更正WindowsSSH早在10/09已接通，當日重新複驗成功；獨立配置Python3.12與IR基線任務，不再以缺連線當阻擋。

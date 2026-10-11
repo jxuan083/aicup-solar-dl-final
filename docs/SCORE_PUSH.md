@@ -19,7 +19,7 @@ MAD-Z至少4個有效peers才計算，僅作診斷；未與原始亮度差混為
 
 ## 在Windows RTX5080執行
 
-2026-10-09使用者停止使用zCLOUD，不再查配額、重試資料上傳或使用cloud-hotspot.yaml。cloud spec僅作歷史記錄；本程式無平台相依性。Windows環境與連線尚待接通。
+2026-10-09使用者停止使用zCLOUD，不再查配額、重試資料上傳或使用cloud-hotspot.yaml。cloud spec僅作歷史記錄；本程式無平台相依性。WindowsSSH早於10/09接通，10/11複驗成功；已開始獨立配置專案環境。
 
 若Windows5080以WSL／SSH提供遠端repo和資料，可在該遠端環境裝同版本依賴，先跑驗證：
 
@@ -43,4 +43,10 @@ python 9_16_train_set/make_submission.py --check outputs/hotspot/candidate_submi
 - 已完成三份class probe官方格式檢查，1392 keys完整、座標未變、合併等於兩份單模態的聯集。
 - 已通過7個合成測試：tie-aware AP、門檻邊界、缺異常不可校正、同亮度近鄰、小亮斑、label-blind特徵、未知色表保守處理。只用人工合成陣列，沒有在Mac跑競賽資料／模型。
 - AST與cloud spec dry-run通過。完整資料分類／TIoU驗證未執行；2026-10-09 H100 no-queue smoke仍回覆insufficient GPU quota、workload空。
-- 準備工作已完成；運算需要Windows RTX5080環境／連線。先拿實測gate結果，再決定改定位、處理色表或訓練分類器。EO與IR不直接複製座標；參考既有IR_TRANSFER.md診斷。
+- 準備工作已完成；WindowsRTX5080的SSH已複驗，專案環境與IR任務正準備。先拿實測gate結果，再決定改定位、處理色表或訓練分類器。EO與IR不直接複製座標；參考既有IR_TRANSFER.md診斷。
+
+## Windows執行入口（2026-10-11）
+
+SSH連線方式直接讀共用memory的reference_desktop_compute.md，不重問使用者。桌機專案目錄為`C:\Users\user\agent-workspace\projects\aicup-solar`。`scripts/windows_hotspot.ps1`使用專案獨立Python3.12、.venv及uv cache，避開現有Hermes python trampoline失效，不覆寫其他環境。
+
+任務透過Windows排程器名稱`AICUP-Solar-Hotspot-20261011`啟動，SSH斷線後仍可持續。runner的`outputs/hotspot-1011/job-state.json`記狀態，每個階段另有stdout／stderr檔；資料上傳完成並核對hash後才建立bundle.ready標記。最終沒有通過val gate就不輸出candidate，成功時還會自動做官方格式檢查；不自動上傳競賽平台。

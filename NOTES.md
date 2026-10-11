@@ -41,7 +41,7 @@
 | `eda/*.py` | EDA 與視覺化；`eda/report.html` 為白話報告頁 |
 | `9_16_train_set/make_submission.py` | 官方格式檢查（需 `9_30_test_set/test_images.csv`，由 `make_probes.py` 產生） |
 
-運算預設：**Windows RTX 5080**（2026-10-09 使用者停止採用 zCLOUD）。Mac 只做編輯、檔案生成與合成程式檢查，不自動跑競賽資料實驗／訓練。Windows 遠端連線與環境尚待接通；操作入口見 [`docs/SCORE_PUSH.md`](docs/SCORE_PUSH.md)。zCLOUD 記錄僅保留歷史用途，不再查配額、重試或提交任務。
+運算預設：**Windows RTX 5080**（2026-10-09 使用者停止採用 zCLOUD）。Mac 只做編輯、檔案生成與合成程式檢查，不自動跑競賽資料實驗／訓練。Windows SSH 已接通並於2026-10-11複驗；專案環境正在獨立配置；操作入口見 [`docs/SCORE_PUSH.md`](docs/SCORE_PUSH.md)。zCLOUD 記錄僅保留歷史用途，不再查配額、重試或提交任務。
 
 歷史本機工作目錄：`~/work/aicup2026_solar/`（既有 YOLO 資料集、runs、權重與 log；保留作為歷史產物）。
 
@@ -63,7 +63,7 @@
 3. 首輪probe已提交；第二輪probe4～6已完成並格式驗證，待10/10。探測與正式加分候選分開。
 4. 瑕疵分類器（面板透視校正裁切；EO 融合同組 IR；5-fold OOF）。
 5. reason：折內選代表句、折外 BERTScore 驗證，並報 matched-defect coverage。
-6. 運算改用 Windows RTX 5080，待接通環境；Colab 用於最終可重現驗收。
+6. 運算改用 Windows RTX 5080，SSH已接通，正在配置專案環境；Colab 用於最終可重現驗收。
 
 ## zCLOUD 執行狀態（2026-10-08）
 - 已準備 `src/oracle_core.py`、`.zbignore`、`cloud-oracle.yaml`。實驗只量幾何定位：GT/預測類別均視為 panel，GT 核心先合併成二值再找連通塊，不保留 GT instance ID。
@@ -117,3 +117,9 @@
 - 使用者明確要求不再使用zCLOUD；不再查配額、重試上傳或啟動workload。既有cloud specs與CLOUD.md僅保留歷史記錄。
 - 下一個運算環境為Windows RTX5080，尚未接通；不因此改在Mac跑資料實驗。現有IR基線不依賴zCLOUD，可直接在Windows／WSL環境執行。
 - 未刪除CLI、登入設定或既有volume；本次是工作路線調整，非資源刪除。
+
+## Windows連線記錄校正（2026-10-11）
+- 使用者提醒查memory。`~/.agents/memory/reference_desktop_compute.md`已記錄10/09完成Tailscale＋SSH，先前「尚未接通」是未查共用記憶造成的過期敘述。
+- 10/11重新SSH成功、nvidia-smi確認RTX5080／16303MiB，當時使用2860MiB、GPU利用率0%。
+- 桌機專案目錄：`C:\Users\user\agent-workspace\projects\aicup-solar`。僅傳IR train／test與必要程式的97,119,164-byte archive，SHA256核對後才解壓。
+- 現有python指令的uv trampoline失效，故建立project-isolated Python3.12與.venv，不修改Hermes或其他專案環境。運算runner為scripts/windows_hotspot.ps1，具逐步日誌／job-state.json／無改善不導出門檻。
