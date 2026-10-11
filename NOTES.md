@@ -140,3 +140,8 @@
 - Windows完成265張IR scene val的GT核心oracle，原始摘要outputs/desktop-oracle-ir-1011/report.json。
 - 全類別collapse為panel：GT直接代理0.998630、mask baseline0.276557；flat r=.4/.6/.8為0.951976/0.952786/0.953969；distance為0.791969/0.845551/0.884584。最佳flat r=.8未達工程gate0.97。
 - 僅IR、GT種子診斷，不是訓練模型或正式分數。純定位缺口仍大；下一步拆GT raster擬合與watershed誤差，再決定模型。val最佳shrink只用於上限診斷，不直接當訓練選参。
+
+## 文字第一輪實測（2026-10-11）
+- Windows完成中文BERTScore，796筆原因無缺漏，五折場景OOF；hotspot每筆代表句原始0.74677→0.77868、場景平均0.73495→0.75186。rescale後0.44030→0.51084，不能當官方F1_TEXT。
+- 三份reason-only JSON官方格式通過，定位／label完全不變；frequency與v1同SHA，不重複提交。優先v2_text_instance_medoid.json，95個原因變更，尚未上傳。
+- 多語模型敏感度檢查仍下載；來源與限制見docs/TEXT_BASELINE.md。

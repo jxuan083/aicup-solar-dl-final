@@ -130,3 +130,5 @@ EO 先單模態，再使用折外 IR predictor 的場景 top-k／密度 late fus
 IR v1只增加約0.005的離線總分代理，是保守baseline而非0.85主線。目前主要缺口是幾何定位、EO裂縫與IR召回。先在桌機執行IR-only GT核心定位oracle，檢驗解碼上限；該測試不訓練神經網路，GT seeds不能用於test，IR高分也不代表EO或正式模型高分。其結果用於決定定位方案是否值得投入；訓練尺度／門檻仍須在train場景選擇。
 
 - 2026-10-11：IR-only 265圖oracle完成，GT直接0.998630、mask0.276557、最佳flat r=.8為0.953969，未達0.97工程門檻。先診斷raster／fitting／watershed損失，不以GT種子高分宣稱模型達標。原始報告outputs/desktop-oracle-ir-1011/report.json；EO尚未跑。
+
+- 2026-10-11：依「文字先拉跟測試」完成主模型下載與場景OOF，不訓練文字模型；候選只改95個hotspot原因。hotspot每筆代表句優於高頻句但文字分受漏檢／配對制約，先比較固定幾何v1/v2 instance。多語敏感度測試仍進行，詳見TEXT_BASELINE.md。

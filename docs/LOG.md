@@ -135,3 +135,8 @@
 - Windows排程任務完成7個合成測試、全train IR特徵、scene-val自動框驗證與test候選；修正Windows cp950 JSON編碼，變更分別commit。
 - 完整EO＋IR 530圖定位代理0.205544→0.212696；正常−0.000723、hotspot+0.022179。候選95 hotspot、10,032正常，全部座標保留，EO不變、未知偽色200圖不改。
 - 官方格式檢查遠端／本機皆通過；正式候選v1_IR_contrast_conservative.json已取回，尚未提交。原始結果與限制見IR_BASELINE.md；沒有GPU訓練／Public新成績。
+
+### 21. 文字模型下載與折外測試（2026-10-11）
+- 桌機獨立CPU文字環境，中文BERT主模型完成796筆標註的五折場景OOF；選句train-only、額外場景等權平均。hotspot instance代表句0.77868原始／0.51084 rescaled，非平台分數。
+- 三份固定幾何reason-only候選通過checker；frequency等同v1，instance／scene各換95筆原因；沒有上傳。10個合成測試已通過。
+- 多語模型仍下載，結果將補；目前結果與API來源保存TEXT_BASELINE.md。
