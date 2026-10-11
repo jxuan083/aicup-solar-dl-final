@@ -140,3 +140,7 @@
 - 桌機獨立CPU文字環境，中文BERT主模型完成796筆標註的五折場景OOF；選句train-only、額外場景等權平均。hotspot instance代表句0.77868原始／0.51084 rescaled，非平台分數。
 - 三份固定幾何reason-only候選通過checker；frequency等同v1，instance／scene各換95筆原因；沒有上傳。10個合成測試已通過。
 - 多語模型仍下載，結果將補；目前結果與API來源保存TEXT_BASELINE.md。
+
+### 22. 上傳前分數預測（2026-10-11）
+- 使用者要求先估再傳，固定v2 instance總分0.22、L約0.096、T0.51；情境範圍0.065～0.31，非信賴區間。以probe1校正定位代理，文字分母／正規化明示假設。
+- 預測文件FORECAST_V2_TEXT.md與機器可讀hash紀錄已保存；無新Public結果，待六項分數回來校正，不事後覆寫原預測。
