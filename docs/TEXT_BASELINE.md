@@ -37,6 +37,8 @@ hotspot每筆加權代表句相對高頻句有改善；場景等權不是一定�
 
 優先比較v1與instance版本，定位輸入完全一致，可觀察文字分項；尚未上傳，無新Public分數。文字提升仍受95個hotspot實際配對數限制，EO crack尚未檢出，不能靠文字模板單獨達0.85。
 
+另在桌機檢查目前val IR預測：144 GT hotspot、34預測hotspot，依本地IoU≥0.5／同類greedy配對僅2對。此數字只診斷覆蓋率，不是官方文字計分分母；即使原因相似度高，漏檢與幾何仍是更大瓶頸。摘要 `outputs/desktop-text-1011/detection_coverage_proxy.json`。
+
 ## 重現與來源
 
 程式 `src/text_baseline.py`、`src/make_text_candidates.py`；桌機runner `scripts/windows_text.ps1`、排程 `AICUP-Solar-Text-20261011`。主模型報告 `outputs/desktop-text-1011/report.json`、JSON hashes `submissions/text_candidate_manifest.json`。原始矩陣與模型快取留桌機；第二模型仍下載中，將補充完成狀態。
