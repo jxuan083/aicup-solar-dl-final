@@ -90,7 +90,7 @@ def process(task):
     if image is None:
         raise ValueError(f'Cannot read {path}')
     annotation = path.parent.parent / 'label' / (path.stem + '.json')
-    shapes = json.loads(annotation.read_text())['shapes']
+    shapes = json.loads(annotation.read_text(encoding='utf-8'))['shapes']
     gt = [{'label': 'solar_panel', 'points': s['points']} for s in shapes]
     if elevation == 'baseline':
         pred, diagnostics = predict_image(str(path)), {}
@@ -123,17 +123,18 @@ def main():
     parser.add_argument('--split-file', required=True)
     parser.add_argument('--out', required=True)
     parser.add_argument('--workers', type=int, default=6)
+    parser.add_argument('--modalities', nargs='+', choices=('EO', 'IR'), default=['EO', 'IR'])
     args = parser.parse_args()
     self_test()
-    split = json.loads(Path(args.split_file).read_text())['split']
-    keys = [f'train/{mod}/image/{name}.jpg' for mod in ('EO', 'IR')
+    split = json.loads(Path(args.split_file).read_text(encoding='utf-8'))['split']
+    keys = [f'train/{mod}/image/{name}.jpg' for mod in dict.fromkeys(args.modalities)
             for name, subset in sorted(split.items()) if subset == 'val']
     assert keys, 'Empty validation split'
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     report = {'scope': 'scene-grouped validation, geometry only, oracle GT seeds',
               'evaluator': 'existing approximate evaluator; not official competition score',
-              'images': len(keys), 'settings': {}}
+              'images': len(keys), 'modalities': args.modalities, 'settings': {}}
     settings = [('ceiling', 0.4), ('baseline', 0.4), ('flat', 0.4),
                 ('distance', 0.4), ('flat', 0.6), ('distance', 0.6),
                 ('flat', 0.8), ('distance', 0.8)]
