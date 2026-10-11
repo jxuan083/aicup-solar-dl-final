@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$RootDir)
+param([Parameter(Mandatory=$true)][string]$RootDir, [string]$BundlePath='')
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -28,6 +28,7 @@ try {
     if (-not (Test-Path $uv)) { $uv = (Get-Command uv).Source }
     # Avoid broken interpreter trampolines in the user's default Python installation.
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $RootDir '.python'
+    $env:UV_CACHE_DIR = Join-Path $RootDir '.uv-cache'
     Invoke-Step 'install-python' $uv @('python','install','3.12')
     $basePython = (Get-ChildItem $env:UV_PYTHON_INSTALL_DIR -Filter python.exe -Recurse |
                    Select-Object -First 1).FullName
@@ -40,6 +41,16 @@ try {
     Invoke-Step 'install-dependencies' $uv @('pip','install','--python',$python,
         'numpy==2.2.6','opencv-python-headless==4.12.0.88','shapely==2.1.2')
     Invoke-Step 'environment' $uv @('pip','freeze','--python',$python)
+    if ($BundlePath) {
+        $step = 'waiting-for-data'
+        Write-State 'WAITING_DATA' 'Dependencies ready; waiting for verified upload marker'
+        $deadline = (Get-Date).AddMinutes(30)
+        while (-not (Test-Path "$BundlePath.ready")) {
+            if ((Get-Date) -gt $deadline) { throw 'Data transfer did not complete within 30 minutes' }
+            Start-Sleep -Seconds 5
+        }
+        Invoke-Step 'extract-data' 'C:\Windows\System32\tar.exe' @('-xzf',$BundlePath,'-C',$RootDir)
+    }
     Invoke-Step 'synthetic-tests' $python @('-m','unittest','discover','-s','tests')
     Invoke-Step 'validate-and-export' $python @('-u','src/hotspot_baseline.py',
         '--train-dir','9_16_train_set/train','--split-file','data/split.json',
