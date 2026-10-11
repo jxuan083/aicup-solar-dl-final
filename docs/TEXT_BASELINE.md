@@ -43,6 +43,12 @@ hotspot每筆加權代表句相對高頻句有改善；場景等權不是一定�
 
 ## 重現與來源
 
-程式 `src/text_baseline.py`、`src/make_text_candidates.py`；桌機runner `scripts/windows_text.ps1`、排程 `AICUP-Solar-Text-20261011`。主模型報告 `outputs/desktop-text-1011/report.json`、JSON hashes `submissions/text_candidate_manifest.json`。原始矩陣與模型快取留桌機；第二模型仍下載中，將補充完成狀態。
+程式 `src/text_baseline.py`、`src/make_text_candidates.py`；桌機runner `scripts/windows_text.ps1`、排程 `AICUP-Solar-Text-20261011`。主模型報告 `outputs/desktop-text-1011/report.json`、JSON hashes `submissions/text_candidate_manifest.json`。原始矩陣與模型快取留桌機；第二模型已於2026-10-11 15:59:39（台灣時間）完成，兩模型報告已取回。
 
 作者API／rescale說明：[BERTScore官方repo](https://github.com/Tiiiger/bert_score)、[scorer實作](https://github.com/Tiiiger/bert_score/blob/master/bert_score/scorer.py)、[句向量快取實作](https://github.com/Tiiiger/bert_score/blob/master/bert_score/utils.py)。CPU輪子安裝：[PyTorch官方歷史版本](https://pytorch.org/get-started/previous-versions/)。官方比賽計分參考既有SCORING.md；本次沒有取得官方encoder設定。
+
+## 多語模型敏感度檢查完成（2026-10-11）
+
+`bert-base-multilingual-cased` 9層、revision `3f076fdb1ab68d5b2880cb87a0886f315b8146f8`、baseline F1=0.6280345321；其他設定同主模型。hotspot OOF instance代表句原始0.81071／rescaled0.49111，高頻句0.78830／0.43087；場景原始平均0.79009 vs 0.77766。crack三方法每筆原始0.81600／0.80854／0.82070，rescaled0.50534／0.48528／0.51798。
+
+此結果支持「hotspot代表句在條件文字測試優於高頻句」對兩個encoder都成立；仍不支持平台文字可計分，不能用較高raw值改选官方模型。實際v2平台T=0，先處理異常配對，見PUBLIC_V2_REVIEW.md。桌機任務狀態SUCCEEDED，沒有模型訓練；本次未再生成或上傳候選。
