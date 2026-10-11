@@ -113,7 +113,7 @@ def main():
         ap.error("--test-dir and --test-pred must be supplied together")
     cv2.setNumThreads(1)
     args.out.mkdir(parents=True, exist_ok=True)
-    split = json.loads(args.split_file.read_text())
+    split = json.loads(args.split_file.read_text(encoding="utf-8"))
     train_ids = {f for f, s in split["split"].items() if s == "train"}
     val_ids = {f for f, s in split["split"].items() if s == "val"}
     assert train_ids and val_ids and not train_ids & val_ids
@@ -123,7 +123,7 @@ def main():
     excluded = []
     for number, file_id in enumerate(sorted(train_ids | val_ids)):
         key = f"train/IR/image/{file_id}.jpg"
-        shapes = json.loads((args.train_dir / "IR/label" / f"{file_id}.json").read_text())["shapes"]
+        shapes = json.loads((args.train_dir / "IR/label" / f"{file_id}.json").read_text(encoding="utf-8"))["shapes"]
         if any(s["label"] not in ("solar_panel", "hotspot") for s in shapes):
             raise ValueError(f"Unexpected IR class: {file_id}")
         annotations[key] = shapes
@@ -188,15 +188,15 @@ def main():
                            "GT-crop metrics exclude invalid crops; end-to-end metrics include every val image",
                            "Pseudocolor remains normal; EO crack classifier not implemented",
                            "Raw display brightness, not Celsius; most frequent reason is not BERTScore-validated"]}
-    (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
-    (args.out / "model.json").write_text(json.dumps(model, ensure_ascii=False, indent=2))
-    (args.out / "val_candidate.json").write_text(json.dumps(improved, ensure_ascii=False))
-    (args.out / "features.json").write_text(json.dumps(rows, ensure_ascii=False))
+    (args.out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.out / "model.json").write_text(json.dumps(model, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.out / "val_candidate.json").write_text(json.dumps(improved, ensure_ascii=False), encoding="utf-8")
+    (args.out / "features.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     if args.test_pred:
         if not pass_gate:
             print("Export refused: frozen rule did not improve scene-val class-aware proxy", flush=True)
             return
-        test = json.loads(args.test_pred.read_text())
+        test = json.loads(args.test_pred.read_text(encoding="utf-8"))
         skipped = []
         for key, objects in test.items():
             if "/IR/" not in key:
@@ -208,8 +208,8 @@ def main():
             if features is None:
                 skipped.append(key)
             test[key] = classify(objects, features, model, reason)
-        (args.out / "candidate_submission.json").write_text(json.dumps(test, ensure_ascii=False))
-        (args.out / "test_skipped_unknown_palette.json").write_text(json.dumps(skipped, indent=2))
+        (args.out / "candidate_submission.json").write_text(json.dumps(test, ensure_ascii=False), encoding="utf-8")
+        (args.out / "test_skipped_unknown_palette.json").write_text(json.dumps(skipped, indent=2), encoding="utf-8")
     print(json.dumps({"export_gate_passed": pass_gate, "model": model,
                       "baseline_proxy_macro3": proxy_macro_three(baseline_score),
                       "candidate_proxy_macro3": proxy_macro_three(candidate_score)}, ensure_ascii=False), flush=True)
