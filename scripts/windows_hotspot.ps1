@@ -2,6 +2,8 @@ param([Parameter(Mandatory=$true)][string]$RootDir, [string]$BundlePath='')
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+$env:PYTHONUTF8 = '1'
+$env:PYTHONIOENCODING = 'utf-8'
 Set-Location $RootDir
 $outputDir = Join-Path $RootDir 'outputs\hotspot-1011'
 New-Item -ItemType Directory -Force $outputDir | Out-Null
@@ -28,6 +30,7 @@ try {
     if (-not (Test-Path $uv)) { $uv = (Get-Command uv).Source }
     # Avoid broken interpreter trampolines in the user's default Python installation.
     $env:UV_PYTHON_INSTALL_DIR = Join-Path $RootDir '.python'
+    $env:UV_PYTHON_BIN_DIR = Join-Path $RootDir '.python-bin'
     $env:UV_CACHE_DIR = Join-Path $RootDir '.uv-cache'
     Invoke-Step 'install-python' $uv @('python','install','3.12')
     $basePython = (Get-ChildItem $env:UV_PYTHON_INSTALL_DIR -Filter python.exe -Recurse |
