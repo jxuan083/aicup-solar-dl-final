@@ -135,3 +135,8 @@
 - 使用者要求目標總分約0.85，工作拆EO／IR／文字三條；共享定位底座。L≥0.90與T≥0.75作工程目標（總分0.855），不是分數承諾。
 - 若三類等權成立，任何類別零分時總分最多0.766667；文字零時總分最多0.7。EO crack與文字必須納入主線，不能只靠95個hotspot微調。
 - 新增Windows IR-only幾何oracle runner，排程任務AICUP-Solar-OracleIR-20261011；原始結果將存outputs/oracle-ir-1011。純幾何GT種子診斷，非模型、非提交分數；EO完整oracle仍需傳EO圖片。
+
+## IR定位上限診斷結果（2026-10-11）
+- Windows完成265張IR scene val的GT核心oracle，原始摘要outputs/desktop-oracle-ir-1011/report.json。
+- 全類別collapse為panel：GT直接代理0.998630、mask baseline0.276557；flat r=.4/.6/.8為0.951976/0.952786/0.953969；distance為0.791969/0.845551/0.884584。最佳flat r=.8未達工程gate0.97。
+- 僅IR、GT種子診斷，不是訓練模型或正式分數。純定位缺口仍大；下一步拆GT raster擬合與watershed誤差，再決定模型。val最佳shrink只用於上限診斷，不直接當訓練選参。
