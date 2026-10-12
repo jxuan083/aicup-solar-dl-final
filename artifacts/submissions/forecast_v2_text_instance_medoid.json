@@ -1,0 +1,32 @@
+{
+  "forecast_date": "2026-10-11",
+  "status": "pre-upload forecast, not observed",
+  "file": "v2_text_instance_medoid.json",
+  "sha256": "69e5f43d0935c33bc656bce65661638517de48f4b9b32104f3b0a89791afa87d",
+  "point": {
+    "total": 0.22022278227205683,
+    "F1_TIoU": 0.09603254610293836,
+    "F1_TEXT": 0.51,
+    "TIoU_solar_panel": 0.27808371804180904,
+    "TIoU_hotspot": 0.010013920267006055,
+    "TIoU_crack": 0
+  },
+  "scenario_range_total": [
+    0.065,
+    0.31
+  ],
+  "range_type": "subjective scenario envelope, not confidence interval",
+  "calibration_factor": 0.45150091438867596,
+  "assumptions": [
+    "Class macro3; all-class proxy transfer factor equals normal class factor (unverified)",
+    "Public normal baseline0.27841 / val proxy baseline0.6166321953",
+    "Conditional matched-anomaly mean with valid matches; text point0.51 uses rescaled Chinese OOF0.51084 as a provisional prior",
+    "Official text denominator and encoder/rescale unknown; no match or penalized misses can reduce text near zero"
+  ],
+  "scenarios": {
+    "text_zero_total": 0.06722278227205684,
+    "text_rescaled_0_51_total": 0.22022278227205683,
+    "text_raw_0_779_total": 0.3009227822720568
+  },
+  "observed_platform_result": null
+}

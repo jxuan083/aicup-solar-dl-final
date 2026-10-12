@@ -1,0 +1,2068 @@
+{
+  "scope": "scene-grouped validation, geometry only, oracle GT seeds",
+  "evaluator": "existing approximate evaluator; not official competition score",
+  "images": 265,
+  "modalities": [
+    "IR"
+  ],
+  "settings": {
+    "ceiling_r0.4": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 1.0,
+              "P": 0.9972640070086017,
+              "F1": 0.9986301295262934,
+              "n_gt": 11795,
+              "n_dt": 11795
+            }
+          },
+          "micro": {
+            "R": 1.0,
+            "P": 0.9972640070086017,
+            "F1": 0.9986301295262934
+          },
+          "macro_F1": 0.9986301295262934
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 1.0,
+              "P": 0.9972640070086017,
+              "F1": 0.9986301295262934,
+              "n_gt": 11795,
+              "n_dt": 11795
+            }
+          },
+          "micro": {
+            "R": 1.0,
+            "P": 0.9972640070086017,
+            "F1": 0.9986301295262934
+          },
+          "macro_F1": 0.9986301295262934
+        },
+        "summary": {
+          "micro": 0.9986301295262934,
+          "macro": 0.9986301295262934,
+          "mean_of_modality_micro": 0.4993150647631467,
+          "mean_of_modality_macro": 0.4993150647631467
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0436.jpg",
+          "micro": 0.9774705541733396,
+          "gt_count": 90,
+          "pred_count": 90
+        },
+        {
+          "key": "train/IR/image/train_0972.jpg",
+          "micro": 0.9794818568141078,
+          "gt_count": 98,
+          "pred_count": 98
+        },
+        {
+          "key": "train/IR/image/train_0433.jpg",
+          "micro": 0.9844548346705195,
+          "gt_count": 65,
+          "pred_count": 65
+        },
+        {
+          "key": "train/IR/image/train_0478.jpg",
+          "micro": 0.9858407096634753,
+          "gt_count": 73,
+          "pred_count": 73
+        },
+        {
+          "key": "train/IR/image/train_0475.jpg",
+          "micro": 0.9861885814710285,
+          "gt_count": 73,
+          "pred_count": 73
+        },
+        {
+          "key": "train/IR/image/train_0237.jpg",
+          "micro": 0.9862822534432139,
+          "gt_count": 73,
+          "pred_count": 73
+        },
+        {
+          "key": "train/IR/image/train_0036.jpg",
+          "micro": 0.987156481616352,
+          "gt_count": 81,
+          "pred_count": 81
+        },
+        {
+          "key": "train/IR/image/train_1021.jpg",
+          "micro": 0.9888415500101441,
+          "gt_count": 89,
+          "pred_count": 89
+        },
+        {
+          "key": "train/IR/image/train_0688.jpg",
+          "micro": 0.9892818816278507,
+          "gt_count": 93,
+          "pred_count": 93
+        },
+        {
+          "key": "train/IR/image/train_0764.jpg",
+          "micro": 0.989666859551955,
+          "gt_count": 97,
+          "pred_count": 97
+        },
+        {
+          "key": "train/IR/image/train_0744.jpg",
+          "micro": 0.9897057042509385,
+          "gt_count": 97,
+          "pred_count": 97
+        },
+        {
+          "key": "train/IR/image/train_0050.jpg",
+          "micro": 0.9900216919739696,
+          "gt_count": 97,
+          "pred_count": 97
+        },
+        {
+          "key": "train/IR/image/train_0854.jpg",
+          "micro": 0.9933717721522479,
+          "gt_count": 8,
+          "pred_count": 8
+        },
+        {
+          "key": "train/IR/image/train_0948.jpg",
+          "micro": 0.9952472809130506,
+          "gt_count": 9,
+          "pred_count": 9
+        },
+        {
+          "key": "train/IR/image/train_0520.jpg",
+          "micro": 0.9953017072836952,
+          "gt_count": 48,
+          "pred_count": 48
+        },
+        {
+          "key": "train/IR/image/train_0993.jpg",
+          "micro": 0.9962153684824252,
+          "gt_count": 40,
+          "pred_count": 40
+        },
+        {
+          "key": "train/IR/image/train_0203.jpg",
+          "micro": 0.996331277868462,
+          "gt_count": 8,
+          "pred_count": 8
+        },
+        {
+          "key": "train/IR/image/train_0981.jpg",
+          "micro": 0.9970676863939494,
+          "gt_count": 9,
+          "pred_count": 9
+        },
+        {
+          "key": "train/IR/image/train_0837.jpg",
+          "micro": 0.9975647279612944,
+          "gt_count": 8,
+          "pred_count": 8
+        },
+        {
+          "key": "train/IR/image/train_0214.jpg",
+          "micro": 0.9975808609892692,
+          "gt_count": 85,
+          "pred_count": 85
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 0,
+        "core_collision_pixels": 0,
+        "unassigned_foreground_pixels": 0,
+        "core_components": 0,
+        "gt_instances": 0
+      }
+    },
+    "baseline_r0.4": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.18802497266105334,
+              "P": 0.5226480722643531,
+              "F1": 0.2765572444334706,
+              "n_gt": 11795,
+              "n_dt": 4228
+            }
+          },
+          "micro": {
+            "R": 0.18802497266105334,
+            "P": 0.5226480722643531,
+            "F1": 0.2765572444334706
+          },
+          "macro_F1": 0.2765572444334706
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.18802497266105334,
+              "P": 0.5226480722643531,
+              "F1": 0.2765572444334706,
+              "n_gt": 11795,
+              "n_dt": 4228
+            }
+          },
+          "micro": {
+            "R": 0.18802497266105334,
+            "P": 0.5226480722643531,
+            "F1": 0.2765572444334706
+          },
+          "macro_F1": 0.2765572444334706
+        },
+        "summary": {
+          "micro": 0.2765572444334706,
+          "macro": 0.2765572444334706,
+          "mean_of_modality_micro": 0.1382786222167353,
+          "mean_of_modality_macro": 0.1382786222167353
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0011.jpg",
+          "micro": 0.0,
+          "gt_count": 64,
+          "pred_count": 8
+        },
+        {
+          "key": "train/IR/image/train_0036.jpg",
+          "micro": 0.0,
+          "gt_count": 81,
+          "pred_count": 11
+        },
+        {
+          "key": "train/IR/image/train_0073.jpg",
+          "micro": 0.0,
+          "gt_count": 8,
+          "pred_count": 2
+        },
+        {
+          "key": "train/IR/image/train_0084.jpg",
+          "micro": 0.0,
+          "gt_count": 48,
+          "pred_count": 6
+        },
+        {
+          "key": "train/IR/image/train_0095.jpg",
+          "micro": 0.0,
+          "gt_count": 48,
+          "pred_count": 6
+        },
+        {
+          "key": "train/IR/image/train_0150.jpg",
+          "micro": 0.0,
+          "gt_count": 48,
+          "pred_count": 6
+        },
+        {
+          "key": "train/IR/image/train_0174.jpg",
+          "micro": 0.0,
+          "gt_count": 8,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0203.jpg",
+          "micro": 0.0,
+          "gt_count": 8,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0210.jpg",
+          "micro": 0.0,
+          "gt_count": 8,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0224.jpg",
+          "micro": 0.0,
+          "gt_count": 32,
+          "pred_count": 4
+        },
+        {
+          "key": "train/IR/image/train_0354.jpg",
+          "micro": 0.0,
+          "gt_count": 32,
+          "pred_count": 4
+        },
+        {
+          "key": "train/IR/image/train_0369.jpg",
+          "micro": 0.0,
+          "gt_count": 64,
+          "pred_count": 8
+        },
+        {
+          "key": "train/IR/image/train_0429.jpg",
+          "micro": 0.0,
+          "gt_count": 4,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0437.jpg",
+          "micro": 0.0,
+          "gt_count": 5,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0518.jpg",
+          "micro": 0.0,
+          "gt_count": 4,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0520.jpg",
+          "micro": 0.0,
+          "gt_count": 48,
+          "pred_count": 6
+        },
+        {
+          "key": "train/IR/image/train_0527.jpg",
+          "micro": 0.0,
+          "gt_count": 64,
+          "pred_count": 8
+        },
+        {
+          "key": "train/IR/image/train_0537.jpg",
+          "micro": 0.0,
+          "gt_count": 8,
+          "pred_count": 1
+        },
+        {
+          "key": "train/IR/image/train_0543.jpg",
+          "micro": 0.0,
+          "gt_count": 72,
+          "pred_count": 10
+        },
+        {
+          "key": "train/IR/image/train_0611.jpg",
+          "micro": 0.0,
+          "gt_count": 40,
+          "pred_count": 6
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 0,
+        "core_collision_pixels": 0,
+        "unassigned_foreground_pixels": 0,
+        "core_components": 0,
+        "gt_instances": 0
+      }
+    },
+    "flat_r0.4": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.9482038937863562,
+              "P": 0.9557775725887997,
+              "F1": 0.9519756698553934,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.9482038937863562,
+            "P": 0.9557775725887997,
+            "F1": 0.9519756698553934
+          },
+          "macro_F1": 0.9519756698553934
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.9482038937863562,
+              "P": 0.9557775725887997,
+              "F1": 0.9519756698553934,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.9482038937863562,
+            "P": 0.9557775725887997,
+            "F1": 0.9519756698553934
+          },
+          "macro_F1": 0.9519756698553934
+        },
+        "summary": {
+          "micro": 0.9519756698553934,
+          "macro": 0.9519756698553934,
+          "mean_of_modality_micro": 0.4759878349276967,
+          "mean_of_modality_macro": 0.4759878349276967
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0276.jpg",
+          "micro": 0.7903182323260425,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0100.jpg",
+          "micro": 0.8401843064732392,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0143.jpg",
+          "micro": 0.9035727127997594,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0437.jpg",
+          "micro": 0.9060351847292365,
+          "gt_count": 5,
+          "pred_count": 5,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 5,
+          "gt_instances": 5,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0050.jpg",
+          "micro": 0.925132958196282,
+          "gt_count": 97,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 128,
+          "core_components": 96,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0436.jpg",
+          "micro": 0.926993721381814,
+          "gt_count": 90,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 910,
+          "core_components": 88,
+          "gt_instances": 90,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0972.jpg",
+          "micro": 0.9301963659270526,
+          "gt_count": 98,
+          "pred_count": 96,
+          "missing_cores": 2,
+          "core_collision_pixels": 566,
+          "core_components": 96,
+          "gt_instances": 98,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0854.jpg",
+          "micro": 0.9313910873894042,
+          "gt_count": 8,
+          "pred_count": 8,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 8,
+          "gt_instances": 8,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0005.jpg",
+          "micro": 0.9323864205335185,
+          "gt_count": 97,
+          "pred_count": 97,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 97,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0712.jpg",
+          "micro": 0.9324090023524177,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0366.jpg",
+          "micro": 0.9325492470484417,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0038.jpg",
+          "micro": 0.9328861032084681,
+          "gt_count": 5,
+          "pred_count": 5,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 5,
+          "gt_instances": 5,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0978.jpg",
+          "micro": 0.9329234470927772,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0711.jpg",
+          "micro": 0.9329771532689484,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0764.jpg",
+          "micro": 0.933926693169136,
+          "gt_count": 97,
+          "pred_count": 96,
+          "missing_cores": 1,
+          "core_collision_pixels": 242,
+          "core_components": 96,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0995.jpg",
+          "micro": 0.9349426880316857,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0468.jpg",
+          "micro": 0.9354659230658192,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0670.jpg",
+          "micro": 0.9357239432856354,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0749.jpg",
+          "micro": 0.9358200611928297,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0147.jpg",
+          "micro": 0.9367315686983916,
+          "gt_count": 88,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 88,
+          "gt_instances": 88,
+          "unassigned_foreground_pixels": 7
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 5,
+        "core_collision_pixels": 5729,
+        "unassigned_foreground_pixels": 1499,
+        "core_components": 11781,
+        "gt_instances": 11795
+      }
+    },
+    "distance_r0.4": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.7755159986580699,
+              "P": 0.8091361023003983,
+              "F1": 0.7919694070973091,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.7755159986580699,
+            "P": 0.8091361023003983,
+            "F1": 0.7919694070973091
+          },
+          "macro_F1": 0.7919694070973091
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.7755159986580699,
+              "P": 0.8091361023003983,
+              "F1": 0.7919694070973091,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.7755159986580699,
+            "P": 0.8091361023003983,
+            "F1": 0.7919694070973091
+          },
+          "macro_F1": 0.7919694070973091
+        },
+        "summary": {
+          "micro": 0.7919694070973091,
+          "macro": 0.7919694070973091,
+          "mean_of_modality_micro": 0.39598470354865456,
+          "mean_of_modality_macro": 0.39598470354865456
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0991.jpg",
+          "micro": 0.40997133228223964,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0354.jpg",
+          "micro": 0.4120123070901531,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0611.jpg",
+          "micro": 0.42042884824934756,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0958.jpg",
+          "micro": 0.4248111831450432,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0084.jpg",
+          "micro": 0.4373225177993282,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0520.jpg",
+          "micro": 0.44624330351945474,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0993.jpg",
+          "micro": 0.46063094042302727,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0011.jpg",
+          "micro": 0.4615414917795188,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0251.jpg",
+          "micro": 0.4846536887638994,
+          "gt_count": 65,
+          "pred_count": 65,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 65,
+          "gt_instances": 65,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0369.jpg",
+          "micro": 0.48551514770332316,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0527.jpg",
+          "micro": 0.512435109471352,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0942.jpg",
+          "micro": 0.5194016227498784,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0095.jpg",
+          "micro": 0.5460269124181613,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0575.jpg",
+          "micro": 0.5627135084290188,
+          "gt_count": 80,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 80,
+          "gt_instances": 80,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0579.jpg",
+          "micro": 0.5677292935358718,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0907.jpg",
+          "micro": 0.5692985897484792,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0308.jpg",
+          "micro": 0.5871200074395491,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0765.jpg",
+          "micro": 0.5941775137705606,
+          "gt_count": 56,
+          "pred_count": 56,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 56,
+          "gt_instances": 56,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0428.jpg",
+          "micro": 0.5970418695258914,
+          "gt_count": 80,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 80,
+          "gt_instances": 80,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0036.jpg",
+          "micro": 0.6063815272728659,
+          "gt_count": 81,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 496,
+          "core_components": 80,
+          "gt_instances": 81,
+          "unassigned_foreground_pixels": 0
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 5,
+        "core_collision_pixels": 5729,
+        "unassigned_foreground_pixels": 1499,
+        "core_components": 11781,
+        "gt_instances": 11795
+      }
+    },
+    "flat_r0.6": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.949035618324022,
+              "P": 0.9565656323782616,
+              "F1": 0.9527857478651944,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.949035618324022,
+            "P": 0.9565656323782616,
+            "F1": 0.9527857478651944
+          },
+          "macro_F1": 0.9527857478651944
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.949035618324022,
+              "P": 0.9565656323782616,
+              "F1": 0.9527857478651944,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.949035618324022,
+            "P": 0.9565656323782616,
+            "F1": 0.9527857478651944
+          },
+          "macro_F1": 0.9527857478651944
+        },
+        "summary": {
+          "micro": 0.9527857478651944,
+          "macro": 0.9527857478651944,
+          "mean_of_modality_micro": 0.4763928739325972,
+          "mean_of_modality_macro": 0.4763928739325972
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0276.jpg",
+          "micro": 0.7902116822197846,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0100.jpg",
+          "micro": 0.8405330088539266,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0143.jpg",
+          "micro": 0.9035682672328039,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0437.jpg",
+          "micro": 0.924375801590862,
+          "gt_count": 5,
+          "pred_count": 5,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 5,
+          "gt_instances": 5,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0050.jpg",
+          "micro": 0.9253546394278692,
+          "gt_count": 97,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 180,
+          "core_components": 96,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0005.jpg",
+          "micro": 0.929266553735988,
+          "gt_count": 97,
+          "pred_count": 97,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 97,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0436.jpg",
+          "micro": 0.9294506048968397,
+          "gt_count": 90,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 1277,
+          "core_components": 88,
+          "gt_instances": 90,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0995.jpg",
+          "micro": 0.9297147608495344,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0972.jpg",
+          "micro": 0.9310045062081339,
+          "gt_count": 98,
+          "pred_count": 96,
+          "missing_cores": 1,
+          "core_collision_pixels": 750,
+          "core_components": 96,
+          "gt_instances": 98,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0670.jpg",
+          "micro": 0.9312063961567411,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0978.jpg",
+          "micro": 0.9314286931781915,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0712.jpg",
+          "micro": 0.9324603628875462,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0711.jpg",
+          "micro": 0.932850860219007,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0366.jpg",
+          "micro": 0.9335112982293885,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0764.jpg",
+          "micro": 0.9339735708881726,
+          "gt_count": 97,
+          "pred_count": 96,
+          "missing_cores": 1,
+          "core_collision_pixels": 312,
+          "core_components": 96,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0468.jpg",
+          "micro": 0.9350240307898482,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0622.jpg",
+          "micro": 0.9373755119348439,
+          "gt_count": 88,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 88,
+          "gt_instances": 88,
+          "unassigned_foreground_pixels": 13
+        },
+        {
+          "key": "train/IR/image/train_0953.jpg",
+          "micro": 0.9377053611167082,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0147.jpg",
+          "micro": 0.938183580769664,
+          "gt_count": 88,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 88,
+          "gt_instances": 88,
+          "unassigned_foreground_pixels": 7
+        },
+        {
+          "key": "train/IR/image/train_0097.jpg",
+          "micro": 0.9392934650077492,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 5,
+        "core_collision_pixels": 7906,
+        "unassigned_foreground_pixels": 1499,
+        "core_components": 11781,
+        "gt_instances": 11795
+      }
+    },
+    "distance_r0.6": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.8329305429682115,
+              "P": 0.8585591977815411,
+              "F1": 0.8455507137294894,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.8329305429682115,
+            "P": 0.8585591977815411,
+            "F1": 0.8455507137294894
+          },
+          "macro_F1": 0.8455507137294894
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.8329305429682115,
+              "P": 0.8585591977815411,
+              "F1": 0.8455507137294894,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.8329305429682115,
+            "P": 0.8585591977815411,
+            "F1": 0.8455507137294894
+          },
+          "macro_F1": 0.8455507137294894
+        },
+        "summary": {
+          "micro": 0.8455507137294894,
+          "macro": 0.8455507137294894,
+          "mean_of_modality_micro": 0.4227753568647447,
+          "mean_of_modality_macro": 0.4227753568647447
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0611.jpg",
+          "micro": 0.46333519195896683,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0354.jpg",
+          "micro": 0.476596581283559,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0991.jpg",
+          "micro": 0.5065196004805583,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0084.jpg",
+          "micro": 0.5207998523996695,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0520.jpg",
+          "micro": 0.542748264241875,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0011.jpg",
+          "micro": 0.5496591051612104,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0958.jpg",
+          "micro": 0.5560161086310718,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0993.jpg",
+          "micro": 0.5593018670769477,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0251.jpg",
+          "micro": 0.5643118997246451,
+          "gt_count": 65,
+          "pred_count": 65,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 65,
+          "gt_instances": 65,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0369.jpg",
+          "micro": 0.5784099033347593,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0942.jpg",
+          "micro": 0.5947080410432098,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0527.jpg",
+          "micro": 0.5969887299098431,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0907.jpg",
+          "micro": 0.6259462462202549,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0095.jpg",
+          "micro": 0.6334490340610364,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0575.jpg",
+          "micro": 0.6498253496335868,
+          "gt_count": 80,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 80,
+          "gt_instances": 80,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0579.jpg",
+          "micro": 0.6523641361378153,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0765.jpg",
+          "micro": 0.660329369528764,
+          "gt_count": 56,
+          "pred_count": 56,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 56,
+          "gt_instances": 56,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0150.jpg",
+          "micro": 0.6658307585164048,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0428.jpg",
+          "micro": 0.678951268874676,
+          "gt_count": 80,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 80,
+          "gt_instances": 80,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0308.jpg",
+          "micro": 0.6794383532913428,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 5,
+        "core_collision_pixels": 7906,
+        "unassigned_foreground_pixels": 1499,
+        "core_components": 11781,
+        "gt_instances": 11795
+      }
+    },
+    "flat_r0.8": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.9503227180055241,
+              "P": 0.9576436090434876,
+              "F1": 0.9539691183485429,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.9503227180055241,
+            "P": 0.9576436090434876,
+            "F1": 0.9539691183485429
+          },
+          "macro_F1": 0.9539691183485429
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.9503227180055241,
+              "P": 0.9576436090434876,
+              "F1": 0.9539691183485429,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.9503227180055241,
+            "P": 0.9576436090434876,
+            "F1": 0.9539691183485429
+          },
+          "macro_F1": 0.9539691183485429
+        },
+        "summary": {
+          "micro": 0.9539691183485429,
+          "macro": 0.9539691183485429,
+          "mean_of_modality_micro": 0.47698455917427146,
+          "mean_of_modality_macro": 0.47698455917427146
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0276.jpg",
+          "micro": 0.7902508719881463,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0100.jpg",
+          "micro": 0.8405217005032203,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0143.jpg",
+          "micro": 0.9035592634683377,
+          "gt_count": 6,
+          "pred_count": 6,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 6,
+          "gt_instances": 6,
+          "unassigned_foreground_pixels": 1
+        },
+        {
+          "key": "train/IR/image/train_0050.jpg",
+          "micro": 0.9255691480892664,
+          "gt_count": 97,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 240,
+          "core_components": 96,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0436.jpg",
+          "micro": 0.9309174648804724,
+          "gt_count": 90,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 1890,
+          "core_components": 88,
+          "gt_instances": 90,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0972.jpg",
+          "micro": 0.9318377467955605,
+          "gt_count": 98,
+          "pred_count": 96,
+          "missing_cores": 2,
+          "core_collision_pixels": 1083,
+          "core_components": 96,
+          "gt_instances": 98,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0712.jpg",
+          "micro": 0.9321304016693434,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0711.jpg",
+          "micro": 0.9329601993453996,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0764.jpg",
+          "micro": 0.9336398044382128,
+          "gt_count": 97,
+          "pred_count": 96,
+          "missing_cores": 1,
+          "core_collision_pixels": 476,
+          "core_components": 96,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0366.jpg",
+          "micro": 0.9340686270096465,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0005.jpg",
+          "micro": 0.9343913052727038,
+          "gt_count": 97,
+          "pred_count": 97,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 97,
+          "gt_instances": 97,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0468.jpg",
+          "micro": 0.9356944363415153,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0978.jpg",
+          "micro": 0.9358739219155403,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0995.jpg",
+          "micro": 0.9364337449054186,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0622.jpg",
+          "micro": 0.9366640093152573,
+          "gt_count": 88,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 88,
+          "gt_instances": 88,
+          "unassigned_foreground_pixels": 13
+        },
+        {
+          "key": "train/IR/image/train_0670.jpg",
+          "micro": 0.937897219227658,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0147.jpg",
+          "micro": 0.9384693206464091,
+          "gt_count": 88,
+          "pred_count": 88,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 88,
+          "gt_instances": 88,
+          "unassigned_foreground_pixels": 7
+        },
+        {
+          "key": "train/IR/image/train_0953.jpg",
+          "micro": 0.9384954133210205,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0095.jpg",
+          "micro": 0.9386342052888118,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0097.jpg",
+          "micro": 0.9402850981220867,
+          "gt_count": 96,
+          "pred_count": 96,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 96,
+          "gt_instances": 96,
+          "unassigned_foreground_pixels": 0
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 6,
+        "core_collision_pixels": 11465,
+        "unassigned_foreground_pixels": 1499,
+        "core_components": 11781,
+        "gt_instances": 11795
+      }
+    },
+    "distance_r0.8": {
+      "scores": {
+        "all": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.8761937358566579,
+              "P": 0.893135874398753,
+              "F1": 0.8845836907732302,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.8761937358566579,
+            "P": 0.893135874398753,
+            "F1": 0.8845836907732302
+          },
+          "macro_F1": 0.8845836907732302
+        },
+        "EO": {
+          "per_class": {},
+          "micro": {
+            "R": 0.0,
+            "P": 0.0,
+            "F1": 0.0
+          },
+          "macro_F1": 0.0
+        },
+        "IR": {
+          "per_class": {
+            "solar_panel": {
+              "R": 0.8761937358566579,
+              "P": 0.893135874398753,
+              "F1": 0.8845836907732302,
+              "n_gt": 11795,
+              "n_dt": 11781
+            }
+          },
+          "micro": {
+            "R": 0.8761937358566579,
+            "P": 0.893135874398753,
+            "F1": 0.8845836907732302
+          },
+          "macro_F1": 0.8845836907732302
+        },
+        "summary": {
+          "micro": 0.8845836907732302,
+          "macro": 0.8845836907732302,
+          "mean_of_modality_micro": 0.4422918453866151,
+          "mean_of_modality_macro": 0.4422918453866151
+        }
+      },
+      "worst_images": [
+        {
+          "key": "train/IR/image/train_0611.jpg",
+          "micro": 0.5736296329960853,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0354.jpg",
+          "micro": 0.578708784164898,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0991.jpg",
+          "micro": 0.5866622854589175,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0084.jpg",
+          "micro": 0.6199507316461982,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0251.jpg",
+          "micro": 0.6482688204246542,
+          "gt_count": 65,
+          "pred_count": 65,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 65,
+          "gt_instances": 65,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0369.jpg",
+          "micro": 0.655228470419328,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0993.jpg",
+          "micro": 0.6576967482757774,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0958.jpg",
+          "micro": 0.657906905437083,
+          "gt_count": 40,
+          "pred_count": 40,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 40,
+          "gt_instances": 40,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0520.jpg",
+          "micro": 0.6752690769435817,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0942.jpg",
+          "micro": 0.6777228933886167,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0011.jpg",
+          "micro": 0.6793419217375583,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0527.jpg",
+          "micro": 0.6841617241214969,
+          "gt_count": 64,
+          "pred_count": 64,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 64,
+          "gt_instances": 64,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0907.jpg",
+          "micro": 0.7075080088114666,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0575.jpg",
+          "micro": 0.7308323621025028,
+          "gt_count": 80,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 80,
+          "gt_instances": 80,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0579.jpg",
+          "micro": 0.7310394661696888,
+          "gt_count": 72,
+          "pred_count": 72,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 72,
+          "gt_instances": 72,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0217.jpg",
+          "micro": 0.7423943451470231,
+          "gt_count": 33,
+          "pred_count": 33,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 33,
+          "gt_instances": 33,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0428.jpg",
+          "micro": 0.7429340879875417,
+          "gt_count": 80,
+          "pred_count": 80,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 80,
+          "gt_instances": 80,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0765.jpg",
+          "micro": 0.7464659202934418,
+          "gt_count": 56,
+          "pred_count": 56,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 56,
+          "gt_instances": 56,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0095.jpg",
+          "micro": 0.7471400919127142,
+          "gt_count": 48,
+          "pred_count": 48,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 48,
+          "gt_instances": 48,
+          "unassigned_foreground_pixels": 0
+        },
+        {
+          "key": "train/IR/image/train_0224.jpg",
+          "micro": 0.755471132385093,
+          "gt_count": 32,
+          "pred_count": 32,
+          "missing_cores": 0,
+          "core_collision_pixels": 0,
+          "core_components": 32,
+          "gt_instances": 32,
+          "unassigned_foreground_pixels": 0
+        }
+      ],
+      "diagnostics": {
+        "missing_cores": 6,
+        "core_collision_pixels": 11465,
+        "unassigned_foreground_pixels": 1499,
+        "core_components": 11781,
+        "gt_instances": 11795
+      }
+    }
+  },
+  "best": "flat_r0.8",
+  "geometry_gate_0_97_passed": false
+}

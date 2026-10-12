@@ -1,0 +1,14 @@
+{
+ "probe1_mask_panels_all": {
+  "micro": 0.3725914553213217,
+  "macro": 0.12533480375311182,
+  "mean_of_modality_micro": 0.3662567236266933,
+  "mean_of_modality_macro": 0.184767813919553
+ },
+ "probe2_mask_panels_EO_only": {
+  "micro": 0.280913744122526,
+  "macro": 0.09465137627000801,
+  "mean_of_modality_micro": 0.2191781299025684,
+  "mean_of_modality_macro": 0.11040480568025829
+ }
+}

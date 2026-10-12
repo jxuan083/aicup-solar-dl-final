@@ -1,0 +1,8 @@
+{
+  "scope": "train-partition-only scene medoid",
+  "model": "bert-base-chinese",
+  "templates": {
+    "crack": "表層結構出現破裂，模組完整性受損。",
+    "hotspot": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "source_sha256": "21eba0dd3f6285dbbdd130eabb8a81d4dd074a6eaa5cb8fb91f6746ade225775",
+  "primary_model": "bert-base-chinese",
+  "scope": "Reasons only; localization predictions unchanged",
+  "official_text_score": null,
+  "files": [
+    {
+      "name": "v2_text_frequency.json",
+      "changed_reasons": 0,
+      "sha256": "21eba0dd3f6285dbbdd130eabb8a81d4dd074a6eaa5cb8fb91f6746ade225775"
+    },
+    {
+      "name": "v2_text_instance_medoid.json",
+      "changed_reasons": 95,
+      "sha256": "69e5f43d0935c33bc656bce65661638517de48f4b9b32104f3b0a89791afa87d"
+    },
+    {
+      "name": "v2_text_scene_medoid.json",
+      "changed_reasons": 95,
+      "sha256": "f920dad00adca3aa5e767d098167616802cead9e2f37dec1934081a579c51f18"
+    }
+  ]
+}

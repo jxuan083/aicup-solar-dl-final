@@ -1,0 +1,16 @@
+{
+  "instances": 796,
+  "missing_reasons": [],
+  "classes": {
+    "crack": {
+      "instances": 352,
+      "unique_reasons": 49,
+      "scenes": 10
+    },
+    "hotspot": {
+      "instances": 444,
+      "unique_reasons": 80,
+      "scenes": 15
+    }
+  }
+}

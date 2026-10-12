@@ -1,0 +1,1536 @@
+{
+  "scope": "Text-only conditional on known anomaly class; not official leaderboard score",
+  "normalization": "Only trim outer whitespace; IDF off; slow tokenizer; no clipping of rescaled scores",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "corpus_sha256": "c71f6841c71dfc72029b627f748c184cc315b88b1c28533e3f95b38599c41a2b",
+  "versions": {
+    "torch": "2.7.1+cpu",
+    "transformers": "4.48.3",
+    "bert-score": "0.3.13",
+    "numpy": "2.2.6"
+  },
+  "manifest": {
+    "instances": 796,
+    "missing_reasons": [],
+    "classes": {
+      "crack": {
+        "instances": 352,
+        "unique_reasons": 49,
+        "scenes": 10
+      },
+      "hotspot": {
+        "instances": 444,
+        "unique_reasons": 80,
+        "scenes": 15
+      }
+    }
+  },
+  "models": {
+    "bert-base-chinese": {
+      "hash": "bert-base-chinese_L8_no-idf_version=0.3.12(hug_trans=4.48.3)",
+      "layers": 8,
+      "device": "cpu",
+      "hf_revision": "8f23c25b06e129b6c986331a13d8d025a92cf0ea",
+      "baseline_F1": 0.5475578308105469,
+      "classes": {
+        "crack": {
+          "fixed_holdout": {
+            "status": "evaluated",
+            "train_instances": 343,
+            "train_scenes": 8,
+            "templates": {
+              "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+              "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+              "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+            },
+            "scores": {
+              "frequency": {
+                "instances": 9,
+                "scenes": 2,
+                "mean_raw": 0.6908695035510592,
+                "scene_mean_raw": 0.7445298321545124,
+                "per_scene_raw": {
+                  "40": 0.6755379810929298,
+                  "31": 0.813521683216095
+                },
+                "mean_rescaled": 0.31675136072584525,
+                "scene_mean_rescaled": 0.4353528798980861
+              },
+              "instance_medoid": {
+                "instances": 9,
+                "scenes": 2,
+                "mean_raw": 0.711835523446401,
+                "scene_mean_raw": 0.7750067077577114,
+                "per_scene_raw": {
+                  "40": 0.6937866136431694,
+                  "31": 0.8562268018722534
+                },
+                "mean_rescaled": 0.3630910286946869,
+                "scene_mean_rescaled": 0.5027137000837865
+              },
+              "scene_medoid": {
+                "instances": 9,
+                "scenes": 2,
+                "mean_raw": 0.7281899849573771,
+                "scene_mean_raw": 0.7402970381081104,
+                "per_scene_raw": {
+                  "40": 0.7247308269143105,
+                  "31": 0.7558632493019104
+                },
+                "mean_rescaled": 0.399238104773548,
+                "scene_mean_rescaled": 0.42599744325966443
+              }
+            }
+          },
+          "folds": {
+            "0": {
+              "status": "evaluated",
+              "train_instances": 343,
+              "train_scenes": 8,
+              "templates": {
+                "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 9,
+                  "scenes": 2,
+                  "mean_raw": 0.6908695035510592,
+                  "scene_mean_raw": 0.7445298321545124,
+                  "per_scene_raw": {
+                    "40": 0.6755379810929298,
+                    "31": 0.813521683216095
+                  },
+                  "mean_rescaled": 0.31675136072584525,
+                  "scene_mean_rescaled": 0.4353528798980861
+                },
+                "instance_medoid": {
+                  "instances": 9,
+                  "scenes": 2,
+                  "mean_raw": 0.711835523446401,
+                  "scene_mean_raw": 0.7750067077577114,
+                  "per_scene_raw": {
+                    "40": 0.6937866136431694,
+                    "31": 0.8562268018722534
+                  },
+                  "mean_rescaled": 0.3630910286946869,
+                  "scene_mean_rescaled": 0.5027137000837865
+                },
+                "scene_medoid": {
+                  "instances": 9,
+                  "scenes": 2,
+                  "mean_raw": 0.7281899849573771,
+                  "scene_mean_raw": 0.7402970381081104,
+                  "per_scene_raw": {
+                    "40": 0.7247308269143105,
+                    "31": 0.7558632493019104
+                  },
+                  "mean_rescaled": 0.399238104773548,
+                  "scene_mean_rescaled": 0.42599744325966443
+                }
+              }
+            },
+            "1": {
+              "status": "evaluated",
+              "train_instances": 310,
+              "train_scenes": 8,
+              "templates": {
+                "frequency": "該片模組的板體破裂，損傷不僅止於表面。",
+                "instance_medoid": "該模組板破損，裂縫波及內部導電結構。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 42,
+                  "scenes": 2,
+                  "mean_raw": 0.7576943479833149,
+                  "scene_mean_raw": 0.7524914225427115,
+                  "per_scene_raw": {
+                    "42": 0.757954494255345,
+                    "56": 0.7470283508300781
+                  },
+                  "mean_rescaled": 0.4644494511845041,
+                  "scene_mean_rescaled": 0.45294980372696403
+                },
+                "instance_medoid": {
+                  "instances": 42,
+                  "scenes": 2,
+                  "mean_raw": 0.7983758492129189,
+                  "scene_mean_raw": 0.766150465098823,
+                  "per_scene_raw": {
+                    "42": 0.7999871184186238,
+                    "56": 0.7323138117790222
+                  },
+                  "mean_rescaled": 0.5543648127488,
+                  "scene_mean_rescaled": 0.48313939144948237
+                },
+                "scene_medoid": {
+                  "instances": 42,
+                  "scenes": 2,
+                  "mean_raw": 0.7680004310040247,
+                  "scene_mean_raw": 0.7626635730266571,
+                  "per_scene_raw": {
+                    "42": 0.7682672739028931,
+                    "56": 0.7570598721504211
+                  },
+                  "mean_rescaled": 0.48722823645815144,
+                  "scene_mean_rescaled": 0.4754325676615657
+                }
+              }
+            },
+            "2": {
+              "status": "evaluated",
+              "train_instances": 325,
+              "train_scenes": 9,
+              "templates": {
+                "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 27,
+                  "scenes": 1,
+                  "mean_raw": 0.7296534732536033,
+                  "scene_mean_raw": 0.7296534732536033,
+                  "per_scene_raw": {
+                    "50": 0.7296534732536033
+                  },
+                  "mean_rescaled": 0.4024727464490754,
+                  "scene_mean_rescaled": 0.4024727464490754
+                },
+                "instance_medoid": {
+                  "instances": 27,
+                  "scenes": 1,
+                  "mean_raw": 0.7382233518141287,
+                  "scene_mean_raw": 0.7382233518141287,
+                  "per_scene_raw": {
+                    "50": 0.7382233518141287
+                  },
+                  "mean_rescaled": 0.421414125356966,
+                  "scene_mean_rescaled": 0.421414125356966
+                },
+                "scene_medoid": {
+                  "instances": 27,
+                  "scenes": 1,
+                  "mean_raw": 0.7958951835279111,
+                  "scene_mean_raw": 0.7958951835279111,
+                  "per_scene_raw": {
+                    "50": 0.7958951835279111
+                  },
+                  "mean_rescaled": 0.5488819779161143,
+                  "scene_mean_rescaled": 0.5488819779161143
+                }
+              }
+            },
+            "3": {
+              "status": "evaluated",
+              "train_instances": 82,
+              "train_scenes": 7,
+              "templates": {
+                "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+                "instance_medoid": "模組面板局部破裂，損傷位於表面。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 270,
+                  "scenes": 3,
+                  "mean_raw": 0.778661318620046,
+                  "scene_mean_raw": 0.7256079181080007,
+                  "per_scene_raw": {
+                    "41": 0.7794943344726991,
+                    "7": 0.6810901165008545,
+                    "51": 0.7162393033504486
+                  },
+                  "mean_rescaled": 0.5107912205078481,
+                  "scene_mean_rescaled": 0.3935311503267463
+                },
+                "instance_medoid": {
+                  "instances": 270,
+                  "scenes": 3,
+                  "mean_raw": 0.768246250461649,
+                  "scene_mean_raw": 0.7503658405850443,
+                  "per_scene_raw": {
+                    "41": 0.7684727525443174,
+                    "7": 0.7209868431091309,
+                    "51": 0.7616379261016846
+                  },
+                  "mean_rescaled": 0.48777155331578353,
+                  "scene_mean_rescaled": 0.4482517846155377
+                },
+                "scene_medoid": {
+                  "instances": 270,
+                  "scenes": 3,
+                  "mean_raw": 0.7681409049917151,
+                  "scene_mean_raw": 0.758286412661144,
+                  "per_scene_raw": {
+                    "41": 0.768207240417209,
+                    "7": 0.7265928387641907,
+                    "51": 0.7800591588020325
+                  },
+                  "mean_rescaled": 0.48753871589012393,
+                  "scene_mean_rescaled": 0.46575804865429743
+                }
+              }
+            },
+            "4": {
+              "status": "evaluated",
+              "train_instances": 348,
+              "train_scenes": 8,
+              "templates": {
+                "frequency": "該片模組的板體破裂，損傷不僅止於表面。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "該片模組面板有小範圍破裂，表層結構已受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 4,
+                  "scenes": 2,
+                  "mean_raw": 0.7292752116918564,
+                  "scene_mean_raw": 0.7259415288766224,
+                  "per_scene_raw": {
+                    "49": 0.7326088945070902,
+                    "13": 0.7192741632461548
+                  },
+                  "mean_rescaled": 0.4016367024471987,
+                  "scene_mean_rescaled": 0.39426850593004775
+                },
+                "instance_medoid": {
+                  "instances": 4,
+                  "scenes": 2,
+                  "mean_raw": 0.7424959540367126,
+                  "scene_mean_raw": 0.7566594481468201,
+                  "per_scene_raw": {
+                    "49": 0.7283324599266052,
+                    "13": 0.7849864363670349
+                  },
+                  "mean_rescaled": 0.43085754711015556,
+                  "scene_mean_rescaled": 0.46216208739091946
+                },
+                "scene_medoid": {
+                  "instances": 4,
+                  "scenes": 2,
+                  "mean_raw": 0.7875334620475769,
+                  "scene_mean_raw": 0.7754851778348286,
+                  "per_scene_raw": {
+                    "49": 0.7995817462603251,
+                    "13": 0.7513886094093323
+                  },
+                  "mean_rescaled": 0.5304006734539016,
+                  "scene_mean_rescaled": 0.5037712276744936
+                }
+              }
+            }
+          },
+          "oof": {
+            "frequency": {
+              "instances": 352,
+              "scenes": 10,
+              "mean_raw": 0.7695945704525168,
+              "scene_mean_raw": 0.7352402794725299,
+              "per_scene_raw": {
+                "40": 0.6755379810929298,
+                "31": 0.813521683216095,
+                "42": 0.757954494255345,
+                "56": 0.7470283508300781,
+                "50": 0.7296534732536033,
+                "41": 0.7794943344726991,
+                "7": 0.6810901165008545,
+                "51": 0.7162393033504486,
+                "49": 0.7326088945070902,
+                "13": 0.7192741632461548
+              },
+              "mean_rescaled": 0.49075164686737116,
+              "scene_mean_rescaled": 0.41482085765395116
+            },
+            "instance_medoid": {
+              "instances": 352,
+              "scenes": 10,
+              "mean_raw": 0.7678034298799254,
+              "scene_mean_raw": 0.758495411557597,
+              "per_scene_raw": {
+                "40": 0.6937866136431694,
+                "31": 0.8562268018722534,
+                "42": 0.7999871184186238,
+                "56": 0.7323138117790222,
+                "50": 0.7382233518141287,
+                "41": 0.7684727525443174,
+                "7": 0.7209868431091309,
+                "51": 0.7616379261016846,
+                "49": 0.7283324599266052,
+                "13": 0.7849864363670349
+              },
+              "mean_rescaled": 0.4867928192103467,
+              "scene_mean_rescaled": 0.4662199837051955
+            },
+            "scene_medoid": {
+              "instances": 352,
+              "scenes": 10,
+              "mean_raw": 0.7694519207897511,
+              "scene_mean_raw": 0.7627645999450536,
+              "per_scene_raw": {
+                "40": 0.7247308269143105,
+                "31": 0.7558632493019104,
+                "42": 0.7682672739028931,
+                "56": 0.7570598721504211,
+                "50": 0.7958951835279111,
+                "41": 0.768207240417209,
+                "7": 0.7265928387641907,
+                "51": 0.7800591588020325,
+                "49": 0.7995817462603251,
+                "13": 0.7513886094093323
+              },
+              "mean_rescaled": 0.49043635869911484,
+              "scene_mean_rescaled": 0.4756558601070456
+            }
+          }
+        },
+        "hotspot": {
+          "fixed_holdout": {
+            "status": "evaluated",
+            "train_instances": 300,
+            "train_scenes": 12,
+            "templates": {
+              "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+              "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+              "scene_medoid": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+            },
+            "scores": {
+              "frequency": {
+                "instances": 144,
+                "scenes": 3,
+                "mean_raw": 0.760342102083895,
+                "scene_mean_raw": 0.7589721864834126,
+                "per_scene_raw": {
+                  "5": 0.7610327958190528,
+                  "39": 0.7423771818478903,
+                  "31": 0.7735065817832947
+                },
+                "mean_rescaled": 0.47030158938223987,
+                "scene_mean_rescaled": 0.4672737646263455
+              },
+              "instance_medoid": {
+                "instances": 144,
+                "scenes": 3,
+                "mean_raw": 0.7709829579624865,
+                "scene_mean_raw": 0.7812575487373131,
+                "per_scene_raw": {
+                  "5": 0.7712502344681399,
+                  "39": 0.7575482825438181,
+                  "31": 0.8149741291999817
+                },
+                "mean_rescaled": 0.4938202987405089,
+                "scene_mean_rescaled": 0.5165294789949345
+              },
+              "scene_medoid": {
+                "instances": 144,
+                "scenes": 3,
+                "mean_raw": 0.7097001998788781,
+                "scene_mean_raw": 0.6938473099823028,
+                "per_scene_raw": {
+                  "5": 0.7107557001775199,
+                  "39": 0.6905023256937662,
+                  "31": 0.6802839040756226
+                },
+                "mean_rescaled": 0.35837147841194406,
+                "scene_mean_rescaled": 0.3233329895704295
+              }
+            }
+          },
+          "folds": {
+            "0": {
+              "status": "evaluated",
+              "train_instances": 300,
+              "train_scenes": 12,
+              "templates": {
+                "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+                "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+                "scene_medoid": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 144,
+                  "scenes": 3,
+                  "mean_raw": 0.760342102083895,
+                  "scene_mean_raw": 0.7589721864834126,
+                  "per_scene_raw": {
+                    "5": 0.7610327958190528,
+                    "39": 0.7423771818478903,
+                    "31": 0.7735065817832947
+                  },
+                  "mean_rescaled": 0.47030158938223987,
+                  "scene_mean_rescaled": 0.4672737646263455
+                },
+                "instance_medoid": {
+                  "instances": 144,
+                  "scenes": 3,
+                  "mean_raw": 0.7709829579624865,
+                  "scene_mean_raw": 0.7812575487373131,
+                  "per_scene_raw": {
+                    "5": 0.7712502344681399,
+                    "39": 0.7575482825438181,
+                    "31": 0.8149741291999817
+                  },
+                  "mean_rescaled": 0.4938202987405089,
+                  "scene_mean_rescaled": 0.5165294789949345
+                },
+                "scene_medoid": {
+                  "instances": 144,
+                  "scenes": 3,
+                  "mean_raw": 0.7097001998788781,
+                  "scene_mean_raw": 0.6938473099823028,
+                  "per_scene_raw": {
+                    "5": 0.7107557001775199,
+                    "39": 0.6905023256937662,
+                    "31": 0.6802839040756226
+                  },
+                  "mean_rescaled": 0.35837147841194406,
+                  "scene_mean_rescaled": 0.3233329895704295
+                }
+              }
+            },
+            "1": {
+              "status": "evaluated",
+              "train_instances": 343,
+              "train_scenes": 12,
+              "templates": {
+                "frequency": "該熱點推測起因於模組板破損，導電路徑受損並使電阻上升。",
+                "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+                "scene_medoid": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 101,
+                  "scenes": 3,
+                  "mean_raw": 0.7527679529520545,
+                  "scene_mean_raw": 0.7365813512097364,
+                  "per_scene_raw": {
+                    "4": 0.7343742723734874,
+                    "42": 0.790774017572403,
+                    "19": 0.6845957636833191
+                  },
+                  "mean_rescaled": 0.45356099876618494,
+                  "scene_mean_rescaled": 0.41778493091796426
+                },
+                "instance_medoid": {
+                  "instances": 101,
+                  "scenes": 3,
+                  "mean_raw": 0.7967791533706212,
+                  "scene_mean_raw": 0.772095034819729,
+                  "per_scene_raw": {
+                    "4": 0.7794317254480326,
+                    "42": 0.8396870627999306,
+                    "19": 0.6971663162112236
+                  },
+                  "mean_rescaled": 0.5508357521283936,
+                  "scene_mean_rescaled": 0.49627824128648057
+                },
+                "scene_medoid": {
+                  "instances": 101,
+                  "scenes": 3,
+                  "mean_raw": 0.7227182093233165,
+                  "scene_mean_raw": 0.7421239116844142,
+                  "per_scene_raw": {
+                    "4": 0.7129559067060363,
+                    "42": 0.7218921706080437,
+                    "19": 0.7915236577391624
+                  },
+                  "mean_rescaled": 0.3871442372990303,
+                  "scene_mean_rescaled": 0.43003524897431866
+                }
+              }
+            },
+            "2": {
+              "status": "evaluated",
+              "train_instances": 434,
+              "train_scenes": 13,
+              "templates": {
+                "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+                "instance_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。",
+                "scene_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 10,
+                  "scenes": 2,
+                  "mean_raw": 0.6957974672317505,
+                  "scene_mean_raw": 0.6972836367785931,
+                  "per_scene_raw": {
+                    "20": 0.6948066875338554,
+                    "17": 0.6997605860233307
+                  },
+                  "mean_rescaled": 0.32764328021584255,
+                  "scene_mean_rescaled": 0.3309280526089752
+                },
+                "instance_medoid": {
+                  "instances": 10,
+                  "scenes": 2,
+                  "mean_raw": 0.7057320356369019,
+                  "scene_mean_raw": 0.7049003094434738,
+                  "per_scene_raw": {
+                    "20": 0.7062865197658539,
+                    "17": 0.7035140991210938
+                  },
+                  "mean_rescaled": 0.3496009337717635,
+                  "scene_mean_rescaled": 0.3477626298954513
+                },
+                "scene_medoid": {
+                  "instances": 10,
+                  "scenes": 2,
+                  "mean_raw": 0.7057320356369019,
+                  "scene_mean_raw": 0.7049003094434738,
+                  "per_scene_raw": {
+                    "20": 0.7062865197658539,
+                    "17": 0.7035140991210938
+                  },
+                  "mean_rescaled": 0.3496009337717635,
+                  "scene_mean_rescaled": 0.3477626298954513
+                }
+              }
+            },
+            "3": {
+              "status": "evaluated",
+              "train_instances": 264,
+              "train_scenes": 12,
+              "templates": {
+                "frequency": "該區出現異常高溫，推測與電池片隱裂或電性異常導致的電阻上升有關。",
+                "instance_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。",
+                "scene_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 180,
+                  "scenes": 3,
+                  "mean_raw": 0.7362658656305737,
+                  "scene_mean_raw": 0.7262363532608039,
+                  "per_scene_raw": {
+                    "41": 0.7366173414663336,
+                    "14": 0.7361274808645248,
+                    "15": 0.7059642374515533
+                  },
+                  "mean_rescaled": 0.4170876361018601,
+                  "scene_mean_rescaled": 0.39492013481050703
+                },
+                "instance_medoid": {
+                  "instances": 180,
+                  "scenes": 3,
+                  "mean_raw": 0.7809599922762976,
+                  "scene_mean_raw": 0.7373228632056393,
+                  "per_scene_raw": {
+                    "41": 0.7834418751727575,
+                    "14": 0.6984294503927231,
+                    "15": 0.7300972640514374
+                  },
+                  "mean_rescaled": 0.5158718116038765,
+                  "scene_mean_rescaled": 0.41942384091884083
+                },
+                "scene_medoid": {
+                  "instances": 180,
+                  "scenes": 3,
+                  "mean_raw": 0.7809599922762976,
+                  "scene_mean_raw": 0.7373228632056393,
+                  "per_scene_raw": {
+                    "41": 0.7834418751727575,
+                    "14": 0.6984294503927231,
+                    "15": 0.7300972640514374
+                  },
+                  "mean_rescaled": 0.5158718116038765,
+                  "scene_mean_rescaled": 0.41942384091884083
+                }
+              }
+            },
+            "4": {
+              "status": "evaluated",
+              "train_instances": 435,
+              "train_scenes": 11,
+              "templates": {
+                "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+                "instance_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。",
+                "scene_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 9,
+                  "scenes": 4,
+                  "mean_raw": 0.7289702627393935,
+                  "scene_mean_raw": 0.741089329123497,
+                  "per_scene_raw": {
+                    "21": 0.7202776074409485,
+                    "35": 0.7665636539459229,
+                    "16": 0.715264618396759,
+                    "13": 0.7622514367103577
+                  },
+                  "mean_rescaled": 0.4009626959702842,
+                  "scene_mean_rescaled": 0.42774858643185365
+                },
+                "instance_medoid": {
+                  "instances": 9,
+                  "scenes": 4,
+                  "mean_raw": 0.7343304620848762,
+                  "scene_mean_raw": 0.7490318402647972,
+                  "per_scene_raw": {
+                    "21": 0.7276405930519104,
+                    "35": 0.8200182318687439,
+                    "16": 0.702284425497055,
+                    "13": 0.7461841106414795
+                  },
+                  "mean_rescaled": 0.4128099544941426,
+                  "scene_mean_rescaled": 0.44530334078980643
+                },
+                "scene_medoid": {
+                  "instances": 9,
+                  "scenes": 4,
+                  "mean_raw": 0.7343304620848762,
+                  "scene_mean_raw": 0.7490318402647972,
+                  "per_scene_raw": {
+                    "21": 0.7276405930519104,
+                    "35": 0.8200182318687439,
+                    "16": 0.702284425497055,
+                    "13": 0.7461841106414795
+                  },
+                  "mean_rescaled": 0.4128099544941426,
+                  "scene_mean_rescaled": 0.44530334078980643
+                }
+              }
+            }
+          },
+          "oof": {
+            "frequency": {
+              "instances": 444,
+              "scenes": 15,
+              "mean_raw": 0.7467688936907966,
+              "scene_mean_raw": 0.7349529508608689,
+              "per_scene_raw": {
+                "5": 0.7610327958190528,
+                "39": 0.7423771818478903,
+                "31": 0.7735065817832947,
+                "4": 0.7343742723734874,
+                "42": 0.790774017572403,
+                "19": 0.6845957636833191,
+                "20": 0.6948066875338554,
+                "17": 0.6997605860233307,
+                "41": 0.7366173414663336,
+                "14": 0.7361274808645248,
+                "15": 0.7059642374515533,
+                "21": 0.7202776074409485,
+                "35": 0.7665636539459229,
+                "16": 0.715264618396759,
+                "13": 0.7622514367103577
+              },
+              "mean_rescaled": 0.4403017146636329,
+              "scene_mean_rescaled": 0.4141857961339877
+            },
+            "instance_medoid": {
+              "instances": 444,
+              "scenes": 15,
+              "mean_raw": 0.7786831836979669,
+              "scene_mean_raw": 0.7518636213489455,
+              "per_scene_raw": {
+                "5": 0.7712502344681399,
+                "39": 0.7575482825438181,
+                "31": 0.8149741291999817,
+                "4": 0.7794317254480326,
+                "42": 0.8396870627999306,
+                "19": 0.6971663162112236,
+                "20": 0.7062865197658539,
+                "17": 0.7035140991210938,
+                "41": 0.7834418751727575,
+                "14": 0.6984294503927231,
+                "15": 0.7300972640514374,
+                "21": 0.7276405930519104,
+                "35": 0.8200182318687439,
+                "16": 0.702284425497055,
+                "13": 0.7461841106414795
+              },
+              "mean_rescaled": 0.5108395472983417,
+              "scene_mean_rescaled": 0.4515622204367266
+            },
+            "scene_medoid": {
+              "instances": 444,
+              "scenes": 15,
+              "mean_raw": 0.7419604978582881,
+              "scene_mean_raw": 0.7283873489708803,
+              "per_scene_raw": {
+                "5": 0.7107557001775199,
+                "39": 0.6905023256937662,
+                "31": 0.6802839040756226,
+                "4": 0.7129559067060363,
+                "42": 0.7218921706080437,
+                "19": 0.7915236577391624,
+                "20": 0.7062865197658539,
+                "17": 0.7035140991210938,
+                "41": 0.7834418751727575,
+                "14": 0.6984294503927231,
+                "15": 0.7300972640514374,
+                "21": 0.7276405930519104,
+                "35": 0.8200182318687439,
+                "16": 0.702284425497055,
+                "13": 0.7461841106414795
+              },
+              "mean_rescaled": 0.42967406728690255,
+              "scene_mean_rescaled": 0.3996743240893929
+            }
+          }
+        }
+      }
+    },
+    "bert-base-multilingual-cased": {
+      "hash": "bert-base-multilingual-cased_L9_no-idf_version=0.3.12(hug_trans=4.48.3)",
+      "layers": 9,
+      "device": "cpu",
+      "hf_revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+      "baseline_F1": 0.6280345320701599,
+      "classes": {
+        "crack": {
+          "fixed_holdout": {
+            "status": "evaluated",
+            "train_instances": 343,
+            "train_scenes": 8,
+            "templates": {
+              "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+              "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+              "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+            },
+            "scores": {
+              "frequency": {
+                "instances": 9,
+                "scenes": 2,
+                "mean_raw": 0.764234185218811,
+                "scene_mean_raw": 0.8040809333324432,
+                "per_scene_raw": {
+                  "40": 0.7528494000434875,
+                  "31": 0.8553124666213989
+                },
+                "mean_rescaled": 0.3661620900097668,
+                "scene_mean_rescaled": 0.47328694849568426
+              },
+              "instance_medoid": {
+                "instances": 9,
+                "scenes": 2,
+                "mean_raw": 0.7764786945448982,
+                "scene_mean_raw": 0.8189013116061687,
+                "per_scene_raw": {
+                  "40": 0.7643579468131065,
+                  "31": 0.873444676399231
+                },
+                "mean_rescaled": 0.3990804934148825,
+                "scene_mean_rescaled": 0.5131303736292263
+              },
+              "scene_medoid": {
+                "instances": 9,
+                "scenes": 2,
+                "mean_raw": 0.7855715619193183,
+                "scene_mean_raw": 0.789038248360157,
+                "per_scene_raw": {
+                  "40": 0.7845810800790787,
+                  "31": 0.7934954166412354
+                },
+                "mean_rescaled": 0.42352595450842484,
+                "scene_mean_rescaled": 0.4328458692309726
+              }
+            }
+          },
+          "folds": {
+            "0": {
+              "status": "evaluated",
+              "train_instances": 343,
+              "train_scenes": 8,
+              "templates": {
+                "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 9,
+                  "scenes": 2,
+                  "mean_raw": 0.764234185218811,
+                  "scene_mean_raw": 0.8040809333324432,
+                  "per_scene_raw": {
+                    "40": 0.7528494000434875,
+                    "31": 0.8553124666213989
+                  },
+                  "mean_rescaled": 0.3661620900097668,
+                  "scene_mean_rescaled": 0.47328694849568426
+                },
+                "instance_medoid": {
+                  "instances": 9,
+                  "scenes": 2,
+                  "mean_raw": 0.7764786945448982,
+                  "scene_mean_raw": 0.8189013116061687,
+                  "per_scene_raw": {
+                    "40": 0.7643579468131065,
+                    "31": 0.873444676399231
+                  },
+                  "mean_rescaled": 0.3990804934148825,
+                  "scene_mean_rescaled": 0.5131303736292263
+                },
+                "scene_medoid": {
+                  "instances": 9,
+                  "scenes": 2,
+                  "mean_raw": 0.7855715619193183,
+                  "scene_mean_raw": 0.789038248360157,
+                  "per_scene_raw": {
+                    "40": 0.7845810800790787,
+                    "31": 0.7934954166412354
+                  },
+                  "mean_rescaled": 0.42352595450842484,
+                  "scene_mean_rescaled": 0.4328458692309726
+                }
+              }
+            },
+            "1": {
+              "status": "evaluated",
+              "train_instances": 310,
+              "train_scenes": 8,
+              "templates": {
+                "frequency": "該片模組的板體破裂，損傷不僅止於表面。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 42,
+                  "scenes": 2,
+                  "mean_raw": 0.7992924849192301,
+                  "scene_mean_raw": 0.7946087034737191,
+                  "per_scene_raw": {
+                    "42": 0.7995266739915057,
+                    "56": 0.7896907329559326
+                  },
+                  "mean_rescaled": 0.4604135803309913,
+                  "scene_mean_rescaled": 0.4478216011035152
+                },
+                "instance_medoid": {
+                  "instances": 42,
+                  "scenes": 2,
+                  "mean_raw": 0.836202920902343,
+                  "scene_mean_raw": 0.7958076894283295,
+                  "per_scene_raw": {
+                    "42": 0.8382226824760437,
+                    "56": 0.7533926963806152
+                  },
+                  "mean_rescaled": 0.5596443938485379,
+                  "scene_mean_rescaled": 0.4510449808470254
+                },
+                "scene_medoid": {
+                  "instances": 42,
+                  "scenes": 2,
+                  "mean_raw": 0.8048267109053475,
+                  "scene_mean_raw": 0.8061166841809342,
+                  "per_scene_raw": {
+                    "42": 0.8047622122415682,
+                    "56": 0.8074711561203003
+                  },
+                  "mean_rescaled": 0.4752919130346101,
+                  "scene_mean_rescaled": 0.47875990505754157
+                }
+              }
+            },
+            "2": {
+              "status": "evaluated",
+              "train_instances": 325,
+              "train_scenes": 9,
+              "templates": {
+                "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "表層結構出現破裂，模組完整性受損。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 27,
+                  "scenes": 1,
+                  "mean_raw": 0.7814068109900864,
+                  "scene_mean_raw": 0.7814068109900864,
+                  "per_scene_raw": {
+                    "50": 0.7814068109900864
+                  },
+                  "mean_rescaled": 0.4123293481341538,
+                  "scene_mean_rescaled": 0.4123293481341538
+                },
+                "instance_medoid": {
+                  "instances": 27,
+                  "scenes": 1,
+                  "mean_raw": 0.781001971827613,
+                  "scene_mean_raw": 0.781001971827613,
+                  "per_scene_raw": {
+                    "50": 0.781001971827613
+                  },
+                  "mean_rescaled": 0.41124096978353303,
+                  "scene_mean_rescaled": 0.41124096978353303
+                },
+                "scene_medoid": {
+                  "instances": 27,
+                  "scenes": 1,
+                  "mean_raw": 0.828455838892195,
+                  "scene_mean_raw": 0.828455838892195,
+                  "per_scene_raw": {
+                    "50": 0.828455838892195
+                  },
+                  "mean_rescaled": 0.5388169712029247,
+                  "scene_mean_rescaled": 0.5388169712029247
+                }
+              }
+            },
+            "3": {
+              "status": "evaluated",
+              "train_instances": 82,
+              "train_scenes": 7,
+              "templates": {
+                "frequency": "模組板結構破裂，電流路徑的完整性受到破壞。",
+                "instance_medoid": "模組面板局部破裂，損傷位於表面。",
+                "scene_medoid": "模組板結構破裂，電流路徑的完整性受到破壞。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 270,
+                  "scenes": 3,
+                  "mean_raw": 0.8242938536184805,
+                  "scene_mean_raw": 0.7783493977063306,
+                  "per_scene_raw": {
+                    "41": 0.8250305596808816,
+                    "7": 0.7438542246818542,
+                    "51": 0.7661634087562561
+                  },
+                  "mean_rescaled": 0.5276278000766966,
+                  "scene_mean_rescaled": 0.40410973220912805
+                },
+                "instance_medoid": {
+                  "instances": 270,
+                  "scenes": 3,
+                  "mean_raw": 0.8083631687694126,
+                  "scene_mean_raw": 0.7983233294311386,
+                  "per_scene_raw": {
+                    "41": 0.8084871952006879,
+                    "7": 0.7809911370277405,
+                    "51": 0.8054916560649872
+                  },
+                  "mean_rescaled": 0.4847994027587157,
+                  "scene_mean_rescaled": 0.4578080817789743
+                },
+                "scene_medoid": {
+                  "instances": 270,
+                  "scenes": 3,
+                  "mean_raw": 0.8242938536184805,
+                  "scene_mean_raw": 0.7783493977063306,
+                  "per_scene_raw": {
+                    "41": 0.8250305596808816,
+                    "7": 0.7438542246818542,
+                    "51": 0.7661634087562561
+                  },
+                  "mean_rescaled": 0.5276278000766966,
+                  "scene_mean_rescaled": 0.40410973220912805
+                }
+              }
+            },
+            "4": {
+              "status": "evaluated",
+              "train_instances": 348,
+              "train_scenes": 8,
+              "templates": {
+                "frequency": "該片模組的板體破裂，損傷不僅止於表面。",
+                "instance_medoid": "模組板破裂，破損已延伸並影響導電路徑。",
+                "scene_medoid": "該處模組外層破損，範圍侷限但確實存在。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 4,
+                  "scenes": 2,
+                  "mean_raw": 0.7819312512874603,
+                  "scene_mean_raw": 0.7789327303568523,
+                  "per_scene_raw": {
+                    "49": 0.7849297722180685,
+                    "13": 0.772935688495636
+                  },
+                  "mean_rescaled": 0.4137392647597285,
+                  "scene_mean_rescaled": 0.4056779763092275
+                },
+                "instance_medoid": {
+                  "instances": 4,
+                  "scenes": 2,
+                  "mean_raw": 0.7881679087877274,
+                  "scene_mean_raw": 0.8041248023509979,
+                  "per_scene_raw": {
+                    "49": 0.7722110152244568,
+                    "13": 0.8360385894775391
+                  },
+                  "mean_rescaled": 0.43050602952146005,
+                  "scene_mean_rescaled": 0.4734048869129219
+                },
+                "scene_medoid": {
+                  "instances": 4,
+                  "scenes": 2,
+                  "mean_raw": 0.7718659937381744,
+                  "scene_mean_raw": 0.7625287373860676,
+                  "per_scene_raw": {
+                    "49": 0.7812032500902811,
+                    "13": 0.7438542246818542
+                  },
+                  "mean_rescaled": 0.38667960891236264,
+                  "scene_mean_rescaled": 0.3615771272113785
+                }
+              }
+            }
+          },
+          "oof": {
+            "frequency": {
+              "instances": 352,
+              "scenes": 10,
+              "mean_raw": 0.8160040949217298,
+              "scene_mean_raw": 0.7871699738435107,
+              "per_scene_raw": {
+                "40": 0.7528494000434875,
+                "31": 0.8553124666213989,
+                "42": 0.7995266739915057,
+                "56": 0.7896907329559326,
+                "50": 0.7814068109900864,
+                "41": 0.8250305596808816,
+                "7": 0.7438542246818542,
+                "51": 0.7661634087562561,
+                "49": 0.7849297722180685,
+                "13": 0.772935688495636
+              },
+              "mean_rescaled": 0.5053414337027236,
+              "scene_mean_rescaled": 0.4278231596578391
+            },
+            "instance_medoid": {
+              "instances": 352,
+              "scenes": 10,
+              "mean_raw": 0.8085415095768191,
+              "scene_mean_raw": 0.8013639566892021,
+              "per_scene_raw": {
+                "40": 0.7643579468131065,
+                "31": 0.873444676399231,
+                "42": 0.8382226824760437,
+                "56": 0.7533926963806152,
+                "50": 0.781001971827613,
+                "41": 0.8084871952006879,
+                "7": 0.7809911370277405,
+                "51": 0.8054916560649872,
+                "49": 0.7722110152244568,
+                "13": 0.8360385894775391
+              },
+              "mean_rescaled": 0.48527885803825843,
+              "scene_mean_rescaled": 0.46598256978988034
+            },
+            "scene_medoid": {
+              "instances": 352,
+              "scenes": 10,
+              "mean_raw": 0.8207044830037789,
+              "scene_mean_raw": 0.7878871371865505,
+              "per_scene_raw": {
+                "40": 0.7845810800790787,
+                "31": 0.7934954166412354,
+                "42": 0.8047622122415682,
+                "56": 0.8074711561203003,
+                "50": 0.828455838892195,
+                "41": 0.8250305596808816,
+                "7": 0.7438542246818542,
+                "51": 0.7661634087562561,
+                "49": 0.7812032500902811,
+                "13": 0.7438542246818542
+              },
+              "mean_rescaled": 0.5179780585706419,
+              "scene_mean_rescaled": 0.42975119708300946
+            }
+          }
+        },
+        "hotspot": {
+          "fixed_holdout": {
+            "status": "evaluated",
+            "train_instances": 300,
+            "train_scenes": 12,
+            "templates": {
+              "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+              "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+              "scene_medoid": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+            },
+            "scores": {
+              "frequency": {
+                "instances": 144,
+                "scenes": 3,
+                "mean_raw": 0.7973254107766681,
+                "scene_mean_raw": 0.7956815245232733,
+                "per_scene_raw": {
+                  "5": 0.7978700943236804,
+                  "39": 0.7834963500499725,
+                  "31": 0.805678129196167
+                },
+                "mean_rescaled": 0.45512525570905876,
+                "scene_mean_rescaled": 0.4507057963905803
+              },
+              "instance_medoid": {
+                "instances": 144,
+                "scenes": 3,
+                "mean_raw": 0.807972410072883,
+                "scene_mean_raw": 0.8189921810534169,
+                "per_scene_raw": {
+                  "5": 0.8080501360614805,
+                  "39": 0.7992464005947113,
+                  "31": 0.8496800065040588
+                },
+                "mean_rescaled": 0.4837488786369354,
+                "scene_mean_rescaled": 0.5133746690143701
+              },
+              "scene_medoid": {
+                "instances": 144,
+                "scenes": 3,
+                "mean_raw": 0.763593040406704,
+                "scene_mean_raw": 0.7475008192530321,
+                "per_scene_raw": {
+                  "5": 0.7644786704195677,
+                  "39": 0.7491592367490133,
+                  "31": 0.7288645505905151
+                },
+                "mean_rescaled": 0.36443842244547553,
+                "scene_mean_rescaled": 0.3211757474363343
+              }
+            }
+          },
+          "folds": {
+            "0": {
+              "status": "evaluated",
+              "train_instances": 300,
+              "train_scenes": 12,
+              "templates": {
+                "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+                "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+                "scene_medoid": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 144,
+                  "scenes": 3,
+                  "mean_raw": 0.7973254107766681,
+                  "scene_mean_raw": 0.7956815245232733,
+                  "per_scene_raw": {
+                    "5": 0.7978700943236804,
+                    "39": 0.7834963500499725,
+                    "31": 0.805678129196167
+                  },
+                  "mean_rescaled": 0.45512525570905876,
+                  "scene_mean_rescaled": 0.4507057963905803
+                },
+                "instance_medoid": {
+                  "instances": 144,
+                  "scenes": 3,
+                  "mean_raw": 0.807972410072883,
+                  "scene_mean_raw": 0.8189921810534169,
+                  "per_scene_raw": {
+                    "5": 0.8080501360614805,
+                    "39": 0.7992464005947113,
+                    "31": 0.8496800065040588
+                  },
+                  "mean_rescaled": 0.4837488786369354,
+                  "scene_mean_rescaled": 0.5133746690143701
+                },
+                "scene_medoid": {
+                  "instances": 144,
+                  "scenes": 3,
+                  "mean_raw": 0.763593040406704,
+                  "scene_mean_raw": 0.7475008192530321,
+                  "per_scene_raw": {
+                    "5": 0.7644786704195677,
+                    "39": 0.7491592367490133,
+                    "31": 0.7288645505905151
+                  },
+                  "mean_rescaled": 0.36443842244547553,
+                  "scene_mean_rescaled": 0.3211757474363343
+                }
+              }
+            },
+            "1": {
+              "status": "evaluated",
+              "train_instances": 343,
+              "train_scenes": 12,
+              "templates": {
+                "frequency": "該熱點推測起因於模組板破損，導電路徑受損並使電阻上升。",
+                "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+                "scene_medoid": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 101,
+                  "scenes": 3,
+                  "mean_raw": 0.7935230767372812,
+                  "scene_mean_raw": 0.778313846605004,
+                  "per_scene_raw": {
+                    "4": 0.778444453230444,
+                    "42": 0.8261343136429786,
+                    "19": 0.7303627729415894
+                  },
+                  "mean_rescaled": 0.4449029787311752,
+                  "scene_mean_rescaled": 0.4040141558602685
+                },
+                "instance_medoid": {
+                  "instances": 101,
+                  "scenes": 3,
+                  "mean_raw": 0.8322137806675222,
+                  "scene_mean_raw": 0.8121501804241594,
+                  "per_scene_raw": {
+                    "4": 0.8179579782036116,
+                    "42": 0.8673087030649185,
+                    "19": 0.7511838600039482
+                  },
+                  "mean_rescaled": 0.5489199030590507,
+                  "scene_mean_rescaled": 0.494980486706705
+                },
+                "scene_medoid": {
+                  "instances": 101,
+                  "scenes": 3,
+                  "mean_raw": 0.7722304020777787,
+                  "scene_mean_raw": 0.7844683356161388,
+                  "per_scene_raw": {
+                    "4": 0.7670274174438333,
+                    "42": 0.7703686490654945,
+                    "19": 0.8160089403390884
+                  },
+                  "mean_rescaled": 0.3876592921653064,
+                  "scene_mean_rescaled": 0.42056001708063223
+                }
+              }
+            },
+            "2": {
+              "status": "evaluated",
+              "train_instances": 434,
+              "train_scenes": 13,
+              "templates": {
+                "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+                "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+                "scene_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 10,
+                  "scenes": 2,
+                  "mean_raw": 0.7454170763492585,
+                  "scene_mean_raw": 0.7463328875601292,
+                  "per_scene_raw": {
+                    "20": 0.7448065355420113,
+                    "17": 0.7478592395782471
+                  },
+                  "mean_rescaled": 0.31557376799622483,
+                  "scene_mean_rescaled": 0.31803585464090073
+                },
+                "instance_medoid": {
+                  "instances": 10,
+                  "scenes": 2,
+                  "mean_raw": 0.7546506762504578,
+                  "scene_mean_raw": 0.7552821151912212,
+                  "per_scene_raw": {
+                    "20": 0.7542297169566154,
+                    "17": 0.756334513425827
+                  },
+                  "mean_rescaled": 0.34039757745517424,
+                  "scene_mean_rescaled": 0.34209515154525766
+                },
+                "scene_medoid": {
+                  "instances": 10,
+                  "scenes": 2,
+                  "mean_raw": 0.7546506762504578,
+                  "scene_mean_raw": 0.7552821151912212,
+                  "per_scene_raw": {
+                    "20": 0.7542297169566154,
+                    "17": 0.756334513425827
+                  },
+                  "mean_rescaled": 0.34039757745517424,
+                  "scene_mean_rescaled": 0.34209515154525766
+                }
+              }
+            },
+            "3": {
+              "status": "evaluated",
+              "train_instances": 264,
+              "train_scenes": 12,
+              "templates": {
+                "frequency": "該區出現異常高溫，推測與電池片隱裂或電性異常導致的電阻上升有關。",
+                "instance_medoid": "研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。",
+                "scene_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 180,
+                  "scenes": 3,
+                  "mean_raw": 0.7810350673066245,
+                  "scene_mean_raw": 0.7670311013172414,
+                  "per_scene_raw": {
+                    "41": 0.7816197512478664,
+                    "14": 0.7727641463279724,
+                    "15": 0.746709406375885
+                  },
+                  "mean_rescaled": 0.4113299443843091,
+                  "scene_mean_rescaled": 0.37368137967392967
+                },
+                "instance_medoid": {
+                  "instances": 180,
+                  "scenes": 3,
+                  "mean_raw": 0.8055002977450688,
+                  "scene_mean_raw": 0.7708105784038017,
+                  "per_scene_raw": {
+                    "41": 0.8074980799494118,
+                    "14": 0.7377601861953735,
+                    "15": 0.7671734690666199
+                  },
+                  "mean_rescaled": 0.4771027984468236,
+                  "scene_mean_rescaled": 0.3838422075260281
+                },
+                "scene_medoid": {
+                  "instances": 180,
+                  "scenes": 3,
+                  "mean_raw": 0.855388402276569,
+                  "scene_mean_raw": 0.793220567235088,
+                  "per_scene_raw": {
+                    "41": 0.8588209823630322,
+                    "14": 0.7466900199651718,
+                    "15": 0.7741506993770599
+                  },
+                  "mean_rescaled": 0.6112230564620381,
+                  "scene_mean_rescaled": 0.4440897056500025
+                }
+              }
+            },
+            "4": {
+              "status": "evaluated",
+              "train_instances": 435,
+              "train_scenes": 11,
+              "templates": {
+                "frequency": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
+                "instance_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。",
+                "scene_medoid": "推測為模組板破裂造成導電路徑受損及局部電阻增加，進而產生異常發熱。"
+              },
+              "scores": {
+                "frequency": {
+                  "instances": 9,
+                  "scenes": 4,
+                  "mean_raw": 0.7783171799447801,
+                  "scene_mean_raw": 0.7872794032096863,
+                  "per_scene_raw": {
+                    "21": 0.7711966872215271,
+                    "35": 0.8006038665771484,
+                    "16": 0.7709502577781677,
+                    "13": 0.8063668012619019
+                  },
+                  "mean_rescaled": 0.40402311728293666,
+                  "scene_mean_rescaled": 0.42811735192999967
+                },
+                "instance_medoid": {
+                  "instances": 9,
+                  "scenes": 4,
+                  "mean_raw": 0.7796614567438761,
+                  "scene_mean_raw": 0.7837262511253357,
+                  "per_scene_raw": {
+                    "21": 0.7791810870170593,
+                    "35": 0.8048281669616699,
+                    "16": 0.7653237581253052,
+                    "13": 0.7855719923973083
+                  },
+                  "mean_rescaled": 0.407637100071655,
+                  "scene_mean_rescaled": 0.41856498110341317
+                },
+                "scene_medoid": {
+                  "instances": 9,
+                  "scenes": 4,
+                  "mean_raw": 0.7796614567438761,
+                  "scene_mean_raw": 0.7837262511253357,
+                  "per_scene_raw": {
+                    "21": 0.7791810870170593,
+                    "35": 0.8048281669616699,
+                    "16": 0.7653237581253052,
+                    "13": 0.7855719923973083
+                  },
+                  "mean_rescaled": 0.407637100071655,
+                  "scene_mean_rescaled": 0.41856498110341317
+                }
+              }
+            }
+          },
+          "oof": {
+            "frequency": {
+              "instances": 444,
+              "scenes": 15,
+              "mean_raw": 0.7883018635146253,
+              "scene_mean_raw": 0.7776575203530374,
+              "per_scene_raw": {
+                "5": 0.7978700943236804,
+                "39": 0.7834963500499725,
+                "31": 0.805678129196167,
+                "4": 0.778444453230444,
+                "42": 0.8261343136429786,
+                "19": 0.7303627729415894,
+                "20": 0.7448065355420113,
+                "17": 0.7478592395782471,
+                "41": 0.7816197512478664,
+                "14": 0.7727641463279724,
+                "15": 0.746709406375885,
+                "21": 0.7711966872215271,
+                "35": 0.8006038665771484,
+                "16": 0.7709502577781677,
+                "13": 0.8063668012619019
+              },
+              "mean_rescaled": 0.43086615630323755,
+              "scene_mean_rescaled": 0.40224967418507585
+            },
+            "instance_medoid": {
+              "instances": 444,
+              "scenes": 15,
+              "mean_raw": 0.8107097575793395,
+              "scene_mean_raw": 0.790088536968528,
+              "per_scene_raw": {
+                "5": 0.8080501360614805,
+                "39": 0.7992464005947113,
+                "31": 0.8496800065040588,
+                "4": 0.8179579782036116,
+                "42": 0.8673087030649185,
+                "19": 0.7511838600039482,
+                "20": 0.7542297169566154,
+                "17": 0.756334513425827,
+                "41": 0.8074980799494118,
+                "14": 0.7377601861953735,
+                "15": 0.7671734690666199,
+                "21": 0.7791810870170593,
+                "35": 0.8048281669616699,
+                "16": 0.7653237581253052,
+                "13": 0.7855719923973083
+              },
+              "mean_rescaled": 0.4911080228115038,
+              "scene_mean_rescaled": 0.4356694878163653
+            },
+            "scene_medoid": {
+              "instances": 444,
+              "scenes": 15,
+              "mean_raw": 0.8028964880887453,
+              "scene_mean_raw": 0.7747358934131042,
+              "per_scene_raw": {
+                "5": 0.7644786704195677,
+                "39": 0.7491592367490133,
+                "31": 0.7288645505905151,
+                "4": 0.7670274174438333,
+                "42": 0.7703686490654945,
+                "19": 0.8160089403390884,
+                "20": 0.7542297169566154,
+                "17": 0.756334513425827,
+                "41": 0.8588209823630322,
+                "14": 0.7466900199651718,
+                "15": 0.7741506993770599,
+                "21": 0.7791810870170593,
+                "35": 0.8048281669616699,
+                "16": 0.7653237581253052,
+                "13": 0.7855719923973083
+              },
+              "mean_rescaled": 0.4701026603135313,
+              "scene_mean_rescaled": 0.39439510920033855
+            }
+          }
+        }
+      }
+    }
+  },
+  "warnings": [
+    "Competition encoder, layers, IDF, rescaling and multi-reference aggregation unknown",
+    "High raw BERTScore is not proof of diagnosis correctness or official score",
+    "All supplied annotation reasons are evaluated; detection misses and unmatched instances are not included",
+    "Primary deployment model is first CLI model, chosen before observing validation results"
+  ]
+}

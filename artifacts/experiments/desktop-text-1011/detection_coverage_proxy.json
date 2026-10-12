@@ -1,0 +1,7 @@
+{
+  "gt": 144,
+  "predictions": 34,
+  "matched_gt_proxy": 2,
+  "matched_predictions_proxy": 2,
+  "scope": "Approximate class-aware IoU>=0.5 greedy matching; not official text denominator"
+}

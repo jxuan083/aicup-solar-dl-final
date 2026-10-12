@@ -1,0 +1,25 @@
+{
+  "source_sha256": "3acc1adaf3954298adb3874fc3d61148b1a57941cb1fc856899744c588e56d03",
+  "csv_origin": "Generated from distributed test filenames; not official CSV original",
+  "reason": "",
+  "files": [
+    {
+      "name": "probe4_EO_all_crack.json",
+      "sha256": "79f4de857c168d633f55886783959b6450ca0a37a0a4828764f90ac47a624d4d",
+      "images": 1392,
+      "objects": 5537
+    },
+    {
+      "name": "probe5_IR_all_hotspot.json",
+      "sha256": "3091f5b9a4b7fbe9777d191d32cc199abdc356fa08ecb7427297e1f02a625252",
+      "images": 1392,
+      "objects": 4590
+    },
+    {
+      "name": "probe6_EO_crack_IR_hotspot.json",
+      "sha256": "0f3a39cb424af761c193afe60a0da4054a2c0b4c84e23d520f404b9130d84b59",
+      "images": 1392,
+      "objects": 10127
+    }
+  ]
+}

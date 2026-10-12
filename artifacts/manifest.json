@@ -1,0 +1,247 @@
+{
+  "snapshot_date": "2026-10-12",
+  "timezone": "Asia/Taipei",
+  "description": "Current local evidence snapshot. See README for submitted versus unsubmitted artifacts and metric limitations.",
+  "files": [
+    {
+      "path": "artifacts/baselines/ir_transfer_annotation_check.json",
+      "bytes": 11068,
+      "sha256": "9ea7b25d430f6cf322f2b6e562db5a4f408fb225efbc91522fb08e9b76a23911"
+    },
+    {
+      "path": "artifacts/baselines/mask_baseline_test.json",
+      "bytes": 1146288,
+      "sha256": "3acc1adaf3954298adb3874fc3d61148b1a57941cb1fc856899744c588e56d03"
+    },
+    {
+      "path": "artifacts/baselines/mask_baseline_train.json",
+      "bytes": 3492803,
+      "sha256": "27cca3912034fae8eee743939fe959070757ac5cb006a3e89aa5196acb948d33"
+    },
+    {
+      "path": "artifacts/eda/dup_groups.json",
+      "bytes": 20138,
+      "sha256": "3bd98484dee6a86bf72c3c7485b1f2af2366e8718b8a174b308b2e0c8760ef27"
+    },
+    {
+      "path": "artifacts/eda/gray_enhance_sim.json",
+      "bytes": 371,
+      "sha256": "0df401ed2d2888f11bf773c9ba32d78047461918686bed6c1c31b87513be291f"
+    },
+    {
+      "path": "artifacts/eda/pseudo_sim.json",
+      "bytes": 982,
+      "sha256": "0317c0cec7cfb89d2d27703a5064059af34b1044512d67b1c6b9e7c56b8d8184"
+    },
+    {
+      "path": "artifacts/eda/reason_text.json",
+      "bytes": 455520,
+      "sha256": "dea324d6597c494e60dc2372a4f3313c1a49d211789df71209f8be2c1d3d2eea"
+    },
+    {
+      "path": "artifacts/eda/score_breakdown.json",
+      "bytes": 1031,
+      "sha256": "6fc64f59f124bc3e6d6ade8d53c6de6aa7b56dae4656974c1116bc2d5bc27a46"
+    },
+    {
+      "path": "artifacts/eda/slices.json",
+      "bytes": 1793095,
+      "sha256": "4e08eceb5bb70d9c6e6f51d1177a87ef83f7f2a55b8fd2479ae68dedff65ef21"
+    },
+    {
+      "path": "artifacts/eda/uncovered.json",
+      "bytes": 43948,
+      "sha256": "267d53ff7884367880f064eb3a3fa132708482240c2540f0bc1bdc9d2893cd6e"
+    },
+    {
+      "path": "artifacts/experiments/desktop-hotspot-1011/candidate_submission.json",
+      "bytes": 1155218,
+      "sha256": "21eba0dd3f6285dbbdd130eabb8a81d4dd074a6eaa5cb8fb91f6746ade225775"
+    },
+    {
+      "path": "artifacts/experiments/desktop-hotspot-1011/combined_val_report.json",
+      "bytes": 5289,
+      "sha256": "206f8a9529e0a481363d34a90deade15a43ed14e3d3d6433d01ba15583a41d6a"
+    },
+    {
+      "path": "artifacts/experiments/desktop-hotspot-1011/model.json",
+      "bytes": 186,
+      "sha256": "cfa01e65ab12156c3e40687fe4880111a9533121e558fac4ecccc8e1d9409880"
+    },
+    {
+      "path": "artifacts/experiments/desktop-hotspot-1011/report.json",
+      "bytes": 10325,
+      "sha256": "9d14fb5d0e57ec4e64bf63c7b5271071edb7f9830f3e0c7b84f640fa1403cc41"
+    },
+    {
+      "path": "artifacts/experiments/desktop-hotspot-1011/test_skipped_unknown_palette.json",
+      "bytes": 6603,
+      "sha256": "ff001ff29e2ec23132ce665a960e0a9f1d8fa7cfb257722a966724aab0d115a1"
+    },
+    {
+      "path": "artifacts/experiments/desktop-oracle-ir-1011/report.json",
+      "bytes": 62163,
+      "sha256": "50545f4f576cff3bbc968860be5cbe1478b6d9ebc222443ee2209f7e5d76def5"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-1012/manifest.json",
+      "bytes": 1830,
+      "sha256": "a453a123bac62082e1407df58122812a01c515fd0f671c6d49a475b6094bb91e"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-1012/report.json",
+      "bytes": 12095,
+      "sha256": "8e98ec74338f7dd805326de98eea86a002ac6b2031e2a4e420805b36ec749e4b"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/manifest.json",
+      "bytes": 6513,
+      "sha256": "363bb26884a18a915881355731651bfe1ad1a68ea89a9472a920ea4ad81cf7ce"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/report.json",
+      "bytes": 17248,
+      "sha256": "1fb1f5347bf95a31982afdd8d8496924afc82ba6effaab0b967683523e82128a"
+    },
+    {
+      "path": "artifacts/experiments/desktop-text-1011/bert-base-chinese_crack_matrix.npz",
+      "bytes": 9117,
+      "sha256": "4b1003015a1f9dfae632b0be4007f580e09d4394c0ffa5f9b05c5a007dac3e02"
+    },
+    {
+      "path": "artifacts/experiments/desktop-text-1011/bert-base-chinese_hotspot_matrix.npz",
+      "bytes": 23729,
+      "sha256": "2460951021cf751b9fb6a1153500e4630126c53f49d95891fa9c809bfa5830b9"
+    },
+    {
+      "path": "artifacts/experiments/desktop-text-1011/corpus_manifest.json",
+      "bytes": 269,
+      "sha256": "8d88d838c8ee7dabf0bba12f0d15b2d925eede283aab551071e6d8121b8e785c"
+    },
+    {
+      "path": "artifacts/experiments/desktop-text-1011/deployment_templates.json",
+      "bytes": 278,
+      "sha256": "91d722ad93940adac7eeb02b9522b9543563c5a08eb7c526977773ddefb48715"
+    },
+    {
+      "path": "artifacts/experiments/desktop-text-1011/detection_coverage_proxy.json",
+      "bytes": 195,
+      "sha256": "66204c91e0de3e44685b09cbf5510eea6af5a1d529018e3ee126ebf60c5e8813"
+    },
+    {
+      "path": "artifacts/experiments/desktop-text-1011/report.json",
+      "bytes": 64143,
+      "sha256": "3d7886f15bd9f089266579f65db2d1c64422fa26d9e2611e54af55529f711db8"
+    },
+    {
+      "path": "artifacts/splits/split.json",
+      "bytes": 59963,
+      "sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa"
+    },
+    {
+      "path": "artifacts/submissions/class_probe_manifest.json",
+      "bytes": 769,
+      "sha256": "644c99b77b2b006e205e287c7a785e244265d3eea17b1849db87e147ffcdd5d3"
+    },
+    {
+      "path": "artifacts/submissions/forecast_v2_text_instance_medoid.json",
+      "bytes": 1229,
+      "sha256": "1aaa129f4ab4616810bb0496b255c9770850bb444c8b4c24f4aba3f38444121e"
+    },
+    {
+      "path": "artifacts/submissions/probe1_mask_panels_all.json",
+      "bytes": 1146288,
+      "sha256": "3acc1adaf3954298adb3874fc3d61148b1a57941cb1fc856899744c588e56d03"
+    },
+    {
+      "path": "artifacts/submissions/probe2_mask_panels_EO_only.json",
+      "bytes": 656609,
+      "sha256": "ee779477cd2fd7ea05cd4e5045b666cc7a43dc6c5240186c51993fd7371e28a6"
+    },
+    {
+      "path": "artifacts/submissions/probe3_mask_panels_IR_only.json",
+      "bytes": 537007,
+      "sha256": "d7c1ea6fe78b155076434b140d95512cd2ecf0d884d5df1addf0644cd9d82133"
+    },
+    {
+      "path": "artifacts/submissions/probe4_EO_all_crack.json",
+      "bytes": 700905,
+      "sha256": "79f4de857c168d633f55886783959b6450ca0a37a0a4828764f90ac47a624d4d"
+    },
+    {
+      "path": "artifacts/submissions/probe5_IR_all_hotspot.json",
+      "bytes": 582907,
+      "sha256": "3091f5b9a4b7fbe9777d191d32cc199abdc356fa08ecb7427297e1f02a625252"
+    },
+    {
+      "path": "artifacts/submissions/probe6_EO_crack_IR_hotspot.json",
+      "bytes": 1236484,
+      "sha256": "0f3a39cb424af761c193afe60a0da4054a2c0b4c84e23d520f404b9130d84b59"
+    },
+    {
+      "path": "artifacts/submissions/probe_expected_scores.json",
+      "bytes": 387,
+      "sha256": "0f54aaca5e017cf509b0eee877c0ba6643ebec16395d297daade8cd5e9b5b949"
+    },
+    {
+      "path": "artifacts/submissions/text_candidate_manifest.json",
+      "bytes": 743,
+      "sha256": "5a1bfc25c354e2630931ed4e6069eb93a81cf638408c7d6316e77fc080720363"
+    },
+    {
+      "path": "artifacts/submissions/v1_IR_contrast_conservative.json",
+      "bytes": 1155218,
+      "sha256": "21eba0dd3f6285dbbdd130eabb8a81d4dd074a6eaa5cb8fb91f6746ade225775"
+    },
+    {
+      "path": "artifacts/submissions/v2_text_frequency.json",
+      "bytes": 1155218,
+      "sha256": "21eba0dd3f6285dbbdd130eabb8a81d4dd074a6eaa5cb8fb91f6746ade225775"
+    },
+    {
+      "path": "artifacts/submissions/v2_text_instance_medoid.json",
+      "bytes": 1156643,
+      "sha256": "69e5f43d0935c33bc656bce65661638517de48f4b9b32104f3b0a89791afa87d"
+    },
+    {
+      "path": "artifacts/submissions/v2_text_scene_medoid.json",
+      "bytes": 1154933,
+      "sha256": "f920dad00adca3aa5e767d098167616802cead9e2f37dec1934081a579c51f18"
+    },
+    {
+      "path": "artifacts/visuals/cases.json",
+      "bytes": 274858,
+      "sha256": "627e429f48459aa43af225b66d1e80e04ffe9bdfe3e37904e33d886d7a0ea97f"
+    },
+    {
+      "path": "artifacts/visuals/dashboard.html",
+      "bytes": 644584,
+      "sha256": "cd493458852ccea045e361df28f6519dae1c9087bfaf354d7852baecb59aa02c"
+    },
+    {
+      "path": "artifacts/visuals/overview.html",
+      "bytes": 469653,
+      "sha256": "81125ad383a7110b13727da88cafb6afa9a963fc442d1610b2a62888f4252b0f"
+    },
+    {
+      "path": "artifacts/visuals/panel-comparison.html",
+      "bytes": 280606,
+      "sha256": "b15017736d210a1531350880abfd8b3acc80aec91c8037b0cbb93f042b3e4e88"
+    },
+    {
+      "path": "artifacts/visuals/preview.html",
+      "bytes": 363571,
+      "sha256": "56cc7380f87c6fc3c78609862381694c5c3fa91849cabf76a064e3dce710fc03"
+    },
+    {
+      "path": "artifacts/visuals/report.html",
+      "bytes": 553209,
+      "sha256": "7994a6b0f414728c3f4af8f0481fed95dc24c90471376a7748c0bc4c445e1b14"
+    },
+    {
+      "path": "artifacts/visuals/solarlens.html",
+      "bytes": 8368566,
+      "sha256": "fb092dd0be7c1f032e46b6fc99ec9be5afa0359c2838a6aa5ffdf67e3201b58f"
+    }
+  ]
+}
