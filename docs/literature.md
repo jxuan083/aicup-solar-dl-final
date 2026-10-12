@@ -59,3 +59,15 @@
 | [Corley 2025 §3](https://arxiv.org/html/2503.02128v1) | 小grid max–median、鄰近cells的5°C相對升溫；邊緣buffer排除假警報 | 修正先前理解：buffer不等於擴大crop看鄰板；grid／cell實作與buffer大小未公布，無固定兩格設定 |
 | [Kaya 2026-09-29，Sensors §2.3／Table2](https://www.mdpi.com/1424-8220/26/19/6163) | training-free top-hat＋panel percentile候選，local-background排除候選H；`ΔI=mean(I_H)−mean(I_B)` | 8-bit亮度非°C；5張公開＋4張實拍與image-derived pseudo-reference。固定41×41背景窗／31×31內縮需按面板尺度改造；效果證據弱 |
 | [FLIR 色表／量測手冊](https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html)、[顯示均衡說明](https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/) | palette、level/span、histogram equalization改顯示；影像含放射與反射 | 取色量區域分布；已知LUT只估相對序位，無radiometric plane不稱°C；未知色表不以普通灰階宣稱熱順序 |
+
+## 文字視覺化（2026-10-12 查；用於原因文字分析，亦可用於資訊視覺化課）
+| 論文 | 出處 | 重點 | 用在原因文字 |
+|---|---|---|---|
+| M. Wattenberg, F. B. Viégas, "The Word Tree, an Interactive Visual Concordance" | IEEE TVCG 14(6):1221–1228, 2008 | 以樹狀分支呈現同一詞之後的所有接續寫法（互動式 KWIC） | 原因句多為同一骨架換句話說（「該模組板…」「推測…」），可直接看出範本結構與共同片語 |
+| M. Kahng et al., "LLM Comparator: Visual Analytics for Side-by-Side Evaluation of Large Language Models" ([arXiv 2402.10524](https://arxiv.org/abs/2402.10524)) | IEEE TVCG, 2024（VIS 2024） | 自動評分結果的總覽＋逐筆表格＋篩選，回答「何時、為何比較好」 | 比較候選原因句對所有標準答案的 BERTScore 分布，選最佳句 |
+| D. Ren et al., "Embedding Atlas" ([arXiv 2505.06386](https://arxiv.org/abs/2505.06386)) | IEEE VIS 2025 | 原生支援文字：自動算 embedding、密度分群、自動標籤 | 796 句原因的語意地圖，看出成因子群 |
+| K. Kucher, A. Kerren, "Text Visualization Techniques: Taxonomy, Visual Survey, and Community Insights" ([PDF](https://ivis.itn.liu.se/pubs/docs/kucher-pacificvis15-postprint.pdf)) | IEEE PacificVis 2015 | 文字視覺化技術分類與線上瀏覽器（2019 年已 430 種） | 找技術的索引 |
+| M. Gleicher, K. Leppenan, Y. Bai, "Enhancing Text Corpus Exploration with Post Hoc Explanations and Comparative Design" ([arXiv 2406.09686](https://arxiv.org/abs/2406.09686)) | 2024（發表場合待確認） | 以 salience function 解釋「兩份文件為何相似」 | 對應 BERTScore 的 token 對齊解釋 |
+| M. K. Singh, K. Mueller, "Semantic Pathway: An Interactive Visualization of Hidden States and Token Influence in LLMs" | IEEE VIS 2025（短文） | 逐層追蹤 token 表徵與影響 | 關聯較弱（生成模型內部） |
+| ConceptViz ([arXiv 2509.20376](https://arxiv.org/abs/2509.20376)) | IEEE VIS 2025（Honorable Mention） | 以 SAE 特徵探索 LLM 中的概念 | 關聯較弱 |
+| T. Zhang et al., "BERTScore: Evaluating Text Generation with BERT" ([arXiv 1904.09675](https://arxiv.org/abs/1904.09675)) | ICLR 2020（非 VIS） | token 間 cosine 相似度矩陣＋貪婪配對 | 評分本身；其相似度矩陣即天然的視覺化 |
