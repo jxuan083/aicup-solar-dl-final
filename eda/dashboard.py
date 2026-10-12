@@ -47,7 +47,17 @@ pseudo = dict(n_hot=ps["n_hot"], n_ok=ps["n_ok"], methods=[dict(k=k, **v) for k,
               ref_auc=next(v["auc"] for k, v in ps["methods"].items() if k.startswith("原始")))
 import base64
 pseudo["zoom"] = "data:image/png;base64," + base64.b64encode(open(os.path.join(ROOT, "eda/figures/19_pseudocolor_zoom.png"), "rb").read()).decode()
-data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons, pseudo=pseudo), ensure_ascii=False)
+# 圖 7–8：原因文字（Word Tree 與候選句 BERTScore 排行）
+import numpy as np
+rt = json.load(open(os.path.join(ROOT, "eda/embeddings/reason_text.json")))
+text = dict(model=rt["model"], sentences=rt["sentences"], classes={})
+for cls, v in rt["classes"].items():
+    rows = []
+    for r in v["candidates"]:
+        q = np.percentile(r["dist"], [10, 25, 50, 75, 90]).round(4).tolist()
+        rows.append(dict(text=r["text"], count=r["count"], group=r["group"], mean=round(r["mean"], 4), q=q))
+    text["classes"][cls] = dict(n=v["n"], n_unique=v["n_unique"], rows=rows, strategies=v["strategies"])
+data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons, pseudo=pseudo, text=text), ensure_ascii=False)
 html = open(os.path.join(ROOT, "eda/dashboard_template.html"), encoding="utf-8").read().replace("/*__DATA__*/null", data)
 open(os.path.join(ROOT, "eda/dashboard.html"), "w", encoding="utf-8").write(html)
 print("written eda/dashboard.html")

@@ -27,6 +27,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;z-index:5}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:6px}.seg button{border:0;background:transparent;color:var(--ink2);padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--card)}
 .h3{font-size:13px;margin:14px 0 6px;color:var(--ink2);font-weight:600}.mt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}.mt td,.mt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.mt th{color:var(--ink2);font-weight:600}
+.tools7{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.wt text{font-family:inherit}.wt .lk{fill:none;stroke:var(--line);stroke-width:1.4}
 .note{font-size:12px;color:var(--ink3);margin-top:10px}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 </style>
@@ -55,6 +56,15 @@ svg{display:block;width:100%;height:auto;overflow:visible}
     <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px"><svg id="c6"></svg><svg id="c6b"></svg></div>
     <div class="legend" id="l6"></div>
     <p class="note" style="margin-top:6px">(c) 會出現白斑、外觀最不像 train，但最容易挑出熱點；(d) 外觀最像 train，效果卻和 (a) 一樣。(c) 抓不到「整片發熱」型熱點（見 eda/figures/18）。模擬條件：標準 inferno 色表、約 10% 像素飽和；特徵為手寫統計，非模型。</p></section>
+  <section class="card wide"><h2>7. 原因句的分支結構（Word Tree）</h2>
+    <p class="sub">選一個詞當起點，往右展開「這個詞後面接了什麼」。字越大＝越多句子走這條路。看得出主辦方的句型範本與共同片語。依 Wattenberg &amp; Viégas, IEEE TVCG 2008。</p>
+    <div class="tools7"><div class="seg" id="c7cls"><button data-v="crack" class="on">EO crack</button><button data-v="hotspot">IR hotspot</button></div><div class="seg" id="c7root"></div></div>
+    <div style="overflow-x:auto"><svg id="c7"></svg></div></section>
+  <section class="card wide"><h2>8. 交哪一句原因分數最高（BERTScore）</h2>
+    <p class="sub">每列＝訓練集出現過的一種寫法，拿它當答案跟同類所有標準答案比對。點＝平均分數；灰條＝跟各筆答案分數的 25–75%（細線 10–90%）。顏色＝成因子群。依 LLM Comparator（Kahng et al., IEEE TVCG 2024）的總覽＋逐筆設計。</p>
+    <div class="tools7"><div class="seg" id="c8cls"><button data-v="crack" class="on">EO crack</button><button data-v="hotspot">IR hotspot</button></div><span class="note" id="c8note" style="margin:0"></span></div>
+    <div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:18px"><svg id="c8"></svg><svg id="c8b"></svg></div>
+    <div class="legend" id="l8"></div></section>
 </div>
 <p class="note">定位分假設 micro 混算；若官方為各類平均，瑕疵類的權重會大幅提高，圖 1、2 需重算。</p>
 </main>
@@ -66,7 +76,7 @@ const tip = d3.select("#tip");
 const showTip = (e, html) => tip.style("display", "block").style("left", (e.clientX + 12) + "px").style("top", (e.clientY + 12) + "px").html(html);
 const hideTip = () => tip.style("display", "none");
 const pct = d3.format(".0%"), f2 = d3.format(".2f"), f3 = d3.format(".3f");
-let c4mode = "img";
+let c4mode = "img", c7cls = new URLSearchParams(location.search).get("cls") || "crack", c7root = "", c8cls = c7cls;
 const SER = ["--s1", "--s2", "--s3", "--s4", "--s5"];
 
 function draw() {
@@ -169,6 +179,87 @@ function draw() {
     svg2.selectAll("text.v").data(rows).join("text").attr("class", "lbl v").attr("x", d => xa(d.auc) + 5).attr("y", d => ya(d.k) + ya.bandwidth() / 2 + 4).text(d => f3(d.auc));
   })();
 
+
+  // 7. Word Tree
+  (() => {
+    const S = D.text.sentences[c7cls];
+    const freq = {};
+    S.forEach(x => new Set(x.t).forEach(w => { if (w.length >= 2 && !/[，。、；：]/.test(w)) freq[w] = (freq[w] || 0) + x.c; }));
+    const roots = ["（句首）", ...Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 7).map(d => d[0])];
+    if (!roots.includes(c7root)) c7root = roots[1];
+    const segR = d3.select("#c7root").html("");
+    roots.forEach(r => segR.append("button").text(r).classed("on", r === c7root).on("click", () => { c7root = r; draw(); }));
+    // 建 trie：每句從起點詞之後展開
+    const root = {name: c7root, count: 0, kids: new Map()};
+    S.forEach(x => {
+      const p = c7root === "（句首）" ? -1 : x.t.indexOf(c7root); if (p < 0 && c7root !== "（句首）") return;
+      root.count += x.c; let node = root;
+      x.t.slice(p + 1, p + 1 + 14).forEach(w => {
+        if (!node.kids.has(w)) node.kids.set(w, {name: w, count: 0, kids: new Map()});
+        node = node.kids.get(w); node.count += x.c;
+      });
+    });
+    // 合併單一路徑成片語、每層最多 6 個分支
+    const toTree = (n, depth) => {
+      let name = n.name, cur = n;
+      while (cur.kids.size === 1 && depth > 0) { const k = [...cur.kids.values()][0]; if (k.count !== cur.count) break; name += k.name; cur = k; }
+      let kids = [...cur.kids.values()].sort((a, b) => b.count - a.count);
+      const extra = kids.slice(6).reduce((s, k) => s + k.count, 0); kids = kids.slice(0, 6);
+      const ch = depth < 5 ? kids.map(k => toTree(k, depth + 1)) : [];
+      if (extra > 0 && depth < 5) ch.push({name: `…其他 ${extra} 句`, count: extra, other: true});
+      return {name, count: n.count, children: ch.length ? ch : undefined};
+    };
+    const data = d3.hierarchy(toTree(root, 0));
+    const fs = d3.scaleSqrt().domain([1, root.count]).range([11, 24]);
+    const tw = d => [...d.data.name].reduce((s, ch) => s + (/[\x00-\x7F]/.test(ch) ? 0.58 : 1.0), 0) * fs(d.data.count);
+    d3.cluster().nodeSize([27, 1]).separation(() => 1)(data);  // 每個葉節點一行，內部節點置中，避免跨分支重疊
+    data.each(d => { d.yy = d.parent ? d.parent.yy + tw(d.parent) + 26 : 0; });
+    const xs = data.descendants().map(d => d.x), W = d3.max(data.descendants(), d => d.yy + tw(d)) + 30, H = d3.max(xs) - d3.min(xs) + 60;
+    const svg = d3.select("#c7").attr("viewBox", `0 0 ${Math.max(W, 900)} ${H}`).style("min-width", Math.max(W, 900) + "px").html("").attr("class", "wt");
+    const g = svg.append("g").attr("transform", `translate(10,${-d3.min(xs) + 30})`);
+    g.selectAll("path").data(data.links()).join("path").attr("class", "lk")
+      .attr("d", l => `M${l.source.yy + tw(l.source) + 4},${l.source.x}C${l.source.yy + tw(l.source) + 16},${l.source.x} ${l.target.yy - 14},${l.target.x} ${l.target.yy - 3},${l.target.x}`);
+    g.selectAll("text").data(data.descendants()).join("text").attr("x", d => d.yy).attr("y", d => d.x).attr("dy", "0.35em")
+      .style("font-size", d => fs(d.data.count) + "px").style("font-weight", d => d.depth === 0 ? 700 : 400)
+      .attr("fill", d => d.data.other ? css("--ink3") : d.depth === 0 ? css("--s1") : css("--ink")).text(d => d.data.name)
+      .on("mousemove", (e, d) => showTip(e, `${d.ancestors().reverse().map(a => a.data.name).join("")}<br><b>${d.data.count}</b> 句（共 ${root.count}）`)).on("mouseleave", hideTip);
+  })();
+
+  // 8. 候選句 BERTScore 排行
+  (() => {
+    const C = D.text.classes[c8cls], rows = C.rows.slice(0, 14);
+    const groups = [...new Set(C.rows.map(r => r.group))], gc = d3.scaleOrdinal(groups, [css("--s1"), css("--s2"), css("--s3"), css("--s4")]);
+    const W = 900, rh = 30, H = rows.length * rh + 34, L = 520;
+    const svg = d3.select("#c8").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x = d3.scaleLinear().domain([0.66, 0.88]).range([L, W - 190]).clamp(true);
+    const y = d3.scaleBand().domain(rows.map(r => r.text)).range([0, rows.length * rh]).padding(0.2);
+    svg.append("g").attr("class", "gridline").attr("transform", `translate(0,${rows.length * rh})`).call(d3.axisBottom(x).ticks(4).tickSize(-rows.length * rh).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${rows.length * rh})`).call(d3.axisBottom(x).ticks(4).tickFormat(f2));
+    const g = svg.selectAll(".r").data(rows).join("g").attr("transform", r => `translate(0,${y(r.text)})`);
+    const mid = y.bandwidth() / 2;
+    g.append("text").attr("class", "lbl").attr("x", 0).attr("y", mid + 4).style("font-size", "12px").style("font-weight", (r, i) => i === 0 ? 700 : 400)
+      .text((r, i) => (i === 0 ? "★ " : "") + (r.text.length > 34 ? r.text.slice(0, 34) + "…" : r.text));
+    g.append("line").attr("x1", r => x(r.q[0])).attr("x2", r => x(r.q[4])).attr("y1", mid).attr("y2", mid).attr("stroke", css("--ink3"));
+    g.append("rect").attr("x", r => x(r.q[1])).attr("width", r => x(r.q[3]) - x(r.q[1])).attr("y", mid - 5).attr("height", 10).attr("rx", 3).attr("fill", css("--muted"));
+    g.append("circle").attr("cx", r => x(r.mean)).attr("cy", mid).attr("r", 6).attr("fill", r => gc(r.group)).attr("stroke", css("--card")).attr("stroke-width", 2);
+    g.append("text").attr("class", "lbl2").attr("x", r => x(r.q[4]) + 6).attr("y", mid + 4).text(r => `${r.mean.toFixed(3)}（訓練集出現 ${r.count} 次）`);
+    g.on("mousemove", (e, r) => showTip(e, `${r.text}<br>平均 ${r.mean.toFixed(3)}｜成因：${r.group}`)).on("mouseleave", hideTip);
+    d3.select("#l8").html("").selectAll("span").data(groups).join("span").html(d => `<i style="background:${gc(d)}"></i>${d}`);
+    d3.select("#c8note").text(`${C.n} 筆答案、${C.n_unique} 種寫法；顯示前 14 名。模型：${D.text.model}，未做 rescale，數值尺度與官方可能不同。`);
+    // 策略比較
+    const st = Object.entries(C.strategies).map(([k, v]) => ({k, v})).sort((a, b) => b.v - a.v);
+    const W2 = 300, H2 = 220, svg2 = d3.select("#c8b").attr("viewBox", `0 0 ${W2} ${H2}`).html("");
+    const xb = d3.scaleLinear().domain([0.7, 0.85]).range([0, W2 - 60]);
+    svg2.append("text").attr("class", "lbl").attr("x", 0).attr("y", 14).style("font-weight", 600).text("交句策略的預期分數");
+    st.forEach((d, i) => {
+      const yy = 36 + i * 56;
+      svg2.append("text").attr("class", "lbl2").attr("x", 0).attr("y", yy).text(d.k);
+      svg2.append("rect").attr("x", 0).attr("y", yy + 8).attr("height", 18).attr("rx", 3).attr("width", xb(d.v)).attr("fill", i === 0 ? css("--s3") : css("--muted"));
+      svg2.append("text").attr("class", "lbl").attr("x", xb(d.v) + 6).attr("y", yy + 22).text(d.v.toFixed(3));
+    });
+    svg2.append("text").attr("class", "lbl2").attr("x", 0).attr("y", H2 - 4).text("橫軸從 0.70 起");
+  })();
+
   // 5. 原因組成
   (() => {
     const rows = D.reasons, W = 1100, rh = 30, H = rows.length * rh + 26, L = 230;
@@ -183,6 +274,9 @@ function draw() {
     g.append("text").attr("class", "lbl").attr("x", d => x(d.v) + 6).attr("y", y.bandwidth() / 2 + 4).text(d => `${d.v} 筆`);
   })();
 }
+["#c7cls", "#c8cls"].forEach(id => d3.selectAll(`${id} button`).classed("on", function () { return this.dataset.v === c7cls; }));
+d3.selectAll("#c7cls button").on("click", function () { d3.selectAll("#c7cls button").classed("on", false); d3.select(this).classed("on", true); c7cls = this.dataset.v; c7root = ""; draw(); });
+d3.selectAll("#c8cls button").on("click", function () { d3.selectAll("#c8cls button").classed("on", false); d3.select(this).classed("on", true); c8cls = this.dataset.v; draw(); });
 d3.selectAll("#c4seg button").on("click", function () { d3.selectAll("#c4seg button").classed("on", false); d3.select(this).classed("on", true); c4mode = this.dataset.v; draw(); });
 draw();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);

@@ -246,3 +246,12 @@
 ### GPU定位pilot路徑修正與重跑（2026-10-12 16:53）
 - CUDA環境／RTX5080實際運算已通過；首次trial於15:40因Ultralytics imread不接受WindowsPath失敗。修str路徑與config目錄，2測試通過，修正各自commit。
 - first-attempt日誌已保留，16:53:53同任務使用SkipInstall重跑，已進localization-pilot。沒有新增資料或比賽提交，尚無新微調結果。
+
+### 24. 原因文字：BERTScore 最佳句與文字視覺化（`eda/reason_text.py`，儀表板圖 7–8）
+- 文獻：Word Tree（TVCG 2008）、LLM Comparator（TVCG 2024）、Embedding Atlas（VIS 2025）、Kucher & Kerren 文字視覺化分類（PacificVis 2015）等，見 `docs/literature.md`。
+- BERTScore 設定：bert-base-chinese（本機快取 google-bert/bert-base-chinese）、第 8 層、raw F1、不做 rescale（官方設定未公布）。候選＝該類所有不同寫法，參考＝該類全部答案（依出現次數加權），**leave-one-out**（不和自己那一筆比，否則常見寫法被灌高）。
+- 結果：
+  - crack（352 筆、49 種寫法）：最佳「該模組板破損，裂縫波及內部導電結構。」0.799；隨機交一句平均 0.771；最差 0.661（「…外部撞擊造成的表面破損」）。
+  - hotspot（444 筆、80 種）：最佳「研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。」0.798；平均 0.755；**依成因子群挑句（假設成因判對）0.825**；最差 0.674（二極體／電池串類）。
+- 視覺化：圖 7 Word Tree（jieba 斷詞；可切類別與起點詞；單一路徑合併成片語、每層最多 6 支、d3.cluster 每葉一行避免重疊）；圖 8 候選句排行（平均分數點＋分數分布 25–75%／10–90%，依成因上色）＋交句策略比較。
+- 決策：文字先採「每類固定交最佳句」；IR 若能判斷成因可再 +0.027（raw F1 尺度）。注意 raw F1 的差距看起來小，官方若做 rescale 差距會放大。
