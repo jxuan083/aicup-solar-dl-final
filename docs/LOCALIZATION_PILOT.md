@@ -36,3 +36,23 @@ Windows RTX5080，起始GPU 0%利用率、可用13125MiB、RAM可用约15.36GiB�
 環境已安裝成功：torch2.7.1+cu128、CUDA12.8，RTX5080 capability12.0實際matmul通過，測得可用14889MiB。首次pilot於15:40在baseline讀圖處FAILED：Ultralytics將cv2.imread包裝成需要字串，WindowsPath沒有endswith；尚未完成微調。
 
 修正pilot传入str(image_path)，並在import Ultralytics前建立專案config目錄；語法與2個抽樣測試通過。新增runner -SkipInstall，保留first-attempt日誌後重啟同任務，16:53:53已進localization-pilot，不再下載CUDA。不能把重啟說成5epoch已完成。
+
+## 小量pilot完成（2026-10-12 16:54:46）
+
+重跑任務SUCCEEDED。30張／30 train場景、20張／15 val場景；實際5epoch訓練27.34秒，預訓練首次推論18.90秒（含warmup）、微調後推論1.79秒；峰值allocated1425MiB，非整機總VRAM用量。完整summary取回outputs/desktop-pilot-1012/report.json／manifest.json。
+
+同20圖、357 GT面板、所有類別collapse正常的近似幾何TIoU：
+
+| 方法 | F1 | 預測數 |
+| --- | ---: | ---: |
+| mask baseline | 0.27062 | 103 |
+| 預訓練native | 0.26113 | 166 |
+| 預訓練四邊形 | 0.34181 | 166 |
+| 預訓練前景裁切＋四邊形 | 0.33144 | 255 |
+| 5epoch後native | 0.37114 | 123 |
+| 5epoch後四邊形 | 0.42367 | 123 |
+| 5epoch後前景裁切＋四邊形 | 0.42967 | 175 |
+
+四邊形改善明顯，前景裁切增加候選但Precision下降（微調後0.840→0.666），不能只看數量增多就稱更準。相對baseline有正向訊號，但20图少、可能偏特寫；仍漏框、沒有EO／異常／文字分，不能推為Public0.43或0.85路線已完成。Ultralytics訓練末尾另報mAP，不用它替代幾何TIoU。固定使用last.pt，其SHA留report；訓練日志有CuBLAS deterministic警告，不能宣稱bitwise可重現。
+
+下一步已啟動獨立 `AICUP-Solar-PilotIR-FullVal-20261012`，frozen pretrained與同一last權重跑完整265張IR val／同樣三種邊界處理，無重訓、無門檻調整、無test／提交。程式新增eval-only，runner windows_pilot_fullval.ps1。此處全val尚在執行，待結果後再決定是否擴大訓練。
