@@ -41,6 +41,10 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 <div class="seg" id="c4seg"><button data-v="img" class="on">照片數</button><button data-v="panel">面板數</button></div><svg id="c4"></svg>
 <div class="legend"><span><i style="background:var(--muted)"></i>總數</span><span><i style="background:var(--lost)"></i>含瑕疵</span></div></section>
   <section class="card wide"><h2>5. 原因文字由哪幾種意思組成</h2><p class="sub">每類交一句「最像答案」的句子即可拿到大部分文字分；IR 可依成因細分。</p><svg id="c5"></svg></section>
+  <section class="card wide"><h2>6. test 的 200 張彩色熱影像，轉黑白用哪種方法</h2><p class="sub">在 train 有答案的熱影像上模擬彩色化再轉回，看熱點面板能不能被挑出來。左：每抓到 1 片熱點，會順便誤抓幾片正常面板（越低越好）。右：熱點與正常面板的可分程度 AUC（1＝完全分得開）。</p>
+    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px"><svg id="c6"></svg><svg id="c6b"></svg></div>
+    <div class="legend" id="l6"></div>
+    <p class="note" style="margin-top:6px">(c) 會出現白斑、外觀最不像 train，但最容易挑出熱點；(d) 外觀最像 train，效果卻和 (a) 一樣。(c) 抓不到「整片發熱」型熱點（見 eda/figures/18）。模擬條件：標準 inferno 色表、約 10% 像素飽和；特徵為手寫統計，非模型。</p></section>
 </div>
 <p class="note">定位分假設 micro 混算；若官方為各類平均，瑕疵類的權重會大幅提高，圖 1、2 需重算。</p>
 </main>
@@ -121,6 +125,37 @@ function draw() {
     g.append("text").attr("class", "lbl").attr("x", d => x(d.total) + 6).attr("y", y.bandwidth() / 2 + 4)
       .text(d => `${d.bad.toLocaleString()} / ${d.total.toLocaleString()}（${d3.format(".1%")(d.bad / d.total)}）`);
     g.on("mousemove", (e, d) => showTip(e, `<b>${d.k}</b><br>${img ? "照片" : "面板"}共 ${d.total.toLocaleString()}，含瑕疵 ${d.bad.toLocaleString()}`)).on("mouseleave", hideTip);
+  })();
+
+  // 6. 偽色轉換：分組長條（召回率 × 方法）＋ AUC
+  (() => {
+    const M = D.pseudo.methods, recs = ["0.5", "0.8", "0.95"], cols = [css("--s3"), css("--s1"), css("--s4"), css("--s2")];
+    const W = 680, H = 300, m = {l: 50, r: 10, t: 14, b: 40};
+    const svg = d3.select("#c6").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x0 = d3.scaleBand().domain(recs).range([m.l, W - m.r]).padding(0.22);
+    const x1 = d3.scaleBand().domain(M.map(d => d.k)).range([0, x0.bandwidth()]).padding(0.12);
+    const y = d3.scaleLinear().domain([0, d3.max(M, d => d3.max(recs, r => d.fp_per_tp[r]))]).nice().range([H - m.b, m.t]);
+    svg.append("g").attr("class", "gridline").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickFormat(r => `要抓到 ${pct(+r)} 的熱點`));
+    const g = svg.selectAll(".grp").data(recs).join("g").attr("transform", r => `translate(${x0(r)},0)`);
+    g.selectAll("rect").data(r => M.map((d, i) => ({r, d, i}))).join("rect")
+      .attr("x", o => x1(o.d.k)).attr("width", x1.bandwidth()).attr("y", o => y(o.d.fp_per_tp[o.r])).attr("height", o => y(0) - y(o.d.fp_per_tp[o.r])).attr("rx", 3).attr("fill", o => cols[o.i])
+      .on("mousemove", (e, o) => showTip(e, `<b>${o.d.k}</b><br>抓到 ${pct(+o.r)} 熱點時，每片熱點誤抓 ${o.d.fp_per_tp[o.r].toFixed(1)} 片正常面板`)).on("mouseleave", hideTip);
+    g.selectAll("text.v").data(r => M.map((d, i) => ({r, d, i}))).join("text").attr("class", "lbl v").attr("text-anchor", "middle")
+      .attr("x", o => x1(o.d.k) + x1.bandwidth() / 2).attr("y", o => y(o.d.fp_per_tp[o.r]) - 4).text(o => o.d.fp_per_tp[o.r].toFixed(1));
+    d3.select("#l6").html("").selectAll("span").data(M).join("span").html((d, i) => `<i style="background:${cols[i]}"></i>${d.k}`);
+    // AUC
+    const W2 = 400, svg2 = d3.select("#c6b").attr("viewBox", `0 0 ${W2} ${H}`).html("");
+    const rows = [...M, {k: "原始 train 黑白（參考上限）", auc: D.pseudo.ref_auc}];
+    const xa = d3.scaleLinear().domain([0.5, 1]).range([10, W2 - 50]);
+    const ya = d3.scaleBand().domain(rows.map(d => d.k)).range([m.t, H - m.b]).padding(0.35);
+    svg2.append("g").attr("class", "gridline").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(xa).ticks(5).tickSize(-(H - m.b - m.t)).tickFormat(""));
+    svg2.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(xa).ticks(5).tickFormat(f2));
+    svg2.selectAll("rect").data(rows).join("rect").attr("x", xa(0.5)).attr("y", d => ya(d.k)).attr("height", ya.bandwidth()).attr("width", d => xa(d.auc) - xa(0.5)).attr("rx", 3)
+      .attr("fill", (d, i) => i < cols.length ? cols[i] : css("--muted"));
+    svg2.selectAll("text.n").data(rows).join("text").attr("class", "lbl2 n").attr("x", xa(0.5) + 6).attr("y", d => ya(d.k) - 3).text(d => d.k);
+    svg2.selectAll("text.v").data(rows).join("text").attr("class", "lbl v").attr("x", d => xa(d.auc) + 5).attr("y", d => ya(d.k) + ya.bandwidth() / 2 + 4).text(d => f3(d.auc));
   })();
 
   // 5. 原因組成

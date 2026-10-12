@@ -41,7 +41,11 @@ for fp in glob.glob(os.path.join(ROOT, "9_16_train_set/train/*/label/*.json")):
             else: rs["IR｜其他"] += 1
 reasons = [dict(k=k, v=v) for k, v in rs.most_common()]
 
-data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons), ensure_ascii=False)
+# 圖 6：test 的 200 張偽色熱影像該怎麼轉黑白（在 train 上模擬偽色後比較）
+ps = json.load(open(os.path.join(ROOT, "eda/embeddings/pseudo_sim.json")))
+pseudo = dict(n_hot=ps["n_hot"], n_ok=ps["n_ok"], methods=[dict(k=k, **v) for k, v in ps["methods"].items() if not k.startswith("原始")],
+              ref_auc=next(v["auc"] for k, v in ps["methods"].items() if k.startswith("原始")))
+data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons, pseudo=pseudo), ensure_ascii=False)
 html = open(os.path.join(ROOT, "eda/dashboard_template.html"), encoding="utf-8").read().replace("/*__DATA__*/null", data)
 open(os.path.join(ROOT, "eda/dashboard.html"), "w", encoding="utf-8").write(html)
 print("written eda/dashboard.html")

@@ -63,3 +63,11 @@ if __name__ == "__main__":
         comb = z(F[:, 1]) + z(F[:, 2])
         print(f"{k:<22}{auc(F[h, 1], F[~h, 1]):>10.3f}{auc(F[h, 2], F[~h, 2]):>10.3f}{auc(comb[h], comb[~h]):>10.3f}")
     print("hotspot 面板數", int(np.sum(np.array(feats[methods[0]])[:, 0])), "正常面板數", int(np.sum(1 - np.array(feats[methods[0]])[:, 0])))
+    # 存給儀表板：每種方法的 AUC 與固定召回率下「每抓到 1 片熱點誤抓幾片正常面板」
+    out = {}
+    for k in methods:
+        F = np.array(feats[k], dtype=float); h = F[:, 0] == 1; sc = F[:, 1]; o = np.argsort(-sc); hh = h[o]
+        tp, fp = np.cumsum(hh), np.cumsum(~hh)
+        fpr = {str(r): float(fp[np.searchsorted(tp, r * h.sum())] / tp[np.searchsorted(tp, r * h.sum())]) for r in (0.5, 0.8, 0.95)}
+        out[k] = dict(auc=float(auc(sc[h], sc[~h])), fp_per_tp=fpr)
+    json.dump(dict(n_hot=int(h.sum()), n_ok=int((~h).sum()), methods=out), open(f"{ROOT}/eda/embeddings/pseudo_sim.json", "w"), ensure_ascii=False, indent=1)
