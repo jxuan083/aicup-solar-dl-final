@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分數決策儀表板</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{--bg:#f4f3ef;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--ink3:#8a8984;--grid:#e6e5e1;--line:#e3e2dc;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--lost:#e34948;--got:#2a78d6;--muted:#d6d4cd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--card:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--ink3:#8a8984;--grid:#2a2a27;--line:#33332f;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--lost:#e66767;--got:#3987e5;--muted:#3a3a36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang TC","Heiti TC",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}.lead{color:var(--ink2);margin:0 0 18px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:15px;margin:0;font-weight:650}
+.card .sub{color:var(--ink2);font-size:12.5px;margin:2px 0 8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.axis text{fill:var(--ink2);font-size:11.5px}.axis path,.axis line{stroke:var(--line)}
+.gridline line{stroke:var(--grid)}.gridline path{display:none}
+.lbl{font-size:12px;fill:var(--ink)}.lbl2{font-size:11.5px;fill:var(--ink2)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;z-index:5}
+.note{font-size:12px;color:var(--ink3);margin-top:10px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<h1>分數決策儀表板</h1>
+<p class="lead">Score = 0.7 × 定位（TIoU F1）＋ 0.3 × 文字（BERTScore）。定位的拆分以「所有類別混算（micro）」為假設，待探測提交確認。資料：train 1,046 組；目前方法＝黑色遮罩 baseline。</p>
+<div class="grid">
+  <section class="card wide"><h2>1. 滿分 1.0 分布在哪裡</h2><p class="sub">每塊的寬度＝它在總分中的佔比。遠拍面板數量最多，定位分的大頭在這裡。</p><svg id="c1"></svg><div class="legend" id="l1"></div></section>
+  <section class="card wide"><h2>2. 目前已拿到 vs 還沒拿到的分數</h2><p class="sub">藍＝baseline 已拿到，紅＝還沒拿到（右側數字＝可再拿的總分）。依可再拿的分數排序，越上面越該先做。</p><svg id="c2"></svg><div class="legend"><span><i style="background:var(--got)"></i>已拿到</span><span><i style="background:var(--lost)"></i>還沒拿到</span></div></section>
+  <section class="card"><h2>3. 框的角點偏幾個像素，定位分掉多少</h2><p class="sub">把答案的四個角隨機偏移後重新評分（σ＝偏移標準差）。</p><svg id="c3"></svg></section>
+  <section class="card"><h2>4. 瑕疵在哪幾類照片（文字分只來自這些）</h2><p class="sub">EO 遠拍沒有任何 crack；文字分 0.3 全部壓在這 796 片上。</p><svg id="c4"></svg></section>
+  <section class="card wide"><h2>5. 原因文字由哪幾種意思組成</h2><p class="sub">每類交一句「最像答案」的句子即可拿到大部分文字分；IR 可依成因細分。</p><svg id="c5"></svg></section>
+</div>
+<p class="note">定位分假設 micro 混算；若官方為各類平均，瑕疵類的權重會大幅提高，圖 1、2 需重算。</p>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+const D = /*__DATA__*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tip = d3.select("#tip");
+const showTip = (e, html) => tip.style("display", "block").style("left", (e.clientX + 12) + "px").style("top", (e.clientY + 12) + "px").html(html);
+const hideTip = () => tip.style("display", "none");
+const pct = d3.format(".0%"), f2 = d3.format(".2f"), f3 = d3.format(".3f");
+const SER = ["--s1", "--s2", "--s3", "--s4", "--s5"];
+
+function draw() {
+  // 1. 堆疊條：滿分組成
+  (() => {
+    const W = 1100, H = 74, svg = d3.select("#c1").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x = d3.scaleLinear().domain([0, 1]).range([0, W]);
+    let acc = 0; const segs = D.budget.map((d, i) => ({...d, x0: acc, x1: (acc += d.v), c: d.grp === "text" ? css("--s5") : css(SER[i])}));
+    const g = svg.selectAll("g").data(segs).join("g");
+    g.append("rect").attr("x", d => x(d.x0) + 1).attr("width", d => Math.max(0, x(d.x1) - x(d.x0) - 2)).attr("y", 0).attr("height", 40).attr("rx", 4).attr("fill", d => d.c)
+      .on("mousemove", (e, d) => showTip(e, `<b>${d.k}</b><br>佔總分 ${f3(d.v)}`)).on("mouseleave", hideTip);
+    g.append("text").attr("class", "lbl").attr("x", d => x(d.x0) + 8).attr("y", 25).attr("fill", "#fff").style("fill", "#fff")
+      .text(d => x(d.x1) - x(d.x0) > 60 ? f2(d.v) : "");
+    g.append("text").attr("class", "lbl2").attr("x", d => x(d.x0) + 4).attr("y", 60).text(d => x(d.x1) - x(d.x0) > 150 ? d.k : "");
+    d3.select("#l1").html("").selectAll("span").data(segs).join("span").html(d => `<i style="background:${d.c}"></i>${d.k}　${f2(d.v)}`);
+  })();
+
+  // 2. 已拿到 vs 還沒拿到（排序）
+  (() => {
+    const rows = [...D.gap].sort((a, b) => b.lost - a.lost);
+    const W = 1100, rh = 34, H = rows.length * rh + 30, L = 120, R = 150;
+    const svg = d3.select("#c2").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d.got + d.lost)]).nice().range([L, W - R]);
+    const y = d3.scaleBand().domain(rows.map(d => d.k)).range([0, rows.length * rh]).padding(0.28);
+    svg.append("g").attr("class", "gridline").attr("transform", `translate(0,${rows.length * rh})`).call(d3.axisBottom(x).ticks(6).tickSize(-rows.length * rh).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${rows.length * rh})`).call(d3.axisBottom(x).ticks(6).tickFormat(f2));
+    const g = svg.selectAll(".r").data(rows).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.k)})`);
+    g.append("text").attr("class", "lbl").attr("x", L - 10).attr("y", y.bandwidth() / 2 + 4).attr("text-anchor", "end").text(d => d.k);
+    g.append("rect").attr("x", x(0)).attr("width", d => x(d.got) - x(0)).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", css("--got"));
+    g.append("rect").attr("x", d => x(d.got) + (d.got > 0 ? 2 : 0)).attr("width", d => Math.max(0, x(d.got + d.lost) - x(d.got) - 2)).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", css("--lost"));
+    g.append("text").attr("class", "lbl").attr("x", d => x(d.got + d.lost) + 8).attr("y", y.bandwidth() / 2 + 4)
+      .text(d => `+${f3(d.lost)}` + (d.k === "文字" ? "（需先抓到瑕疵）" : `（recall ${pct(d.recall)}）`));
+    g.on("mousemove", (e, d) => showTip(e, `<b>${d.k}</b><br>已拿到 ${f3(d.got)}・還沒拿到 ${f3(d.lost)}` + (d.k === "文字" ? "" : `<br>recall ${pct(d.recall)}・precision ${pct(d.prec)}`))).on("mouseleave", hideTip);
+  })();
+
+  // 3. 角點誤差 → 分數
+  (() => {
+    const W = 520, H = 300, m = {l: 44, r: 16, t: 10, b: 38};
+    const svg = d3.select("#c3").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x = d3.scaleLinear().domain([0, d3.max(D.sens, d => d.px)]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0.5, 1]).range([H - m.b, m.t]);
+    svg.append("g").attr("class", "gridline").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(8));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(f2));
+    svg.append("text").attr("class", "lbl2").attr("x", (W + m.l) / 2).attr("y", H - 4).attr("text-anchor", "middle").text("四個角的偏移 σ（像素）");
+    svg.append("path").datum(D.sens).attr("fill", "none").attr("stroke", css("--s1")).attr("stroke-width", 2).attr("d", d3.line().x(d => x(d.px)).y(d => y(d.f1)));
+    svg.selectAll("circle").data(D.sens).join("circle").attr("cx", d => x(d.px)).attr("cy", d => y(d.f1)).attr("r", 4.5).attr("fill", css("--s1")).attr("stroke", css("--card")).attr("stroke-width", 2)
+      .on("mousemove", (e, d) => showTip(e, `偏移 σ=${d.px}px → 定位分 ${f3(d.f1)}`)).on("mouseleave", hideTip);
+    D.sens.filter(d => [1, 3, 8].includes(d.px)).forEach(d => svg.append("text").attr("class", "lbl").attr("x", x(d.px) + 8).attr("y", y(d.f1) - 6).text(f2(d.f1)));
+  })();
+
+  // 4. 瑕疵分布
+  (() => {
+    const rows = D.defects, W = 520, H = 300, m = {l: 70, r: 50, t: 10, b: 30};
+    const svg = d3.select("#c4").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d.v)]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(rows.map(d => d.k)).range([m.t, H - m.b]).padding(0.35);
+    svg.append("g").attr("class", "gridline").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H - m.b - m.t)).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).select("path").remove();
+    svg.selectAll("rect.b").data(rows).join("rect").attr("class", "b").attr("x", x(0)).attr("y", d => y(d.k)).attr("width", d => Math.max(0, x(d.v) - x(0))).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", css("--lost"));
+    svg.selectAll("text.v").data(rows).join("text").attr("class", "lbl v").attr("x", d => x(d.v) + 6).attr("y", d => y(d.k) + y.bandwidth() / 2 + 4).text(d => d.v);
+  })();
+
+  // 5. 原因組成
+  (() => {
+    const rows = D.reasons, W = 1100, rh = 30, H = rows.length * rh + 26, L = 230;
+    const svg = d3.select("#c5").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d.v)]).nice().range([L, W - 60]);
+    const y = d3.scaleBand().domain(rows.map(d => d.k)).range([0, rows.length * rh]).padding(0.3);
+    svg.append("g").attr("class", "gridline").attr("transform", `translate(0,${rows.length * rh})`).call(d3.axisBottom(x).ticks(6).tickSize(-rows.length * rh).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${rows.length * rh})`).call(d3.axisBottom(x).ticks(6));
+    const g = svg.selectAll(".r").data(rows).join("g").attr("transform", d => `translate(0,${y(d.k)})`);
+    g.append("text").attr("class", "lbl").attr("x", L - 10).attr("y", y.bandwidth() / 2 + 4).attr("text-anchor", "end").text(d => d.k);
+    g.append("rect").attr("x", x(0)).attr("width", d => x(d.v) - x(0)).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", d => d.k.startsWith("EO") ? css("--s2") : css("--s1"));
+    g.append("text").attr("class", "lbl").attr("x", d => x(d.v) + 6).attr("y", y.bandwidth() / 2 + 4).text(d => `${d.v} 筆`);
+  })();
+}
+draw();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>
+</body></html>

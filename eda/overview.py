@@ -104,11 +104,10 @@ for mod in ("EO", "IR"):
     reasons[mod] = dict(n=len(R), kinds=len(set(R)), top=collections.Counter(R).most_common(5),
                         lens=(min(map(len, R)), int(np.median(list(map(len, R)))), max(map(len, R))))
 ir = df[(df["mod"] == "IR") & (df.label == "hotspot")]
-ir_types = [
-    ("破裂／破損 → 電阻上升 → 發熱", ir.reason.str.contains("破裂|破損") & ~ir.reason.str.contains("隱裂|二極體")),
-    ("隱裂或電性異常", ir.reason.str.contains("隱裂|電性異常") & ~ir.reason.str.contains("二極體")),
-    ("旁路二極體／整串電池異常", ir.reason.str.contains("二極體|電池串|整串")),
-]
+diode = ir.reason.str.contains("二極體|電池串|整串")
+latent = ~diode & ir.reason.str.contains("隱裂|電性異常")
+crack_ = ~diode & ~latent & ir.reason.str.contains("破裂|破損")
+ir_types = [("破裂／破損 → 電阻上升 → 發熱", crack_), ("隱裂或電性異常", latent), ("旁路二極體／整串電池異常", diode)]  # 互斥，與 dashboard.py 相同
 ir_types = [(t, int(m.sum()), ir[m].reason.value_counts().index[0] if m.sum() else "") for t, m in ir_types]
 other = len(ir) - sum(n for _, n, _ in ir_types)
 

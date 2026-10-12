@@ -1,0 +1,40 @@
+"""Decision dashboard (eda/dashboard.html): a few titled charts showing where the score mass is and what to
+work on first. Localisation numbers assume micro aggregation (to be confirmed by the probe submissions).
+
+    python eda/dashboard.py   (needs eda/embeddings/score_breakdown.json from the score breakdown step)
+"""
+import collections
+import glob
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+B = json.load(open(os.path.join(ROOT, "eda/embeddings/score_breakdown.json")))
+seg = B["segments"]
+
+# 圖 1：滿分 1.0 拆成哪幾塊（micro 假設）
+budget = [dict(k=f"定位｜{name}", v=0.7 * s["share"], grp="loc") for name, s in seg.items()] + [dict(k="文字（只算抓到的瑕疵）", v=0.3, grp="text")]
+# 圖 2：目前 baseline 還沒拿到的分數（定位：0.7 × 漏掉的 recall 比重；文字：還沒交任何瑕疵）
+gap = [dict(k=name, got=0.7 * s["share"] * s["recall"], lost=0.7 * s["lost_recall_pts"], recall=s["recall"], prec=s["precision"]) for name, s in seg.items()]
+gap.append(dict(k="文字", got=0.0, lost=0.3, recall=0.0, prec=0.0))
+# 圖 3：角點誤差 → 分數
+sens = [dict(px=float(k), f1=v) for k, v in B["sensitivity"].items()]
+# 圖 4：瑕疵分布（文字分只來自這些）
+defects = [dict(k=name, v=s["defects"]) for name, s in seg.items()]
+# 圖 5：原因文字的組成
+rs = collections.Counter()
+for fp in glob.glob(os.path.join(ROOT, "9_16_train_set/train/*/label/*.json")):
+    for s in json.load(open(fp))["shapes"]:
+        r = s.get("reason") or ""
+        if s["label"] == "crack": rs["EO crack｜破裂傷及導電結構"] += 1
+        elif s["label"] == "hotspot":
+            if any(w in r for w in ("二極體", "電池串", "整串")): rs["IR｜旁路二極體／整串"] += 1
+            elif any(w in r for w in ("隱裂", "電性異常")): rs["IR｜隱裂或電性異常"] += 1
+            elif any(w in r for w in ("破裂", "破損")): rs["IR｜破裂破損→電阻→發熱"] += 1
+            else: rs["IR｜其他"] += 1
+reasons = [dict(k=k, v=v) for k, v in rs.most_common()]
+
+data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons), ensure_ascii=False)
+html = open(os.path.join(ROOT, "eda/dashboard_template.html"), encoding="utf-8").read().replace("/*__DATA__*/null", data)
+open(os.path.join(ROOT, "eda/dashboard.html"), "w", encoding="utf-8").write(html)
+print("written eda/dashboard.html")
