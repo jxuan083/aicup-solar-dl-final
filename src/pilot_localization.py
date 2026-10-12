@@ -105,7 +105,7 @@ def main():
                 "epochs": args.epochs, "imgsz": 640, "batch": 4,
                 "evaluation_only": args.eval_only,
                 "inference_conf": .25, "nms_iou": .7, "epoch_selection": "last, predeclared",
-                "warnings": ["20 diagnostic val images do not replace full scene-val evaluation",
+                "warnings": [f"{len(val_ids)} validation images; this does not establish official score or untouched final test performance",
                              "Existing validation has been inspected historically",
                              "External source training-data overlap with organizer data not verified"]}
     dataset = args.out / "dataset"
@@ -137,7 +137,7 @@ def main():
     yaml.write_text("path: " + json.dumps(dataset.as_posix()) + "\ntrain: images/train\nval: images/val\nnames:\n  0: panel\n", encoding="utf-8")
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     baseline = {k: predict_image(str(source / "image" / f"{Path(k).stem}.jpg")) for k in gt}
-    report = {"metric": "Approximate geometry-only TIoU; not official score; same 20 keys in every arm",
+    report = {"metric": f"Approximate geometry-only TIoU; not official score; same {len(gt)} keys in every arm",
               "manifest": manifest, "gpu": gpu, "versions": {p: importlib.metadata.version(p) for p in ("ultralytics", "numpy", "opencv-python", "shapely")},
               "arms": {"mask_baseline": evaluate(gt, baseline, list(gt))}, "latency_seconds": {}}
     (args.out / "mask_baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
