@@ -71,6 +71,9 @@ def main():
         raise RuntimeError("Less than 5 GiB free GPU memory; defer pilot")
     import cv2
     import numpy as np
+    import os
+    config = Path(os.environ.get("YOLO_CONFIG_DIR", ".yolo-config")) / "Ultralytics"
+    config.mkdir(parents=True, exist_ok=True)
     from ultralytics import YOLO, settings
     from evaluate import evaluate
     from mask_baseline import FG_THR, fit_quad, predict_image
@@ -126,7 +129,7 @@ def main():
     yaml = dataset / "data.yaml"
     yaml.write_text("path: " + json.dumps(dataset.as_posix()) + "\ntrain: images/train\nval: images/val\nnames:\n  0: panel\n", encoding="utf-8")
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    baseline = {k: predict_image(source / "image" / f"{Path(k).stem}.jpg") for k in gt}
+    baseline = {k: predict_image(str(source / "image" / f"{Path(k).stem}.jpg")) for k in gt}
     report = {"metric": "Approximate geometry-only TIoU; not official score; same 20 keys in every arm",
               "manifest": manifest, "gpu": gpu, "versions": {p: importlib.metadata.version(p) for p in ("ultralytics", "numpy", "opencv-python", "shapely")},
               "arms": {"mask_baseline": evaluate(gt, baseline, list(gt))}, "latency_seconds": {}}
