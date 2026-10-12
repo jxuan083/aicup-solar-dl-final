@@ -61,10 +61,13 @@ def geometry(obj, width=640, height=512):
     edges = np.roll(corners, -1, axis=0)-corners
     edge = edges[np.argmax(np.linalg.norm(edges, axis=1))]
     angle = float(np.degrees(np.arctan2(edge[1], edge[0])) % 180)
-    return {"area": float(polygon.area), "norm_area": float(polygon.area/(width*height)),
+    valid = not polygon.is_empty and polygon.area > 0
+    center = ([float(polygon.centroid.x), float(polygon.centroid.y)] if valid
+              else np.mean(points, axis=0).astype(float).tolist())
+    return {"valid": valid, "area": float(polygon.area), "norm_area": float(polygon.area/(width*height)),
             "short": short, "long": long, "aspect": long/max(short, 1e-6),
             "rectangularity": float(polygon.area/max(short*long, 1e-6)),
-            "angle": angle, "center": [float(polygon.centroid.x), float(polygon.centroid.y)]}
+            "angle": angle, "center": center}
 
 
 def angle_distance(a, b):
@@ -151,6 +154,8 @@ def calibrated_geometry(split, labels):
 
 
 def flags(measurement, anchors, calibration):
+    if not measurement["valid"]:
+        return ["invalid_geometry"]
     result = []
     if not calibration["norm_area_min"] <= measurement["norm_area"] <= calibration["norm_area_max"]:
         result.append("size_outside_train_range")
