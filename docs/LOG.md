@@ -167,3 +167,17 @@
 ### 27. 逐片定位與幾何驗證文獻（2026-10-12）
 - 依使用者要求查SOTA：取得2026-09 Clustering-LSD內輪廓摘要、2025 Kozák大小／排列／交點圖原文與作者公開PV權重、Corley同table方向修正原文。
 - 區分逐片與陣列、透視與旋轉矩形、導航丟半片與本賽保留半片；建議先板縫＋局部幾何驗證，再比較已有PV權重。尚未採用、下載或新增實驗；來源與限制MODULE_GEOMETRY_RESEARCH.md。
+
+## 2026-10-12
+
+### 16. SolarLens：依論文設計的連動視覺化（`eda/slices.py`、`eda/build_solarlens.py`、`eda/solarlens_template.html`）
+- 起因：使用者指出先前直接用 Embedding Atlas 預設值開起來「不像論文」。確實：未設定上色、關掉了密度分群與自動標籤，且面板版只是依照片座標擺放，不是 embedding。
+- 做法（D3.js 單頁，`eda/solarlens.html` 為產物、不進 git）：
+  - 影像地圖（Embedding Atlas 式）：DINOv2 UMAP、train／test 密度等高線、DBSCAN 密度分群＋自動摘要標籤（張數、test 比例、瑕疵比例、偽色）、hover 縮圖、框選列出照片；上色可切換 split／瑕疵／與 train 相似度／偽色。
+  - 外觀切片（AttributionScanner 的 Attribution Mosaic 式，資料版）：面板透視校正裁切 → DINOv2 特徵 → 每模態 KMeans 24 群；每格顯示最接近群中心的 9 片、瑕疵比例條；點選後地圖標出該群來源照片。正常面板每模態抽 3,000 片、瑕疵全取（比例偏高於全體，頁面有註明）。
+- 發現：
+  - 未訓練的 DINOv2 特徵就能把瑕疵面板分得很乾淨：EO-5（124 片中 121 crack）、EO-9（210 中 196）、IR-10（100 中 99）、IR-7（119 中 115）。
+  - EO 兩個 crack 切片的面板外觀都是深色、明顯格線的同一類面板；淺色面板的切片幾乎沒有 crack → **可能是「面板型號≈瑕疵」的捷徑**，不一定是學到裂痕。
+  - 影像地圖上 EO 瑕疵 98% 的群（172 張）全為 train，附近沒有 test → test 可能少有這類面板，test 的 crack 比例與外觀可能和 train 很不同。
+- 待辦：分類器訓練後，把切片的「瑕疵比例」換成「模型錯誤率」，即完整的 AttributionScanner 流程；同一系統可作資訊視覺化課期末專題。
+- 環境：建立 `~/work/aicup2026_solar/.venv-viz`（從已快取套件釘版本，避免慢網路重新下載）。
