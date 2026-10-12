@@ -84,19 +84,54 @@
       "sha256": "50545f4f576cff3bbc968860be5cbe1478b6d9ebc222443ee2209f7e5d76def5"
     },
     {
-      "path": "artifacts/experiments/desktop-pilot-1012/manifest.json",
-      "bytes": 1830,
-      "sha256": "a453a123bac62082e1407df58122812a01c515fd0f671c6d49a475b6094bb91e"
-    },
-    {
       "path": "artifacts/experiments/desktop-pilot-1012/report.json",
       "bytes": 12095,
       "sha256": "8e98ec74338f7dd805326de98eea86a002ac6b2031e2a4e420805b36ec749e4b"
     },
     {
-      "path": "artifacts/experiments/desktop-pilot-fullval-1012/manifest.json",
-      "bytes": 6513,
-      "sha256": "363bb26884a18a915881355731651bfe1ad1a68ea89a9472a920ea4ad81cf7ce"
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/finetuned_last_foreground_quad.json",
+      "bytes": 399003,
+      "sha256": "cebb78d17bc675d26469f12235a6b3d844f32eab46a1f289577ecbf7795efa9d"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/finetuned_last_native.json",
+      "bytes": 1132895,
+      "sha256": "3ab0af31449171b45a3bd62578deff5a11676a53e433ac4a7a2ddcdbc945bd7e"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/finetuned_last_quad.json",
+      "bytes": 317204,
+      "sha256": "caf6dab54a0ea17d028ba93c60444a8a7c205f4fe93ad67140a0b2d19e718cfd"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/gpu-check.json",
+      "bytes": 219,
+      "sha256": "e8b1be0a4b622eb5884e94ca7d0bdc523c9ed9a24097de4dbf3cf9b63ed7a735"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/job-state.json",
+      "bytes": 172,
+      "sha256": "a0f390402f3f907c16e8a7347ea6674d2eabee6c12c00b5397b7969dfc2c2766"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/mask_baseline.json",
+      "bytes": 468754,
+      "sha256": "b730705f9f1ceec9900fc8535fd3f9e71732083eb43660b686865e5b092414b9"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/pretrained_foreground_quad.json",
+      "bytes": 440925,
+      "sha256": "24b317c99f5e1e4b26d6e401c83f1f0d352b3edc412d4e0fd3c43642e849d13b"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/pretrained_native.json",
+      "bytes": 1967035,
+      "sha256": "c6cc1e29157be12351f3588ff0d3a6b7c4926231c6c75f216c1b6beb7f8c750d"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/pretrained_quad.json",
+      "bytes": 254109,
+      "sha256": "36b2d1fcab833eb7d9229cba869362395b3465fe466ff2d5225388412dd6f44a"
     },
     {
       "path": "artifacts/experiments/desktop-pilot-fullval-1012/report.json",
@@ -132,6 +167,11 @@
       "path": "artifacts/experiments/desktop-text-1011/report.json",
       "bytes": 64143,
       "sha256": "3d7886f15bd9f089266579f65db2d1c64422fa26d9e2611e54af55529f711db8"
+    },
+    {
+      "path": "artifacts/model_release.json",
+      "bytes": 760,
+      "sha256": "d3ecceb1caf0e11ced462031ef00b8a56988e086ce79768e1fc80e2ede212d86"
     },
     {
       "path": "artifacts/splits/split.json",

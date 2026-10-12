@@ -1,0 +1,5 @@
+﻿{
+    "status":  "SUCCEEDED",
+    "utc":  "2026-10-12T08:59:47.6348012Z",
+    "message":  "All 265 held-out IR images evaluated; no test inference or submission"
+}

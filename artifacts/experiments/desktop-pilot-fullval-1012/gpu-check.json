@@ -1,0 +1,12 @@
+{
+  "torch": "2.7.1+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "capability": [
+    12,
+    0
+  ],
+  "free_MiB": 14853.0,
+  "total_MiB": 16275.4375,
+  "smoke_seconds": 0.3763329000212252
+}
