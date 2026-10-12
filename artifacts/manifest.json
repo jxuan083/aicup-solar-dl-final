@@ -84,6 +84,11 @@
       "sha256": "50545f4f576cff3bbc968860be5cbe1478b6d9ebc222443ee2209f7e5d76def5"
     },
     {
+      "path": "artifacts/experiments/desktop-pilot-1012/manifest.json",
+      "bytes": 1830,
+      "sha256": "a453a123bac62082e1407df58122812a01c515fd0f671c6d49a475b6094bb91e"
+    },
+    {
       "path": "artifacts/experiments/desktop-pilot-1012/report.json",
       "bytes": 12095,
       "sha256": "8e98ec74338f7dd805326de98eea86a002ac6b2031e2a4e420805b36ec749e4b"
@@ -112,6 +117,11 @@
       "path": "artifacts/experiments/desktop-pilot-fullval-1012/job-state.json",
       "bytes": 172,
       "sha256": "a0f390402f3f907c16e8a7347ea6674d2eabee6c12c00b5397b7969dfc2c2766"
+    },
+    {
+      "path": "artifacts/experiments/desktop-pilot-fullval-1012/manifest.json",
+      "bytes": 6513,
+      "sha256": "363bb26884a18a915881355731651bfe1ad1a68ea89a9472a920ea4ad81cf7ce"
     },
     {
       "path": "artifacts/experiments/desktop-pilot-fullval-1012/mask_baseline.json",
