@@ -1,0 +1,78 @@
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
+from localization_ablation import (calibrated_geometry, geometry, geometry_layer,
+                                   matching_diagnostics, polygon_nms, tile_starts,
+                                   touches_internal_edge)
+
+
+def box(x, y, width, height, confidence=.9):
+    return {"label": "solar_panel", "confidence": confidence,
+            "points": [[x, y], [x+width, y], [x+width, y+height], [x, y+height]]}
+
+
+class AblationTests(unittest.TestCase):
+    def test_tiles_cover_every_pixel_including_terminal_edge(self):
+        for length, tile in [(640, 320), (512, 320), (640, 384), (512, 256), (200, 320)]:
+            starts = tile_starts(length, tile)
+            covered = np.zeros(length, dtype=bool)
+            for start in starts:
+                covered[start:start+tile] = True
+            self.assertTrue(covered.all())
+            self.assertEqual(len(starts), len(set(starts)))
+
+    def test_internal_cut_is_rejected_but_original_image_border_is_not(self):
+        points = np.asarray(box(0, 0, 20, 30)["points"])
+        self.assertFalse(touches_internal_edge(points, 0, 0, 320, 320, 640, 512))
+        self.assertTrue(touches_internal_edge(points, 100, 100, 320, 320, 640, 512))
+
+    def test_polygon_dedup_does_not_remove_adjacent_panels(self):
+        first, second = box(0, 0, 10, 20), box(10, 0, 10, 20)
+        duplicate = box(0, 0, 10, 20, .3)
+        self.assertEqual(len(polygon_nms([first, second, duplicate])), 2)
+
+    def test_tilted_aabb_overlap_is_not_a_polygon_duplicate(self):
+        first = {"points": [[0, 0], [20, 20], [22, 18], [2, -2]], "confidence": .9}
+        second = {"points": [[5, 0], [25, 20], [27, 18], [7, -2]], "confidence": .8}
+        self.assertEqual(len(polygon_nms([first, second])), 2)
+
+    def test_merged_parent_does_not_suppress_complete_small_children(self):
+        merged = box(0, 0, 30, 20)
+        children = [box(0, 0, 9, 20, .8), box(10, 0, 9, 20, .8), box(20, 0, 9, 20, .8)]
+        self.assertEqual(len(polygon_nms([merged]+children)), 4)
+
+    def test_calibration_does_not_open_validation_labels(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path/"train_a.json").write_text(json.dumps({"shapes": [box(0, 0, 20, 30)]}))
+            calibration = calibrated_geometry({"split": {"train_a": "train", "missing_val": "val"}}, path)
+            self.assertEqual(calibration["n_train_panels"], 1)
+
+    def test_geometry_recovery_adds_only_uncovered_foreground_candidate(self):
+        calibration = {"norm_area_min": 0, "norm_area_max": 1, "aspect_max": 10, "rectangularity_min": .2}
+        original, missing = box(0, 0, 20, 30), box(30, 0, 20, 30)
+        filtered, recovered, actions = geometry_layer([original], [original, missing], calibration, 640, 512)
+        self.assertEqual(len(filtered), 1)
+        self.assertEqual(len(recovered), 2)
+        self.assertEqual(actions["added"], 1)
+
+    def test_diagnostics_keep_empty_predictions_and_greedy_one_to_one(self):
+        first, second = "train/IR/image/a.jpg", "train/IR/image/b.jpg"
+        gt = {first: [box(0, 0, 20, 30)], second: [box(0, 0, 20, 30)]}
+        pred = {first: [box(0, 0, 20, 30), box(0, 0, 20, 30)], second: []}
+        report = matching_diagnostics(gt, pred, {"a": 1, "b": 2})
+        self.assertEqual(report["count_metrics"]["tp"], 1)
+        self.assertEqual(report["count_metrics"]["fp"], 1)
+        self.assertEqual(report["count_metrics"]["fn"], 1)
+        self.assertEqual(report["count_metrics"]["recall"], .5)
+        self.assertEqual(len(report["images"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
