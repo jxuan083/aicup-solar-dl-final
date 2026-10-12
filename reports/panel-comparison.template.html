@@ -8,12 +8,12 @@
   <div id="solar-meta" aria-live="polite"></div>
   <div class="viz-row solar-legend">
     <span><i class="normal"></i>正常面板</span><span><i class="hotspot"></i>hotspot</span><span><i class="crack"></i>crack</span>
-    <span>答案：實線／預測：虛線</span>
+    <span>答案與預測：相同實線與類別顏色</span>
   </div>
   <div class="solar-columns">
     <section><h3>原圖</h3><div id="solar-raw"></div></section>
-    <section><h3>正確答案</h3><div id="solar-gt"></div></section>
-    <section><h3>目前預測</h3><div id="solar-pred"></div></section>
+    <section><h3>正確答案（實線）</h3><div id="solar-gt"></div></section>
+    <section><h3>目前預測（實線）</h3><div id="solar-pred"></div></section>
   </div>
   <div id="solar-reasons" class="text-small"></div>
   <div class="text-small text-muted">訓練集：已參與門檻校正；驗證集：保留場景；競賽測試集：沒有公開答案。範例依用途選取，不能當整體準確率。</div>
@@ -49,7 +49,14 @@
     svg.setAttribute('viewBox',box.join(' '));svg.style.aspectRatio=box[2]+'/'+box[3];svg.setAttribute('role','img');
     svg.setAttribute('aria-label',c.caption+(objects.length?'，面板多邊形疊圖':'，原圖'));
     const img=document.createElementNS(ns,'image');img.setAttribute('href',c.image);img.setAttribute('width',c.width);img.setAttribute('height',c.height);svg.append(img);
-    function polygons(list,dashed){for(const o of list){const p=document.createElementNS(ns,'polygon');p.setAttribute('points',o.points.map(x=>x.join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke-width',o.label==='solar_panel'?'1.2':'2.6');p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('class',o.label==='solar_panel'?'normal':o.label);if(dashed)p.setAttribute('stroke-dasharray','6 3');const title=document.createElementNS(ns,'title');title.textContent=o.label+(o.reason?'：'+o.reason:'');p.append(title);svg.append(p)}}
+    function polygons(list,dashed){for(const o of list){
+      const category=o.label==='solar_panel'?'normal':o.label;
+      const p=document.createElementNS(ns,'polygon');
+      p.setAttribute('points',o.points.map(x=>x.join(',')).join(' '));
+      p.setAttribute('fill','none');p.setAttribute('stroke-width',o.label==='solar_panel'?'1.2':'2.6');
+      p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('class',category);
+      const title=document.createElementNS(ns,'title');title.textContent=o.label+(o.reason?'：'+o.reason:'');p.append(title);svg.append(p);
+    }}
     if(extra)polygons(extra,false);polygons(objects,prediction);return svg;
   }
   function render(){
