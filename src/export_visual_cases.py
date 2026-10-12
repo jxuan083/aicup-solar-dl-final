@@ -19,11 +19,12 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--test-pred", type=Path, default=Path("outputs/hotspot-1011/candidate_submission.json"))
     args = parser.parse_args()
     split = read("data/split.json")
     model = read("outputs/hotspot-1011/model.json")
     val = read("outputs/hotspot-1011/val_candidate.json")
-    test = read("outputs/hotspot-1011/candidate_submission.json")
+    test = read(args.test_pred)
     eo = read("outputs/mask_baseline_train.json")
     selections = [
         ("train", "EO", "train_0001", "訓練集：裂縫答案"),
@@ -98,7 +99,8 @@ def main():
                       "counts_pred": dict(Counter(o["label"] for o in predictions)),
                       "scene": split["groups"].get(file_id) if not is_test else None})
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps({"scope": "Illustrative examples, not a random performance estimate; approximate matching", "cases": cases}, ensure_ascii=False), encoding="utf-8")
+    args.out.write_text(json.dumps({"scope": "Illustrative examples, not a random performance estimate; approximate matching",
+                                    "test_prediction_source": str(args.test_pred), "cases": cases}, ensure_ascii=False), encoding="utf-8")
     print(json.dumps([{k:v for k,v in c.items() if k not in ("image", "gt", "pred")} for c in cases],ensure_ascii=False))
 
 
