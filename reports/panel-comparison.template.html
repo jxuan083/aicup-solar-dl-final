@@ -1,0 +1,67 @@
+<div id="solar-compare">
+  <h2>面板框：原圖、正確答案與預測</h2>
+  <div class="viz-controls">
+    <label class="form-label">資料集與範例 <select class="form-select" id="solar-case"></select></label>
+    <label class="form-check"><input class="form-check-input" id="solar-zoom" type="checkbox"><span class="form-check-label">放大異常區域</span></label>
+    <label class="form-check"><input class="form-check-input" id="solar-overlay" type="checkbox"><span class="form-check-label">在預測上疊加答案</span></label>
+  </div>
+  <div id="solar-meta" aria-live="polite"></div>
+  <div class="viz-row solar-legend">
+    <span><i class="normal"></i>正常面板</span><span><i class="hotspot"></i>hotspot</span><span><i class="crack"></i>crack</span>
+    <span>答案：實線／預測：虛線</span>
+  </div>
+  <div class="solar-columns">
+    <section><h3>原圖</h3><div id="solar-raw"></div></section>
+    <section><h3>正確答案</h3><div id="solar-gt"></div></section>
+    <section><h3>目前預測</h3><div id="solar-pred"></div></section>
+  </div>
+  <div id="solar-reasons" class="text-small"></div>
+  <div class="text-small text-muted">訓練集：已參與門檻校正；驗證集：保留場景；競賽測試集：沒有公開答案。範例依用途選取，不能當整體準確率。</div>
+</div>
+<style>
+#solar-compare .solar-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0}
+#solar-compare svg{display:block;width:100%;height:auto;overflow:hidden}
+#solar-compare .solar-legend{margin:12px 0;justify-content:flex-start}
+#solar-compare .solar-legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle}
+#solar-compare .normal{stroke:var(--viz-series-1);background:var(--viz-series-1)}
+#solar-compare .hotspot{stroke:var(--viz-series-2);background:var(--viz-series-2)}
+#solar-compare .crack{stroke:var(--viz-series-3);background:var(--viz-series-3)}
+#solar-compare .solar-none{padding:16px 0;color:var(--muted-foreground)}
+@media(max-width:650px){#solar-compare .solar-columns{grid-template-columns:1fr}}
+</style>
+<script type="application/json" id="solar-data">__SOLAR_DATA__</script>
+<script>
+(()=>{
+  const root=document.getElementById('solar-compare');
+  const cases=JSON.parse(document.getElementById('solar-data').textContent).cases;
+  const select=root.querySelector('#solar-case'),zoom=root.querySelector('#solar-zoom'),overlay=root.querySelector('#solar-overlay');
+  const groups={train:'訓練集',val:'驗證集（保留場景）',test:'競賽測試集（無答案）'};
+  for(const [key,label] of Object.entries(groups)){
+    const group=document.createElement('optgroup');group.label=label;
+    cases.forEach((c,i)=>{if(c.partition===key){const option=document.createElement('option');option.value=i;option.textContent=c.caption+' · '+c.file;group.append(option)}});
+    select.append(group);
+  }
+  const ns='http://www.w3.org/2000/svg';
+  const counts=o=>o===null?'無公開答案':Object.entries(o).map(([k,v])=>({solar_panel:'正常',hotspot:'hotspot',crack:'crack'}[k])+': '+v).join('，');
+  function picture(c,objects,prediction,extra){
+    const svg=document.createElementNS(ns,'svg');
+    const box=zoom.checked&&c.zoom?c.zoom:[0,0,c.width,c.height];
+    svg.setAttribute('viewBox',box.join(' '));svg.style.aspectRatio=box[2]+'/'+box[3];svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',c.caption+(objects.length?'，面板多邊形疊圖':'，原圖'));
+    const img=document.createElementNS(ns,'image');img.setAttribute('href',c.image);img.setAttribute('width',c.width);img.setAttribute('height',c.height);svg.append(img);
+    function polygons(list,dashed){for(const o of list){const p=document.createElementNS(ns,'polygon');p.setAttribute('points',o.points.map(x=>x.join(',')).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke-width',o.label==='solar_panel'?'1.2':'2.6');p.setAttribute('vector-effect','non-scaling-stroke');p.setAttribute('class',o.label==='solar_panel'?'normal':o.label);if(dashed)p.setAttribute('stroke-dasharray','6 3');const title=document.createElementNS(ns,'title');title.textContent=o.label+(o.reason?'：'+o.reason:'');p.append(title);svg.append(p)}}
+    if(extra)polygons(extra,false);polygons(objects,prediction);return svg;
+  }
+  function render(){
+    const c=cases[Number(select.value)];zoom.disabled=!c.zoom;overlay.disabled=c.gt===null;
+    root.querySelector('#solar-meta').textContent=groups[c.partition]+' · '+c.modality+' · '+c.file+(c.scene!==null?' · 場景 '+c.scene:'')+' | 答案 '+counts(c.counts_gt)+' | 預測 '+counts(c.counts_pred);
+    root.querySelector('#solar-raw').replaceChildren(picture(c,[],false));
+    const gt=root.querySelector('#solar-gt');
+    if(c.gt===null){const n=document.createElement('div');n.className='solar-none';n.textContent='主辦方沒有公開 test 標註；不能確認哪些框或類別正確。';gt.replaceChildren(n)}else gt.replaceChildren(picture(c,c.gt,false));
+    root.querySelector('#solar-pred').replaceChildren(picture(c,c.pred,true,overlay.checked&&c.gt!==null?c.gt:null));
+    const reasons=[...new Set((c.gt||[]).filter(o=>o.label!=='solar_panel'&&o.reason).map(o=>o.reason))];
+    root.querySelector('#solar-reasons').textContent=reasons.length?'答案原因範例：'+reasons.slice(0,2).join('／'):c.gt===null?'測試集的預測原因尚未獲得平台非零文字分數。':'';
+  }
+  select.addEventListener('change',render);zoom.addEventListener('change',render);overlay.addEventListener('change',render);render();
+})();
+</script>
