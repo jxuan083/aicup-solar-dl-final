@@ -6,7 +6,7 @@
 
 Windows RTX5080，起始GPU 0%利用率、可用13125MiB、RAM可用约15.36GiB、C槽空間約95GiB。排程任務 `AICUP-Solar-PilotIR-20261012` 已建立並啟動，SSH斷線可持續，2小時執行上限。
 
-獨立 `.vision-venv`，torch2.7.1／torchvision0.22.1 CUDA12.8、ultralytics8.3.230、numpy2.2.6、opencv-python4.12.0.88、shapely2.1.2；不更動Hermes、文字或既有影像環境。CUDA輪子約3GiB，當前仍install-cuda，尚未宣稱GPU訓練完成。完成GPU實際matmul／架構檢查後才訓練，無可用CUDA不得靜默改CPU。
+獨立 `.vision-venv`，torch2.7.1／torchvision0.22.1 CUDA12.8、ultralytics8.3.230、numpy2.2.6、opencv-python4.12.0.88、shapely2.1.2；不更動Hermes、文字或既有影像環境。CUDA輪子約3GiB，啟動時install-cuda；最新狀態見文末，不把環境安裝當訓練完成。完成GPU實際matmul／架構檢查後才訓練，無可用CUDA不得靜默改CPU。
 
 作者模型頁HTTPS由系統curl成功讀取（Python urllib的本機CA讀取失敗，沒有關閉TLS驗證）。權重archive來源：https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip ，34,243,355bytes、SHA256 `0131c8b40009d1980bfd36d8dea0a567da6c97ffec5130f328804f09542684c6`，在桌機核對後解壓。三個權重為YOLOv8n RGB、YOLOv8n thermo、YOLOv8s RGB；本次只用thermo（6,782,627bytes）。
 
@@ -30,3 +30,9 @@ Windows RTX5080，起始GPU 0%利用率、可用13125MiB、RAM可用约15.36GiB�
 ② SAM3官方權重受HF核准控制，未確認使用者有核准。可評估無需核准的SAM2系列作明示替代，不能冒稱SAM3結果；尚未下載／運行。
 
 ③ Poly-DETR作者repo当前僅README，無可用模型程式或權重：[作者repo](https://github.com/Sun15194/Poly-DETR)。先前根據論文「提供程式連結」說可以直接測太早，實際不能直接重現。除非取得正式實作或另外實作／訓練替代，三方法不能全被標為已驗證。
+
+## 16:52檢查與重跑（2026-10-12）
+
+環境已安裝成功：torch2.7.1+cu128、CUDA12.8，RTX5080 capability12.0實際matmul通過，測得可用14889MiB。首次pilot於15:40在baseline讀圖處FAILED：Ultralytics將cv2.imread包裝成需要字串，WindowsPath沒有endswith；尚未完成微調。
+
+修正pilot传入str(image_path)，並在import Ultralytics前建立專案config目錄；語法與2個抽樣測試通過。新增runner -SkipInstall，保留first-attempt日誌後重啟同任務，16:53:53已進localization-pilot，不再下載CUDA。不能把重啟說成5epoch已完成。
