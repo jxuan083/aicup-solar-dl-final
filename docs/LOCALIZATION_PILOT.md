@@ -56,3 +56,21 @@ Windows RTX5080，起始GPU 0%利用率、可用13125MiB、RAM可用约15.36GiB�
 四邊形改善明顯，前景裁切增加候選但Precision下降（微調後0.840→0.666），不能只看數量增多就稱更準。相對baseline有正向訊號，但20图少、可能偏特寫；仍漏框、沒有EO／異常／文字分，不能推為Public0.43或0.85路線已完成。Ultralytics訓練末尾另報mAP，不用它替代幾何TIoU。固定使用last.pt，其SHA留report；訓練日志有CuBLAS deterministic警告，不能宣稱bitwise可重現。
 
 下一步已啟動獨立 `AICUP-Solar-PilotIR-FullVal-20261012`，frozen pretrained與同一last權重跑完整265張IR val／同樣三種邊界處理，無重訓、無門檻調整、無test／提交。程式新增eval-only，runner windows_pilot_fullval.ps1。此處全val尚在執行，待結果後再決定是否擴大訓練。
+
+## 完整IR保留場景驗證完成（2026-10-12 16:59:47）
+
+FullVal任務SUCCEEDED，所有265張IR／15 val場景、11795 GT面板，同一last checkpoint SHA與20圖pilot一致；未重新訓練或改conf0.25／NMS0.7。所有keys均納入分母。原始summary outputs/desktop-pilot-fullval-1012/report.json／manifest.json。首次run用舊版靜態說明「20 keys」，屬report文案錯誤：manifest實際265 keys；後續程式已改動態計數，不覆寫原始結果。
+
+| 方法 | 全val幾何F1 | 預測數 |
+| --- | ---: | ---: |
+| mask baseline | 0.27656 | 4228 |
+| 預訓練native | 0.12033 | 1898 |
+| 預訓練quad | 0.14290 | 1898 |
+| 預訓練前景裁切＋quad | 0.16159 | 2987 |
+| 5epoch後native | 0.28921 | 2763 |
+| 5epoch後quad | 0.30122 | 2763 |
+| 5epoch後前景裁切＋quad | 0.31339 | 3104 |
+
+結論：作者權重直接套用顯著弱於規則，不能稱現成模型開箱即好。30張微調的正向訊號在完整val仍存在；最佳已測變體相對baseline +0.03683（約13.3%相對增幅），小批0.430並不代表完整val水準。加權Precision約0.777 vs規則0.523，但加權Recall仍僅0.196 vs0.188；加權Recall不是整數配對召回率。GT11795而候選3104，覆蓋缺口仍大，不能直接提交或宣稱0.85可達。兩個weights推論與評分各43.07／33.50秒，整任務約93秒，算力充足，前面時間是首次安裝。
+
+目前只完成方法①與三種輪廓處理對照；局部尺寸／方向驗證、SAM精修與Poly-DETR尚未完成。不新增官方分數預測。下一步應分場景與尺度拆漏框／錯邊原因，判斷是否有小面板／confidence／解析度瓶頸，再決定下一個train-only校準或微調實驗。
