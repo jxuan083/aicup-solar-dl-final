@@ -45,6 +45,8 @@ reasons = [dict(k=k, v=v) for k, v in rs.most_common()]
 ps = json.load(open(os.path.join(ROOT, "eda/embeddings/pseudo_sim.json")))
 pseudo = dict(n_hot=ps["n_hot"], n_ok=ps["n_ok"], methods=[dict(k=k, **v) for k, v in ps["methods"].items() if not k.startswith("原始")],
               ref_auc=next(v["auc"] for k, v in ps["methods"].items() if k.startswith("原始")))
+import base64
+pseudo["zoom"] = "data:image/png;base64," + base64.b64encode(open(os.path.join(ROOT, "eda/figures/19_pseudocolor_zoom.png"), "rb").read()).decode()
 data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons, pseudo=pseudo), ensure_ascii=False)
 html = open(os.path.join(ROOT, "eda/dashboard_template.html"), encoding="utf-8").read().replace("/*__DATA__*/null", data)
 open(os.path.join(ROOT, "eda/dashboard.html"), "w", encoding="utf-8").write(html)

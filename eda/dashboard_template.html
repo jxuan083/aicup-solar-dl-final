@@ -26,6 +26,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;z-index:5}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:6px}.seg button{border:0;background:transparent;color:var(--ink2);padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--card)}
+.h3{font-size:13px;margin:14px 0 6px;color:var(--ink2);font-weight:600}.mt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}.mt td,.mt th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.mt th{color:var(--ink2);font-weight:600}
 .note{font-size:12px;color:var(--ink3);margin-top:10px}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 </style>
@@ -41,7 +42,16 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 <div class="seg" id="c4seg"><button data-v="img" class="on">照片數</button><button data-v="panel">面板數</button></div><svg id="c4"></svg>
 <div class="legend"><span><i style="background:var(--muted)"></i>總數</span><span><i style="background:var(--lost)"></i>含瑕疵</span></div></section>
   <section class="card wide"><h2>5. 原因文字由哪幾種意思組成</h2><p class="sub">每類交一句「最像答案」的句子即可拿到大部分文字分；IR 可依成因細分。</p><svg id="c5"></svg></section>
-  <section class="card wide"><h2>6. test 的 200 張彩色熱影像，轉黑白用哪種方法</h2><p class="sub">在 train 有答案的熱影像上模擬彩色化再轉回，看熱點面板能不能被挑出來。左：每抓到 1 片熱點，會順便誤抓幾片正常面板（越低越好）。右：熱點與正常面板的可分程度 AUC（1＝完全分得開）。</p>
+  <section class="card wide"><h2>6. test 的 200 張彩色熱影像，轉黑白用哪種方法</h2><p class="sub">在 train 有答案的熱影像上模擬彩色化再轉回，看熱點面板能不能被挑出來。左：每抓到 1 片熱點，會順便誤抓幾片正常面板（越低越好）。右：AUC。</p>
+    <p class="sub"><b>AUC 怎麼讀</b>：隨便抽一片熱點面板、一片正常面板，AUC＝方法給熱點面板的分數比較高的機率。0.5＝跟丟硬幣一樣，1＝每次都排對。0.968 代表 96.8% 的配對排對了。但熱點只佔 2.4%，排序再準，要抓到大部分熱點還是會誤抓不少，所以左圖要一起看。</p>
+    <h3 class="h3">轉好的樣子（test_088 同一塊區域放大）</h3>
+    <img id="c6img" alt="五種轉換方式並排" style="width:100%;border-radius:8px;border:1px solid var(--line);background:#fff">
+    <table class="mt"><tr><th>版本</th><th>做法</th><th>看起來</th><th>拿來預測</th></tr>
+    <tr><td>(a) 一般轉灰階</td><td>依顏色亮度直接轉黑白</td><td>邊界清楚，熱點跟周圍差距小</td><td>切面板可以；找熱點普通</td></tr>
+    <tr><td>(b) 色表反查</td><td>顏色對回 inferno 色表的位置</td><td>過亮，細節被吃掉</td><td>不適合（色表對不準）</td></tr>
+    <tr><td>(c) 直方圖對齊</td><td>把亮度分布硬拉成跟 train 一樣</td><td>最熱處變白斑，熱點被放大</td><td><b>找熱點最好</b>；白斑可能干擾邊界</td></tr>
+    <tr><td>(d) 灰階＋線性拉伸</td><td>(a) 再整體調亮度範圍</td><td>跟 (a) 幾乎一樣</td><td>跟 (a) 一樣</td></tr></table>
+    <h3 class="h3">實際比較</h3>
     <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:18px"><svg id="c6"></svg><svg id="c6b"></svg></div>
     <div class="legend" id="l6"></div>
     <p class="note" style="margin-top:6px">(c) 會出現白斑、外觀最不像 train，但最容易挑出熱點；(d) 外觀最像 train，效果卻和 (a) 一樣。(c) 抓不到「整片發熱」型熱點（見 eda/figures/18）。模擬條件：標準 inferno 色表、約 10% 像素飽和；特徵為手寫統計，非模型。</p></section>
@@ -129,6 +139,7 @@ function draw() {
 
   // 6. 偽色轉換：分組長條（召回率 × 方法）＋ AUC
   (() => {
+    document.getElementById("c6img").src = D.pseudo.zoom;
     const M = D.pseudo.methods, recs = ["0.5", "0.8", "0.95"], cols = [css("--s3"), css("--s1"), css("--s4"), css("--s2")];
     const W = 680, H = 300, m = {l: 50, r: 10, t: 14, b: 40};
     const svg = d3.select("#c6").attr("viewBox", `0 0 ${W} ${H}`).html("");
