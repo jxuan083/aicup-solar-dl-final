@@ -13,10 +13,10 @@ function Save-State([string]$Status,[string]$Message) {
 try {
     Save-State 'RUNNING' 'Frozen model evaluation on all 265 IR validation images; no retraining'
     $python=Join-Path $RootDir '.vision-venv\Scripts\python.exe'
-    $args=@('-u','src/pilot_localization.py','--eval-only','--val-count','265','--out',$out,
+    $evalArguments=@('-u','src/pilot_localization.py','--eval-only','--val-count','265','--out',$out,
         '--source-checkpoint','outputs/pilot-1012/models/YOLOv8n_pv_module_thermo.pt',
         '--eval-weight','outputs/pilot-1012/runs/ir_30_5ep/weights/last.pt')
-    $p=Start-Process $python -ArgumentList $args -Wait -PassThru `
+    $p=Start-Process $python -ArgumentList $evalArguments -Wait -PassThru `
         -RedirectStandardOutput "$out\evaluation.stdout.log" -RedirectStandardError "$out\evaluation.stderr.log"
     if ($p.ExitCode -ne 0) { throw "Evaluation exited $($p.ExitCode)" }
     Save-State 'SUCCEEDED' 'All 265 held-out IR images evaluated; no test inference or submission'
