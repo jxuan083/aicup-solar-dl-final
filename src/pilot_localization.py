@@ -47,7 +47,12 @@ def main():
     parser.add_argument("--train-count", type=int, default=30)
     parser.add_argument("--val-count", type=int, default=20)
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--eval-only", action="store_true")
+    parser.add_argument("--eval-weight", type=Path)
+    parser.add_argument("--source-checkpoint", type=Path)
     args = parser.parse_args()
+    if args.eval_only and args.eval_weight is None:
+        parser.error("--eval-only requires a frozen --eval-weight")
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     import torch
@@ -85,7 +90,8 @@ def main():
     val_ids = sample_scenes(split, "val", args.val_count, 20261013)
     assert not set(train_ids) & set(val_ids)
     assert not {split["groups"][i] for i in train_ids} & {split["groups"][i] for i in val_ids}
-    checkpoint = args.out / "models/YOLOv8n_pv_module_thermo.pt"
+    checkpoint = (args.source_checkpoint.resolve() if args.source_checkpoint is not None
+                  else args.out / "models/YOLOv8n_pv_module_thermo.pt")
     if not checkpoint.is_file():
         raise FileNotFoundError(checkpoint)
     manifest = {"scope": "IR-only pilot; no competition test; all GT classes collapsed to panel",
@@ -97,6 +103,7 @@ def main():
                 "source_checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 "source": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
                 "epochs": args.epochs, "imgsz": 640, "batch": 4,
+                "evaluation_only": args.eval_only,
                 "inference_conf": .25, "nms_iou": .7, "epoch_selection": "last, predeclared",
                 "warnings": ["20 diagnostic val images do not replace full scene-val evaluation",
                              "Existing validation has been inspected historically",
@@ -183,6 +190,13 @@ def main():
         save_report()
 
     score_model(checkpoint, "pretrained")
+    if args.eval_only:
+        report["trained_checkpoint_sha256"] = hashlib.sha256(args.eval_weight.read_bytes()).hexdigest()
+        score_model(args.eval_weight, "finetuned_last")
+        report["peak_GPU_allocated_MiB"] = torch.cuda.max_memory_allocated()/2**20
+        save_report()
+        print("Frozen-model evaluation complete; no retraining, test inference or submission", flush=True)
+        return
     model = YOLO(str(checkpoint))
     start = time.perf_counter()
     model.train(data=str(yaml), epochs=args.epochs, imgsz=640, batch=4, device=0,
