@@ -25,6 +25,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:4px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;z-index:5}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:6px}.seg button{border:0;background:transparent;color:var(--ink2);padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--card)}
 .note{font-size:12px;color:var(--ink3);margin-top:10px}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 </style>
@@ -36,7 +37,9 @@ svg{display:block;width:100%;height:auto;overflow:visible}
   <section class="card wide"><h2>1. 滿分 1.0 分布在哪裡</h2><p class="sub">每塊的寬度＝它在總分中的佔比。遠拍面板數量最多，定位分的大頭在這裡。</p><svg id="c1"></svg><div class="legend" id="l1"></div></section>
   <section class="card wide"><h2>2. 目前已拿到 vs 還沒拿到的分數</h2><p class="sub">藍＝baseline 已拿到，紅＝還沒拿到（右側數字＝可再拿的總分）。依可再拿的分數排序，越上面越該先做。</p><svg id="c2"></svg><div class="legend"><span><i style="background:var(--got)"></i>已拿到</span><span><i style="background:var(--lost)"></i>還沒拿到</span></div></section>
   <section class="card"><h2>3. 框的角點偏幾個像素，定位分掉多少</h2><p class="sub">把答案的四個角隨機偏移後重新評分（σ＝偏移標準差）。</p><svg id="c3"></svg></section>
-  <section class="card"><h2>4. 瑕疵在哪幾類照片（文字分只來自這些）</h2><p class="sub">EO 遠拍沒有任何 crack；文字分 0.3 全部壓在這 796 片上。</p><svg id="c4"></svg></section>
+  <section class="card"><h2>4. 瑕疵在哪幾類照片（文字分只來自這些）</h2><p class="sub">淺色條＝該類的總數，實心條＝其中含瑕疵的數量。EO 遠拍沒有任何 crack。</p>
+<div class="seg" id="c4seg"><button data-v="img" class="on">照片數</button><button data-v="panel">面板數</button></div><svg id="c4"></svg>
+<div class="legend"><span><i style="background:var(--muted)"></i>總數</span><span><i style="background:var(--lost)"></i>含瑕疵</span></div></section>
   <section class="card wide"><h2>5. 原因文字由哪幾種意思組成</h2><p class="sub">每類交一句「最像答案」的句子即可拿到大部分文字分；IR 可依成因細分。</p><svg id="c5"></svg></section>
 </div>
 <p class="note">定位分假設 micro 混算；若官方為各類平均，瑕疵類的權重會大幅提高，圖 1、2 需重算。</p>
@@ -49,6 +52,7 @@ const tip = d3.select("#tip");
 const showTip = (e, html) => tip.style("display", "block").style("left", (e.clientX + 12) + "px").style("top", (e.clientY + 12) + "px").html(html);
 const hideTip = () => tip.style("display", "none");
 const pct = d3.format(".0%"), f2 = d3.format(".2f"), f3 = d3.format(".3f");
+let c4mode = "img";
 const SER = ["--s1", "--s2", "--s3", "--s4", "--s5"];
 
 function draw() {
@@ -100,17 +104,23 @@ function draw() {
     D.sens.filter(d => [1, 3, 8].includes(d.px)).forEach(d => svg.append("text").attr("class", "lbl").attr("x", x(d.px) + 8).attr("y", y(d.f1) - 6).text(f2(d.f1)));
   })();
 
-  // 4. 瑕疵分布
+  // 4. 瑕疵分布：透明總數條＋實心瑕疵條重疊
   (() => {
-    const rows = D.defects, W = 520, H = 300, m = {l: 70, r: 50, t: 10, b: 30};
+    const img = c4mode === "img";
+    const rows = D.defects.map(d => ({k: d.k, total: img ? d.imgs : d.panels, bad: img ? d.bad_imgs : d.bad}));
+    const W = 520, H = 300, m = {l: 70, r: 120, t: 10, b: 30};
     const svg = d3.select("#c4").attr("viewBox", `0 0 ${W} ${H}`).html("");
-    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d.v)]).nice().range([m.l, W - m.r]);
-    const y = d3.scaleBand().domain(rows.map(d => d.k)).range([m.t, H - m.b]).padding(0.35);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, d => d.total)]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(rows.map(d => d.k)).range([m.t, H - m.b]).padding(0.3);
     svg.append("g").attr("class", "gridline").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H - m.b - m.t)).tickFormat(""));
-    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5));
+    svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5, "~s"));
     svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).select("path").remove();
-    svg.selectAll("rect.b").data(rows).join("rect").attr("class", "b").attr("x", x(0)).attr("y", d => y(d.k)).attr("width", d => Math.max(0, x(d.v) - x(0))).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", css("--lost"));
-    svg.selectAll("text.v").data(rows).join("text").attr("class", "lbl v").attr("x", d => x(d.v) + 6).attr("y", d => y(d.k) + y.bandwidth() / 2 + 4).text(d => d.v);
+    const g = svg.selectAll(".r").data(rows).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.k)})`);
+    g.append("rect").attr("x", x(0)).attr("width", d => x(d.total) - x(0)).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", css("--lost")).attr("fill-opacity", 0.16);
+    g.append("rect").attr("x", x(0)).attr("width", d => d.bad ? Math.max(2, x(d.bad) - x(0)) : 0).attr("height", y.bandwidth()).attr("rx", 3).attr("fill", css("--lost"));
+    g.append("text").attr("class", "lbl").attr("x", d => x(d.total) + 6).attr("y", y.bandwidth() / 2 + 4)
+      .text(d => `${d.bad.toLocaleString()} / ${d.total.toLocaleString()}（${d3.format(".1%")(d.bad / d.total)}）`);
+    g.on("mousemove", (e, d) => showTip(e, `<b>${d.k}</b><br>${img ? "照片" : "面板"}共 ${d.total.toLocaleString()}，含瑕疵 ${d.bad.toLocaleString()}`)).on("mouseleave", hideTip);
   })();
 
   // 5. 原因組成
@@ -127,6 +137,7 @@ function draw() {
     g.append("text").attr("class", "lbl").attr("x", d => x(d.v) + 6).attr("y", y.bandwidth() / 2 + 4).text(d => `${d.v} 筆`);
   })();
 }
+d3.selectAll("#c4seg button").on("click", function () { d3.selectAll("#c4seg button").classed("on", false); d3.select(this).classed("on", true); c4mode = this.dataset.v; draw(); });
 draw();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 </script>

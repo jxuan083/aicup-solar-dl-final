@@ -20,7 +20,14 @@ gap.append(dict(k="文字", got=0.0, lost=0.3, recall=0.0, prec=0.0))
 # 圖 3：角點誤差 → 分數
 sens = [dict(px=float(k), f1=v) for k, v in B["sensitivity"].items()]
 # 圖 4：瑕疵分布（文字分只來自這些）
-defects = [dict(k=name, v=s["defects"]) for name, s in seg.items()]
+# 每類照片／面板的總數與其中含瑕疵的數量（背景透明條＝總數，實心條＝瑕疵）
+cnt = {k: dict(imgs=0, bad_imgs=0, panels=0, bad=0) for k in seg}
+for mod in ("EO", "IR"):
+    for fp in glob.glob(os.path.join(ROOT, f"9_16_train_set/train/{mod}/label/*.json")):
+        sh = json.load(open(fp))["shapes"]; k = f"{mod} {'遠拍' if len(sh) > 40 else '近拍'}"
+        b = sum(x["label"] != "solar_panel" for x in sh)
+        c = cnt[k]; c["imgs"] += 1; c["bad_imgs"] += b > 0; c["panels"] += len(sh); c["bad"] += b
+defects = [dict(k=k, **v) for k, v in cnt.items()]
 # 圖 5：原因文字的組成
 rs = collections.Counter()
 for fp in glob.glob(os.path.join(ROOT, "9_16_train_set/train/*/label/*.json")):
