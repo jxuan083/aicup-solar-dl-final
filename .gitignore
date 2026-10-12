@@ -13,3 +13,4 @@ weights/
 __pycache__/
 .venv/
 data/
+eda/solarlens.html
