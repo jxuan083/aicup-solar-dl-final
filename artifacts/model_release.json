@@ -1,0 +1,16 @@
+{
+  "snapshot_date": "2026-10-12",
+  "asset_name": "aicup-ir-30images-5epochs-last.pt",
+  "bytes": 6763060,
+  "sha256": "1c10b8971a51a809fa25dcb3ae849190f2f2ee2936c625fa880842f841e3faf8",
+  "release_tag": "snapshot-2026-10-12",
+  "restore_to": "outputs/pilot-1012/runs/ir_30_5ep/weights/last.pt",
+  "training": "IR 30 images from 30 training scenes, 5 epochs, fixed last epoch",
+  "source": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
+  "source_archive_sha256": "0131c8b40009d1980bfd36d8dea0a567da6c97ffec5130f328804f09542684c6",
+  "limitations": [
+    "Geometry-only panel localization, no anomaly classifier",
+    "No competition test inference or submission",
+    "External pretraining overlap with organizer data not verified"
+  ]
+}
