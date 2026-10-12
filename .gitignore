@@ -14,3 +14,4 @@ __pycache__/
 .venv/
 data/
 eda/solarlens.html
+eda/overview.html
