@@ -73,6 +73,15 @@ class AblationTests(unittest.TestCase):
         self.assertEqual(report["count_metrics"]["recall"], .5)
         self.assertEqual(len(report["images"]), 2)
 
+    def test_zero_area_baseline_does_not_crash_geometry_or_enter_recovery(self):
+        calibration = {"norm_area_min": 0, "norm_area_max": 1, "aspect_max": 10, "rectangularity_min": .2}
+        degenerate = {"label": "solar_panel", "points": [[0, 0], [1, 0], [2, 0], [3, 0]]}
+        self.assertFalse(geometry(degenerate)["valid"])
+        filtered, recovered, detail = geometry_layer([degenerate], [degenerate], calibration, 640, 512)
+        self.assertEqual(filtered, [])
+        self.assertEqual(recovered, [])
+        self.assertEqual(detail["removed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
