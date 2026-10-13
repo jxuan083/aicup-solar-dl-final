@@ -1,5 +1,6 @@
 """Coarse proposal heatmaps with budgeted, coverage-preserving ROI crops."""
 import argparse
+import heapq
 from pathlib import Path
 import hashlib
 import json
@@ -130,27 +131,58 @@ def allocate_global_budget(scores_by_image, windows_by_image, total_budget,
                 for windows in windows_by_image]
     if sum(map(len, selected)) > total_budget:
         raise ValueError("total budget is below the required coverage minimum")
-    while sum(map(len, selected)) < total_budget:
-        best = None
-        for image_index, (scores, windows, chosen) in enumerate(
-                zip(scores_by_image, windows_by_image, selected)):
-            if len(chosen) >= min(max_per_image, len(windows)):
-                continue
-            chosen_set = set(chosen)
-            for tile_index, window in enumerate(windows):
-                if tile_index in chosen_set:
-                    continue
-                cx, cy = center(window)
+    capacity = [min(max_per_image, len(windows)) for windows in windows_by_image]
+    # Build each image's sequence of next-best crops once. Spatial distance only
+    # breaks equal-score ties; heap-merge these sequences for global allocation.
+    sequences = []
+    for scores, windows, chosen in zip(scores_by_image, windows_by_image, selected):
+        order = list(chosen)
+        chosen_set = set(order)
+        while len(order) < capacity[len(sequences)]:
+            remaining = [i for i in range(len(windows)) if i not in chosen_set]
+            if not remaining:
+                break
+            highest = max(float(scores[i][signal]) for i in remaining)
+            tied = [i for i in remaining if float(scores[i][signal]) == highest]
+            def tie_rank(i):
+                cx, cy = center(windows[i])
                 distance = min(((cx-center(windows[j])[0])**2+
-                                (cy-center(windows[j])[1])**2 for j in chosen),
+                                (cy-center(windows[j])[1])**2 for j in order),
                                default=0.0)
-                score = float(scores[tile_index][signal])
-                rank = (score, -len(chosen), distance, -image_index, -tile_index)
-                if best is None or rank > best[0]:
-                    best = (rank, image_index, tile_index)
-        if best is None:
+                return distance, -i
+            candidate = max(tied, key=tie_rank)
+            order.append(candidate); chosen_set.add(candidate)
+        sequences.append(order)
+    heap = []
+    for image_index, order in enumerate(sequences):
+        next_position = len(selected[image_index])
+        if next_position < len(order):
+            tile_index = order[next_position]
+            score = float(scores_by_image[image_index][tile_index][signal])
+            distance = min(((center(windows_by_image[image_index][tile_index])[0]-
+                             center(windows_by_image[image_index][j])[0])**2+
+                            (center(windows_by_image[image_index][tile_index])[1]-
+                             center(windows_by_image[image_index][j])[1])**2
+                            for j in selected[image_index]), default=0.0)
+            heapq.heappush(heap, (-score, len(selected[image_index]), -distance,
+                                  image_index, tile_index))
+    while sum(map(len, selected)) < total_budget:
+        if not heap:
             raise ValueError("unable to allocate the requested crop budget")
-        selected[best[1]].append(best[2])
+        _, _, _, image_index, tile_index = heapq.heappop(heap)
+        selected[image_index].append(tile_index)
+        next_position = len(selected[image_index])
+        order = sequences[image_index]
+        if next_position < len(order):
+            next_tile = order[next_position]
+            score = float(scores_by_image[image_index][next_tile][signal])
+            distance = min(((center(windows_by_image[image_index][next_tile])[0]-
+                             center(windows_by_image[image_index][j])[0])**2+
+                            (center(windows_by_image[image_index][next_tile])[1]-
+                             center(windows_by_image[image_index][j])[1])**2
+                            for j in selected[image_index]), default=0.0)
+            heapq.heappush(heap, (-score, next_position, -distance,
+                                  image_index, next_tile))
     return selected
 
 
