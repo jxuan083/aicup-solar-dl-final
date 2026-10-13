@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 from localization_ablation import (calibrated_geometry, geometry, geometry_layer,
                                    matching_diagnostics, polygon_nms, tile_starts,
                                    touches_internal_edge)
+from localization_adaptive_crop import (choose_proposals, expanded_box_crop,
+                                         uniform_windows)
 
 
 def box(x, y, width, height, confidence=.9):
@@ -18,6 +20,29 @@ def box(x, y, width, height, confidence=.9):
 
 
 class AblationTests(unittest.TestCase):
+    def test_expanded_crop_uses_original_bounds_and_clips_to_image(self):
+        image = np.zeros((100, 120, 3), dtype=np.uint8)
+        crop = expanded_box_crop(image, box(2, 3, 10, 20), scale=2)
+        self.assertIsNotNone(crop)
+        left, top, right, bottom = crop
+        self.assertGreaterEqual(left, 0); self.assertGreaterEqual(top, 0)
+        self.assertLessEqual(right, 120); self.assertLessEqual(bottom, 100)
+        self.assertGreaterEqual(right-left, 20)
+        self.assertGreaterEqual(bottom-top, 40)
+
+    def test_proposal_selection_prioritizes_low_confidence_and_respects_budget(self):
+        objects = [box(0, 0, 10, 10, .9), box(20, 0, 10, 10, .2), box(40, 0, 10, 10, .5)]
+        selected = choose_proposals(objects, 2)
+        self.assertEqual([x["confidence"] for x in selected], [.2, .5])
+
+    def test_uniform_crop_control_matches_crop_count_and_dimensions(self):
+        shape = (100, 200, 3)
+        templates = [(10, 10, 50, 30), (20, 20, 80, 60), (0, 0, 30, 30)]
+        windows = uniform_windows(shape, templates)
+        self.assertEqual(len(windows), len(templates))
+        self.assertEqual([(b-a, d-c) for a, c, b, d in windows],
+                         [(r-l, bot-top) for l, top, r, bot in templates])
+
     def test_tiles_cover_every_pixel_including_terminal_edge(self):
         for length, tile in [(640, 320), (512, 320), (640, 384), (512, 256), (200, 320)]:
             starts = tile_starts(length, tile)
