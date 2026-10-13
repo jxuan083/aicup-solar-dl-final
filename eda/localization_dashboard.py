@@ -169,8 +169,9 @@ def write_preview(data: dict, path: Path) -> None:
         out.append(f'<rect x="48" y="{y+12}" width="{340*v["recall"]:.1f}" height="18" rx="5" fill="{color}"/>')
         out.append(f'<text x="400" y="{y+27}" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="{color}">{v["recall"]:.1%}</text>')
         out.append(f'<text x="462" y="{y+27}" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">{v["images"]} 張・{v["gt"]:,} 片</text>')
-    out.append(f'<rect x="44" y="416" width="480" height="28" rx="6" fill="#fff3e9"/>')
-    out.append(f'<text x="54" y="435" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="{colors["orange"]}">中密度組僅 13 張，42 / 505 片找到；須當作診斷線索</text>')
+    out.append(f'<rect x="44" y="410" width="480" height="40" rx="6" fill="#fff3e9"/>')
+    out.append(f'<text x="54" y="427" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="{colors["orange"]}">中密度 13 張全在 scene 5；密集組 134 張有 130 張也在 scene 5。</text>')
+    out.append(f'<text x="54" y="442" font-family="Arial,sans-serif" font-size="10" fill="{colors["muted"]}">低召回可能混有場景／佈局效應，不能直接當成密度造成。</text>')
     out += [f'<text x="582" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="{colors["ink"]}">面板可見像素尺度｜三種重疊切圖召回</text>',
             f'<text x="582" y="154" font-family="Arial,sans-serif" font-size="12" fill="{colors["muted"]}">以標註多邊形短邊分組；不等同實際相機距離</text>']
     size_keys = ["small_under16px", "medium_16to32px", "large_32pluspx"]

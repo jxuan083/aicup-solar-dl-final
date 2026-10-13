@@ -12,11 +12,11 @@
 </head><body><main>
 <h1>太陽能板定位診斷</h1>
 <p class="lead">同一份固定權重、同一批 265 張 scene-held-out IR 驗證圖。切換每圖密度、每片面板可見像素尺度與切圖策略，找出成績差距來自哪一群資料。</p>
-<div class="callout"><b>目前最明顯的失敗群：中密度影像。</b>每張 20–49 片的 13 張圖片共 505 片 GT；256px 重疊切圖只找到 42 片（召回 8.3%）。這是資料切片／場景特徵可能不匹配的訊號，不能據此宣稱能用分流規則解決。</div>
+<div class="callout"><b>中密度組召回很低，但它和場景高度混淆。</b>13 張中密度圖全部來自 scene 5；134 張密集圖也有 130 張來自 scene 5。256px 在中密度組只命中 42/505 片（8.3%），而 scene 5 的密集子組召回約 47.3%。因此目前不能把差異單獨歸因於「中密度」；還要檢查影像佈局與局部拍攝條件。</div>
 <div class="cards" id="kpis"></div>
 <div class="grid">
 <section class="card wide"><h2>每圖面板數與該圖召回率</h2><p class="sub">每個點是一張驗證圖，橫軸是 GT 面板數、縱軸是召回率；顏色表示場景。可看到失敗是否集中於特定密度或場景。</p><svg id="scatter" class="chart" viewBox="0 0 1000 380"></svg><div class="note">場景 ID 僅是資料集中的拍攝場景代碼，並非相機距離或地理位置。</div></section>
-<section class="card"><h2>密度分層：切圖尺寸比較</h2><p class="sub">召回／精確率按組內全部面板 pooled 計算，TIoU 是每圖平均。中密度僅 13 張，讀值時需保留樣本量差異。</p><div class="seg" id="densityMetric"><button data-m="recall" class="on">召回率</button><button data-m="precision">精確率</button><button data-m="tiou">TIoU</button></div><svg id="density" class="chart" viewBox="0 0 560 330"></svg></section>
+<section class="card"><h2>密度分層：切圖尺寸比較</h2><p class="sub">召回／精確率按組內全部面板 pooled 計算，TIoU 是每圖平均。中密度樣本僅 13 張，且全在 scene 5；密集組也主要來自 scene 5。</p><div class="seg" id="densityMetric"><button data-m="recall" class="on">召回率</button><button data-m="precision">精確率</button><button data-m="tiou">TIoU</button></div><svg id="density" class="chart" viewBox="0 0 560 330"></svg></section>
 <section class="card"><h2>面板像素尺寸分層</h2><p class="sub">用 GT 多邊形短邊的像素長度作為「可見尺度」代理，查看小、中、大面板對三種切圖尺寸的差異。</p><svg id="size" class="chart" viewBox="0 0 560 330"></svg><div class="note">像素大小可能同時受相機距離、原始面板尺寸、拍攝角度和影像裁切影響，不能單獨等同實際距離。</div></section>
 <section class="card wide"><h2>按每張圖 GT 數分箱</h2><p class="sub">降低只看三個大類的資訊損失。柱高是該分箱各張圖片召回率的算術平均，避免大圖完全支配結果；橫軸下方標示圖片數。</p><svg id="bins" class="chart" viewBox="0 0 1000 340"></svg></section>
 <section class="card wide"><h2>分層樣本與錯誤型態</h2><p class="sub">漏檢＝任何預測和 GT 的最佳 IoU 仍低於 0.1；幾何／配對問題＝有候選但未通過 IoU 配對；合併框＝一個預測候選覆蓋多片標註的診斷計數。</p><table class="table" id="summary"></table></section>
