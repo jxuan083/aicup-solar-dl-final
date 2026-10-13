@@ -75,7 +75,8 @@ def aggregate_image_bins(images: dict, arm_images: dict) -> list[dict]:
     return result
 
 
-def build(archive: Path, zoom_sweeps: list[Path] | None = None) -> dict:
+def build(archive: Path, zoom_sweeps: list[Path] | None = None,
+          adaptive_crop: Path | None = None) -> dict:
     with zipfile.ZipFile(archive) as z:
         report = json.loads(z.read("report.json"))
         legacy_arms = [arm for arm, _ in ARMS if arm not in {
@@ -96,6 +97,35 @@ def build(archive: Path, zoom_sweeps: list[Path] | None = None) -> dict:
                     "tile_inference_seconds": arm_report["tile_inference_seconds"],
                 }
         report["manifest"]["date"] = "2026-10-13"
+    adaptive_summary = None
+    if adaptive_crop:
+        adaptive_report = json.loads((adaptive_crop / "report.json").read_text(encoding="utf-8"))
+        paired = json.loads((adaptive_crop / "paired_comparisons.json").read_text(encoding="utf-8"))
+        paired_by_candidate = {row["candidate"]: row for row in paired["comparisons"]}
+        labels = {
+            "full640": "全圖 640",
+            "fixed_tile128": "固定切片 128px",
+            "proposal_s2_k4": "全圖＋低信心框 crop（K=4）",
+            "uniform_s2_k4": "全圖＋等量均勻 crop（K=4）",
+            "tile128_proposal_s2_k4": "128px＋框 crop（K=4）",
+            "proposal_s2_k8": "全圖＋低信心框 crop（K=8）",
+            "uniform_s2_k8": "全圖＋等量均勻 crop（K=8）",
+            "tile128_proposal_s2_k8": "128px＋框 crop（K=8）",
+        }
+        adaptive_summary = {"images": paired["n_images"], "scenes": paired["n_scenes"],
+                            "arms": []}
+        for arm, label in labels.items():
+            values = adaptive_report["arms"][arm]
+            paired_row = paired_by_candidate.get(arm)
+            adaptive_summary["arms"].append({
+                "arm": arm, "label": label,
+                "image_macro_tiou": values["image_macro_tiou_f1"],
+                "pooled_tiou": values["pooled_tiou_f1"]["F1"],
+                "crops": values.get("crops", 0),
+                "delta": paired_row["mean_delta"] if paired_row else None,
+                "ci95": paired_row["ci95_scene_bootstrap"] if paired_row else None,
+                "baseline": paired_row["baseline"] if paired_row else None,
+            })
     keys = sorted(diagnostics[ARMS[0][0]])
     if any(set(diagnostics[arm]) != set(keys) for arm, _ in ARMS):
         raise ValueError("Per-image diagnostic IDs differ between method arms")
@@ -159,6 +189,7 @@ def build(archive: Path, zoom_sweeps: list[Path] | None = None) -> dict:
         "weight_sha256": report["manifest"]["weight_sha256"],
         "split_sha256": report["manifest"]["split_sha256"],
         "arms_order": [arm for arm, _ in ARMS],
+        "adaptive_crop": adaptive_summary,
         "diagnostic_note": "密度由每圖GT數分組；面板像素短邊是影像內觀測尺寸，可能受距離與裁切影響，不能單獨當作實際相機距離。",
     }
 
@@ -226,10 +257,12 @@ def main() -> None:
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--zoom-sweep", type=Path, nargs="+", required=True,
                         help="Run directories with zoom-sweep reports and per-image diagnostics")
+    parser.add_argument("--adaptive-crop", type=Path,
+                        help="Adaptive proposal-crop run with report.json and paired_comparisons.json")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--preview", type=Path, default=PREVIEW)
     args = parser.parse_args()
-    result = build(args.archive, args.zoom_sweep)
+    result = build(args.archive, args.zoom_sweep, args.adaptive_crop)
     data = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", data)
     args.output.write_text(html, encoding="utf-8")

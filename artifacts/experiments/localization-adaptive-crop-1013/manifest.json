@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-13",
+  "scope": "Frozen IR model proposal-crop refinement; fixed validation only",
+  "weight_sha256": "1c10b8971a51a809fa25dcb3ae849190f2f2ee2936c625fa880842f841e3faf8",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "n_val_images": 265,
+  "scales": [
+    2.0
+  ],
+  "crop_budgets": [
+    4,
+    8
+  ],
+  "selection": "lowest confidence coarse-frame predictions first; crop from original image",
+  "matched_baseline": "same number and dimensions of deterministic uniform crops per image",
+  "arms": [
+    "full640",
+    "fixed_tile128",
+    "full_plus_proposal_crops",
+    "full_plus_uniform_crops",
+    "tile128_plus_proposal_crops"
+  ],
+  "warning": "Previously inspected development validation; geometry proxy, not official competition score",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5080",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8"
+  },
+  "validation_metric_note": "The image-wise macro TIoU F1 is the primary local proxy; pooled F1 and count metrics are diagnostics, not the official competition score.",
+  "crop_timing_note": "Proposal crops were measured before uniform crops for each image, so wall-time differences are order-confounded; compare crop-forward counts as the controlled budget."
+}

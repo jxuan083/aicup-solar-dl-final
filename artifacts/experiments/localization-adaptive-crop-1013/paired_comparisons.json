@@ -1,0 +1,111 @@
+{
+  "method": "Per-image paired delta in approximate geometry TIoU F1; percentile bootstrap resampling scene IDs (10,000 draws, seed 1013).",
+  "n_images": 265,
+  "n_scenes": 15,
+  "comparisons": [
+    {
+      "candidate": "proposal_s2_k4",
+      "baseline": "uniform_s2_k4",
+      "mean_delta": -0.00944492151041666,
+      "ci95_scene_bootstrap": [
+        -0.01855493435004643,
+        -0.004305235032397378
+      ],
+      "wins": 71,
+      "ties": 96,
+      "losses": 98,
+      "by_density": {
+        "sparse_under20": {
+          "images": 118,
+          "mean_delta": -0.010152398418658785
+        },
+        "medium_20to49": {
+          "images": 13,
+          "mean_delta": -0.03164324539801478
+        },
+        "dense_50plus": {
+          "images": 134,
+          "mean_delta": -0.006668350721526016
+        }
+      }
+    },
+    {
+      "candidate": "proposal_s2_k8",
+      "baseline": "uniform_s2_k8",
+      "mean_delta": -0.006643082767941947,
+      "ci95_scene_bootstrap": [
+        -0.012375503714655825,
+        0.001037006380201663
+      ],
+      "wins": 81,
+      "ties": 78,
+      "losses": 106,
+      "by_density": {
+        "sparse_under20": {
+          "images": 118,
+          "mean_delta": -0.004665129633144965
+        },
+        "medium_20to49": {
+          "images": 13,
+          "mean_delta": -0.03164324539801478
+        },
+        "dense_50plus": {
+          "images": 134,
+          "mean_delta": -0.005959473482233715
+        }
+      }
+    },
+    {
+      "candidate": "tile128_proposal_s2_k4",
+      "baseline": "fixed",
+      "mean_delta": -0.0075050135775125305,
+      "ci95_scene_bootstrap": [
+        -0.0234069464883331,
+        -0.0024729944188900113
+      ],
+      "wins": 50,
+      "ties": 108,
+      "losses": 107,
+      "by_density": {
+        "sparse_under20": {
+          "images": 118,
+          "mean_delta": -0.013377487247720294
+        },
+        "medium_20to49": {
+          "images": 13,
+          "mean_delta": -0.007404717314530522
+        },
+        "dense_50plus": {
+          "images": 134,
+          "mean_delta": -0.0023434610277681266
+        }
+      }
+    },
+    {
+      "candidate": "tile128_proposal_s2_k8",
+      "baseline": "fixed",
+      "mean_delta": -0.009707361141783376,
+      "ci95_scene_bootstrap": [
+        -0.03282570447043303,
+        -0.0026388106697469225
+      ],
+      "wins": 59,
+      "ties": 88,
+      "losses": 118,
+      "by_density": {
+        "sparse_under20": {
+          "images": 118,
+          "mean_delta": -0.01733947655584884
+        },
+        "medium_20to49": {
+          "images": 13,
+          "mean_delta": -0.007404717314530522
+        },
+        "dense_50plus": {
+          "images": 134,
+          "mean_delta": -0.003209933909653245
+        }
+      }
+    }
+  ]
+}

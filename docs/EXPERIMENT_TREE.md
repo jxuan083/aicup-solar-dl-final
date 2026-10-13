@@ -37,8 +37,12 @@
 │  │  │  │  ├─ 128px：pooled0.700；逐圖平均0.732【固定倍率目前最佳】；中密度0.487
 │  │  │  │  └─ 96px：pooled0.580；逐圖平均0.652【停止加大倍率】；中密度降到0.204
 │  │  │  │     └─ 全圖候選保留；tile拒切邊；polygon NMS 去重
-│  │  │  ├─ 推論時自適應倍率／區域聚焦【研究中；不得用 GT 密度派送】
-│  │  │  │  └─ 粗尺度全圖 → 用影像／候選訊號選 ROI → 僅對 ROI 加密切圖 → 合併
+│  │  │  ├─ 逐框 crop 重檢【已驗證；不採用】
+│  │  │  │  ├─ 每圖最多 4／8 個低信心框，框範圍向外擴 2 倍，從原圖裁切重檢
+│  │  │  │  ├─ 對照同數量、同尺寸的均勻位置 crop；完整 265 張 val，場景群組配對 bootstrap
+│  │  │  │  ├─ crop-only 逐圖平均0.466／0.465；均勻 crop0.476／0.471；固定128px為0.732
+│  │  │  │  └─ 加在固定128px後降為0.725／0.722；逐框候選不優於均勻 crop，停止此簡單策略
+│  │  │  └─ 下一候選：粗掃熱圖／候選不確定性選 ROI＋固定網格保底【待測；不得用 GT 密度派送】
 │  │  │  ├─ 尺度對照：整張 imgsz1024
 │  │  │  └─ 門檻對照：整張 confidence0.10
 │  │  │
@@ -96,7 +100,7 @@
 
 | 模型分支 | 實際執行 | 完整場景 val 成效 | 目前決策 |
 | --- | --- | --- | --- |
-| ① 公開 YOLO 太陽能板模型＋微調 | 已完成 | 固定切圖192／128px逐圖平均0.725／0.732 | 先以128px作固定倍率參照；下一輪測推論時自適應ROI放大 |
+| ① 公開 YOLO 太陽能板模型＋微調 | 已完成 | 固定切圖192／128px逐圖平均0.725／0.732；逐框 crop 未提升 | 固定128px仍是目前最佳；下一候選測熱圖／不確定性 ROI＋固定覆蓋 |
 | ② SAM | 未跑 | 無 | 保留分支，不宣稱優於① |
 | ③ 直接角點模型 | 未跑 | 無 | 保留分支，尚未確認投入必要性 |
 
@@ -113,6 +117,7 @@
 
 - [定位 pilot 與完整 val](LOCALIZATION_PILOT.md)、[現有完整驗證原件](../artifacts/experiments/desktop-pilot-fullval-1012/)
 - 本輪：[結果報告](LOCALIZATION_ABLATION.md)、[程式](../src/localization_ablation.py)、[Windows runner](../scripts/windows_localization_ablation.ps1)。完整 JSON 與逐圖診斷封存在 GitHub Release。
+- 自適應放大：[逐框裁切實驗報告](逐框自適應裁切實驗_2026-10-13.md)、[runner](../src/localization_adaptive_crop.py)、[完整逐圖比較](../artifacts/experiments/localization-adaptive-crop-1013/)。
 - [IR baseline](IR_BASELINE.md)、[文字 OOF](TEXT_BASELINE.md)、[平台失敗分析](PUBLIC_V2_REVIEW.md)
 - [Claude 探索紀錄](LOG.md)、[偽色實驗](../artifacts/eda/pseudo_sim.json)、[增強實驗](../artifacts/eda/gray_enhance_sim.json)
 - [SAHI 原論文](https://arxiv.org/abs/2202.06934)、[作者切圖說明](https://github.com/obss/sahi/blob/main/docs/guides/sliced-inference.md)、[Ultralytics 推論參數](https://docs.ultralytics.com/modes/predict)
