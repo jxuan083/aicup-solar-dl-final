@@ -46,9 +46,11 @@
 │  │  │  │  ├─ ROI 分數：框中心密度、sum(1-confidence)、兩者相加
 │  │  │  │  ├─ K=8：候選密度0.544 vs 均勻0.524；25%覆蓋混合0.539
 │  │  │  │  ├─ K=16：候選密度0.599 vs 均勻0.576；25%覆蓋混合0.596
-│  │  │  │  ├─ 整體場景 bootstrap 95% CI 均跨0；中／高密度提升集中於1／2個場景
-│  │  │  │  └─ 有正向趨勢但未確認可泛化；固定128px仍最佳0.732
-│  │  │  └─ 後續：固定全體 crop 總預算，按粗掃分數跨圖片重新分配；另留最小空間覆蓋
+│  │  │  │  ├─ 舊 validation 的場景 bootstrap 95% CI 跨0；中／高密度提升集中於1／2個場景
+│  │  │  │  ├─ 固定總預算跨圖重分配：validation K8 +0.015、K16 +0.019，兩者區間跨0
+│  │  │  │  ├─ 12個模型未見場景：K8 -0.008（區間低於0）；K16 +0.004（區間跨0）
+│  │  │  │  └─ 新場景未重現穩定增益；不採用動態跨圖派送，固定128px仍最佳0.732
+│  │  │  └─ 高密度新場景確認待補；本輪未見場景樣本沒有≥50片圖
 │  │  │  ├─ 尺度對照：整張 imgsz1024
 │  │  │  └─ 門檻對照：整張 confidence0.10
 │  │  │
@@ -106,7 +108,7 @@
 
 | 模型分支 | 實際執行 | 完整場景 val 成效 | 目前決策 |
 | --- | --- | --- | --- |
-| ① 公開 YOLO 太陽能板模型＋微調 | 已完成 | 固定切圖192／128px逐圖平均0.725／0.732；低預算 ROI 導引比同預算均勻 crop 高約0.02，區間仍跨0 | 暫保留 ROI 導引候選；固定128px仍最佳，需新場景重現後再採用 |
+| ① 公開 YOLO 太陽能板模型＋微調 | 已完成 | 固定切圖192／128px逐圖平均0.725／0.732；ROI 舊 validation 約高0.02，但12個未見場景未重現穩定增益 | 不採用跨圖動態預算；固定128px仍最佳，密集未見場景需另測 |
 | ② SAM | 未跑 | 無 | 保留分支，不宣稱優於① |
 | ③ 直接角點模型 | 未跑 | 無 | 保留分支，尚未確認投入必要性 |
 
@@ -125,6 +127,7 @@
 - 本輪：[結果報告](LOCALIZATION_ABLATION.md)、[程式](../src/localization_ablation.py)、[Windows runner](../scripts/windows_localization_ablation.ps1)。完整 JSON 與逐圖診斷封存在 GitHub Release。
 - 自適應放大：[逐框裁切實驗報告](逐框自適應裁切實驗_2026-10-13.md)、[runner](../src/localization_adaptive_crop.py)、[完整逐圖比較](../artifacts/experiments/localization-adaptive-crop-1013/)。
 - 粗掃 ROI：[完整報告](粗掃導引ROI與固定覆蓋實驗_2026-10-14.md)、[runner](../src/localization_coarse_roi.py)、[逐圖結果與選區紀錄](../artifacts/experiments/localization-coarse-roi-1014/)。
+- 固定總 crop 預算跨圖重分配：[實驗報告](../reports/固定總crop預算跨圖重分配實驗_2026-10-14.md)、[validation／未見場景原始結果](../artifacts/experiments/localization-global-budget-1014/)、[未見場景 runner](../src/localization_global_budget_unseen.py)。目前不採用，K=8 未見場景分數低於均勻分配，K=16 差異不確定。
 - [IR baseline](IR_BASELINE.md)、[文字 OOF](TEXT_BASELINE.md)、[平台失敗分析](PUBLIC_V2_REVIEW.md)
 - [Claude 探索紀錄](LOG.md)、[偽色實驗](../artifacts/eda/pseudo_sim.json)、[增強實驗](../artifacts/eda/gray_enhance_sim.json)
 - [SAHI 原論文](https://arxiv.org/abs/2202.06934)、[作者切圖說明](https://github.com/obss/sahi/blob/main/docs/guides/sliced-inference.md)、[Ultralytics 推論參數](https://docs.ultralytics.com/modes/predict)

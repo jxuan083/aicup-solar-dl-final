@@ -1,0 +1,296 @@
+{
+  "manifest": {
+    "date": "2026-10-14",
+    "scope": "Fixed global crop-budget allocation vs fixed per-image crop counts",
+    "weight_sha256": "1c10b8971a51a809fa25dcb3ae849190f2f2ee2936c625fa880842f841e3faf8",
+    "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+    "n_val_images": 265,
+    "n_val_scenes": 15,
+    "tile": 128,
+    "overlap": 0.25,
+    "mean_budgets": [
+      8,
+      16
+    ],
+    "minimum_coverage_crops_per_image": 4,
+    "max_crops_per_image": "2x mean budget",
+    "selector": "global greedy ranking by coarse proposal-center density + uncertainty; first reserve farthest-point coverage",
+    "gt_policy": "GT used only for scoring, never for crop selection or routing",
+    "warning": "Previously inspected development validation; local geometry proxy, not official score. See model-unseen scene confirmation.",
+    "selection_rule": "Per-image farthest-point minimum coverage, then global hybrid-score greedy allocation; crop count ties favor fewer crops and spatial spread"
+  },
+  "metric": "Local geometry-only TIoU F1; not official score",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5080",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8"
+  },
+  "arms": {
+    "full640": {
+      "pooled_tiou_f1": {
+        "R": 0.18443408456182298,
+        "P": 0.821296339063294,
+        "F1": 0.3012239361381337
+      },
+      "image_macro_tiou_f1": 0.46999911040608516,
+      "n_gt": 11795,
+      "n_pred": 2763,
+      "count_metrics": {
+        "tp": 2558,
+        "fp": 205,
+        "fn": 9237,
+        "n_gt": 11795,
+        "n_pred": 2763,
+        "merged_predictions": 185,
+        "uncovered_bestIoU_under01": 9032,
+        "poor_geometry_or_conflict": 205,
+        "recall": 0.2168715557439593,
+        "precision": 0.925805284111473,
+        "F1": 0.35142189861244677
+      },
+      "scene_macro_tiou": 0.7669665759983498,
+      "by_image_density": {
+        "sparse_under20": {
+          "images": 118,
+          "image_macro_tiou_f1": 0.8697416700402498
+        },
+        "medium_20to49": {
+          "images": 13,
+          "image_macro_tiou_f1": 0.003457487100107519
+        },
+        "dense_50plus": {
+          "images": 134,
+          "image_macro_tiou_f1": 0.16324850642210212
+        }
+      },
+      "crops": 0,
+      "crop_inference_seconds": 0.0
+    },
+    "fixed_tile128": {
+      "pooled_tiou_f1": {
+        "R": 0.6034655872599977,
+        "P": 0.8334464902261873,
+        "F1": 0.700051566904539
+      },
+      "image_macro_tiou_f1": 0.7321182673446435,
+      "n_gt": 11795,
+      "n_pred": 8528,
+      "count_metrics": {
+        "tp": 8082,
+        "fp": 446,
+        "fn": 3713,
+        "n_gt": 11795,
+        "n_pred": 8528,
+        "merged_predictions": 397,
+        "uncovered_bestIoU_under01": 3011,
+        "poor_geometry_or_conflict": 702,
+        "recall": 0.6852055955913523,
+        "precision": 0.9477016885553471,
+        "F1": 0.7953550164837868
+      },
+      "scene_macro_tiou": 0.7674877011926392,
+      "by_image_density": {
+        "sparse_under20": {
+          "images": 118,
+          "image_macro_tiou_f1": 0.813310098913871
+        },
+        "medium_20to49": {
+          "images": 13,
+          "image_macro_tiou_f1": 0.4865233650608876
+        },
+        "dense_50plus": {
+          "images": 134,
+          "image_macro_tiou_f1": 0.6844473539455389
+        }
+      },
+      "crops": 0,
+      "crop_inference_seconds": 0.0
+    },
+    "uniform_k16": {
+      "pooled_tiou_f1": {
+        "R": 0.3178256799359209,
+        "P": 0.8340503694954442,
+        "F1": 0.4602624143744568
+      },
+      "image_macro_tiou_f1": 0.5755665135193146,
+      "n_gt": 11795,
+      "n_pred": 4552,
+      "count_metrics": {
+        "tp": 4302,
+        "fp": 250,
+        "fn": 7493,
+        "n_gt": 11795,
+        "n_pred": 4552,
+        "merged_predictions": 206,
+        "uncovered_bestIoU_under01": 7101,
+        "poor_geometry_or_conflict": 392,
+        "recall": 0.36473081814328107,
+        "precision": 0.945079086115993,
+        "F1": 0.5263351073591485
+      },
+      "scene_macro_tiou": 0.7509716427145523,
+      "by_image_density": {
+        "sparse_under20": {
+          "images": 118,
+          "image_macro_tiou_f1": 0.8342839994349025
+        },
+        "medium_20to49": {
+          "images": 13,
+          "image_macro_tiou_f1": 0.214872064470571
+        },
+        "dense_50plus": {
+          "images": 134,
+          "image_macro_tiou_f1": 0.38273341277001843
+        }
+      },
+      "crops": 4240,
+      "crop_inference_seconds": 96.57962129835505,
+      "crop_stats": {
+        "mean_crops_per_image": 16.0,
+        "min_crops_per_image": 16,
+        "max_crops_per_image": 16,
+        "images_with_crops": 265
+      }
+    },
+    "global_budget_k16": {
+      "pooled_tiou_f1": {
+        "R": 0.3677530737805552,
+        "P": 0.8324139087830027,
+        "F1": 0.5101336365024097
+      },
+      "image_macro_tiou_f1": 0.594965661613651,
+      "n_gt": 11795,
+      "n_pred": 5211,
+      "count_metrics": {
+        "tp": 4883,
+        "fp": 328,
+        "fn": 6912,
+        "n_gt": 11795,
+        "n_pred": 5211,
+        "merged_predictions": 289,
+        "uncovered_bestIoU_under01": 6469,
+        "poor_geometry_or_conflict": 443,
+        "recall": 0.4139889783806698,
+        "precision": 0.9370562272116676,
+        "F1": 0.5742679054451371
+      },
+      "scene_macro_tiou": 0.7544756176472561,
+      "by_image_density": {
+        "sparse_under20": {
+          "images": 118,
+          "image_macro_tiou_f1": 0.8329860557436356
+        },
+        "medium_20to49": {
+          "images": 13,
+          "image_macro_tiou_f1": 0.2591719185518021
+        },
+        "dense_50plus": {
+          "images": 134,
+          "image_macro_tiou_f1": 0.4179426179753365
+        }
+      },
+      "crops": 4240,
+      "crop_inference_seconds": 102.17331719934009,
+      "crop_stats": {
+        "mean_crops_per_image": 16.0,
+        "min_crops_per_image": 14,
+        "max_crops_per_image": 29,
+        "images_with_crops": 265
+      }
+    },
+    "uniform_k8": {
+      "pooled_tiou_f1": {
+        "R": 0.24847123768107518,
+        "P": 0.8411085551844772,
+        "F1": 0.3836181344391291
+      },
+      "image_macro_tiou_f1": 0.5240179429455329,
+      "n_gt": 11795,
+      "n_pred": 3556,
+      "count_metrics": {
+        "tp": 3371,
+        "fp": 185,
+        "fn": 8424,
+        "n_gt": 11795,
+        "n_pred": 3556,
+        "merged_predictions": 159,
+        "uncovered_bestIoU_under01": 8146,
+        "poor_geometry_or_conflict": 278,
+        "recall": 0.2857990674014413,
+        "precision": 0.9479752530933633,
+        "F1": 0.43918962934010813
+      },
+      "scene_macro_tiou": 0.7567040657049127,
+      "by_image_density": {
+        "sparse_under20": {
+          "images": 118,
+          "image_macro_tiou_f1": 0.8497621139046208
+        },
+        "medium_20to49": {
+          "images": 13,
+          "image_macro_tiou_f1": 0.12609366488437454
+        },
+        "dense_50plus": {
+          "images": 134,
+          "image_macro_tiou_f1": 0.2757731925098816
+        }
+      },
+      "crops": 2120,
+      "crop_inference_seconds": 49.39874530036468,
+      "crop_stats": {
+        "mean_crops_per_image": 8.0,
+        "min_crops_per_image": 8,
+        "max_crops_per_image": 8,
+        "images_with_crops": 265
+      }
+    },
+    "global_budget_k8": {
+      "pooled_tiou_f1": {
+        "R": 0.29204887212196134,
+        "P": 0.8344560954647234,
+        "F1": 0.43266912890380177
+      },
+      "image_macro_tiou_f1": 0.5392507493362196,
+      "n_gt": 11795,
+      "n_pred": 4137,
+      "count_metrics": {
+        "tp": 3872,
+        "fp": 265,
+        "fn": 7923,
+        "n_gt": 11795,
+        "n_pred": 4137,
+        "merged_predictions": 231,
+        "uncovered_bestIoU_under01": 7592,
+        "poor_geometry_or_conflict": 331,
+        "recall": 0.32827469266638404,
+        "precision": 0.9359439207154944,
+        "F1": 0.48606577956314334
+      },
+      "scene_macro_tiou": 0.7574161294089927,
+      "by_image_density": {
+        "sparse_under20": {
+          "images": 118,
+          "image_macro_tiou_f1": 0.8449506284128527
+        },
+        "medium_20to49": {
+          "images": 13,
+          "image_macro_tiou_f1": 0.2063199842546364
+        },
+        "dense_50plus": {
+          "images": 134,
+          "image_macro_tiou_f1": 0.3023516016870994
+        }
+      },
+      "crops": 2120,
+      "crop_inference_seconds": 55.41195339942351,
+      "crop_stats": {
+        "mean_crops_per_image": 8.0,
+        "min_crops_per_image": 4,
+        "max_crops_per_image": 16,
+        "images_with_crops": 265
+      }
+    }
+  },
+  "elapsed_seconds": 212.6491986999754,
+  "peak_allocated_MiB": 81.06591796875
+}

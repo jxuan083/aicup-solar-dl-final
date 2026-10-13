@@ -1,0 +1,5570 @@
+{
+  "train/IR/image/train_0090.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 5,
+      "crop_seconds": 0.193800599896349,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2491330206394196,
+          "hybrid": 3.2491330206394196
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6765120029449463,
+          "hybrid": 1.6765120029449463
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.703657865524292,
+          "hybrid": 1.703657865524292
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.8946937918663025,
+          "hybrid": 2.8946937918663025
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 16,
+      "crop_seconds": 0.44042540004011244,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        29,
+        12,
+        5,
+        26,
+        4,
+        11,
+        19,
+        25,
+        18,
+        34,
+        33,
+        13
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2491330206394196,
+          "hybrid": 3.2491330206394196
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6765120029449463,
+          "hybrid": 1.6765120029449463
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3717860281467438,
+          "hybrid": 3.3717860281467438
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2594874501228333,
+          "hybrid": 3.2594874501228333
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2594874501228333,
+          "hybrid": 3.2594874501228333
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0283792316913605,
+          "hybrid": 3.0283792316913605
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9205098748207092,
+          "hybrid": 2.9205098748207092
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9205098748207092,
+          "hybrid": 2.9205098748207092
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.8946937918663025,
+          "hybrid": 2.8946937918663025
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.7268069684505463,
+          "hybrid": 2.7268069684505463
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.6246722340583801,
+          "hybrid": 2.62467223405838
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.703657865524292,
+          "hybrid": 1.703657865524292
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.703657865524292,
+          "hybrid": 1.703657865524292
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6765120029449463,
+          "hybrid": 1.6765120029449463
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0263.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 11,
+      "crop_seconds": 0.22862150007858872,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.726986438035965,
+          "hybrid": 1.726986438035965
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3820597231388092,
+          "hybrid": 3.382059723138809
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7481034696102142,
+          "hybrid": 1.7481034696102142
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6534936130046844,
+          "hybrid": 1.6534936130046844
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.27898308634758,
+          "hybrid": 3.27898308634758
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1924355030059814,
+          "hybrid": 3.1924355030059814
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 24,
+      "crop_seconds": 0.4249457000987604,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        5,
+        27,
+        26,
+        14,
+        12,
+        13,
+        30,
+        19,
+        20,
+        33,
+        34,
+        15
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.726986438035965,
+          "hybrid": 1.726986438035965
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3820597231388092,
+          "hybrid": 3.382059723138809
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3820597231388092,
+          "hybrid": 3.382059723138809
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3279876410961151,
+          "hybrid": 3.327987641096115
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3279876410961151,
+          "hybrid": 3.327987641096115
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.27898308634758,
+          "hybrid": 3.27898308634758
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.243880182504654,
+          "hybrid": 3.243880182504654
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.243880182504654,
+          "hybrid": 3.243880182504654
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.196926236152649,
+          "hybrid": 3.196926236152649
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1924355030059814,
+          "hybrid": 3.1924355030059814
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1924355030059814,
+          "hybrid": 3.1924355030059814
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7481034696102142,
+          "hybrid": 1.7481034696102142
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7481034696102142,
+          "hybrid": 1.7481034696102142
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7028124928474426,
+          "hybrid": 1.7028124928474426
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0589.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 7,
+      "crop_seconds": 0.15009959996677935,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3194556534290314,
+          "hybrid": 3.3194556534290314
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6203020215034485,
+          "hybrid": 1.6203020215034485
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6961621046066284,
+          "hybrid": 1.6961621046066284
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9988945126533508,
+          "hybrid": 2.998894512653351
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 16,
+      "crop_seconds": 0.386587499990128,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        4,
+        21,
+        22,
+        12,
+        5,
+        19,
+        26,
+        11,
+        18,
+        25,
+        29,
+        34
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3194556534290314,
+          "hybrid": 3.3194556534290314
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6203020215034485,
+          "hybrid": 1.6203020215034485
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 1.5152631402015686,
+          "hybrid": 4.515263140201569
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4344660341739655,
+          "hybrid": 3.4344660341739655
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3602043092250824,
+          "hybrid": 3.3602043092250824
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2527280747890472,
+          "hybrid": 3.2527280747890472
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2527280747890472,
+          "hybrid": 3.2527280747890472
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9988945126533508,
+          "hybrid": 2.998894512653351
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9955228865146637,
+          "hybrid": 2.9955228865146637
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9674548208713531,
+          "hybrid": 2.967454820871353
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.7665238380432129,
+          "hybrid": 2.766523838043213
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.6637791991233826,
+          "hybrid": 2.6637791991233826
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7395142912864685,
+          "hybrid": 1.7395142912864685
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6961621046066284,
+          "hybrid": 1.6961621046066284
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0640.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 5,
+      "crop_seconds": 0.21708319999743253,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6667506992816925,
+          "hybrid": 1.6667506992816925
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 2.008451610803604,
+          "hybrid": 5.008451610803604
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4107887148857117,
+          "hybrid": 3.4107887148857117
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2360258400440216,
+          "hybrid": 3.2360258400440216
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 14,
+      "crop_seconds": 0.4243096000282094,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        5,
+        4,
+        14,
+        15,
+        12,
+        13,
+        21,
+        19,
+        20,
+        32,
+        26,
+        27
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6667506992816925,
+          "hybrid": 1.6667506992816925
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 2.008451610803604,
+          "hybrid": 5.008451610803604
+        },
+        {
+          "density": 4.0,
+          "uncertainty": 2.64250248670578,
+          "hybrid": 6.64250248670578
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 1.4265242516994476,
+          "hybrid": 4.426524251699448
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4107887148857117,
+          "hybrid": 3.4107887148857117
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3974481523036957,
+          "hybrid": 3.3974481523036957
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3080580532550812,
+          "hybrid": 3.308058053255081
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3080580532550812,
+          "hybrid": 3.308058053255081
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.275402158498764,
+          "hybrid": 3.275402158498764
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2360258400440216,
+          "hybrid": 3.2360258400440216
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2360258400440216,
+          "hybrid": 3.2360258400440216
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.208684891462326,
+          "hybrid": 3.208684891462326
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9716063141822815,
+          "hybrid": 2.9716063141822815
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9716063141822815,
+          "hybrid": 2.9716063141822815
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0099.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 11,
+      "crop_seconds": 0.1936752999899909,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.5896894037723541,
+          "hybrid": 1.5896894037723541
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6761700510978699,
+          "hybrid": 1.6761700510978699
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9403168559074402,
+          "hybrid": 2.94031685590744
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6549937725067139,
+          "hybrid": 1.6549937725067139
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 1.5237069129943848,
+          "hybrid": 4.523706912994385
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6616016030311584,
+          "hybrid": 1.6616016030311584
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5908801853656769,
+          "hybrid": 1.5908801853656769
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5832311809062958,
+          "hybrid": 1.5832311809062958
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 22,
+      "crop_seconds": 0.3655298000667244,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        29,
+        34,
+        22,
+        20,
+        13,
+        23,
+        30,
+        33,
+        27,
+        32,
+        1,
+        8
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.5896894037723541,
+          "hybrid": 1.5896894037723541
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6761700510978699,
+          "hybrid": 1.6761700510978699
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9403168559074402,
+          "hybrid": 2.94031685590744
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6549937725067139,
+          "hybrid": 1.6549937725067139
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 2.0989762246608734,
+          "hybrid": 5.098976224660873
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 1.5237069129943848,
+          "hybrid": 4.523706912994385
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.36184760928154,
+          "hybrid": 3.36184760928154
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1382973492145538,
+          "hybrid": 3.138297349214554
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.128994643688202,
+          "hybrid": 3.128994643688202
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.099548488855362,
+          "hybrid": 3.099548488855362
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.099548488855362,
+          "hybrid": 3.099548488855362
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.008820652961731,
+          "hybrid": 3.008820652961731
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9595531225204468,
+          "hybrid": 2.9595531225204468
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.6994543671607971,
+          "hybrid": 2.699454367160797
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7342462837696075,
+          "hybrid": 1.7342462837696075
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7323952615261078,
+          "hybrid": 1.7323952615261078
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0195.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 10,
+      "crop_seconds": 0.23313800001051277,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1173078417778015,
+          "hybrid": 3.1173078417778015
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.352817416191101,
+          "hybrid": 3.352817416191101
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6441856622695923,
+          "hybrid": 1.6441856622695923
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5724809765815735,
+          "hybrid": 1.5724809765815735
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1393449306488037,
+          "hybrid": 3.1393449306488037
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 27,
+      "crop_seconds": 0.46124370000325143,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        12,
+        13,
+        34,
+        33,
+        26,
+        27,
+        30,
+        19,
+        20,
+        32,
+        2,
+        23
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1173078417778015,
+          "hybrid": 3.1173078417778015
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4634268283843994,
+          "hybrid": 3.4634268283843994
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4634268283843994,
+          "hybrid": 3.4634268283843994
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.352817416191101,
+          "hybrid": 3.352817416191101
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.352817416191101,
+          "hybrid": 3.352817416191101
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3512210845947266,
+          "hybrid": 3.3512210845947266
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3512210845947266,
+          "hybrid": 3.3512210845947266
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3449947535991669,
+          "hybrid": 3.344994753599167
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1393449306488037,
+          "hybrid": 3.1393449306488037
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1393449306488037,
+          "hybrid": 3.1393449306488037
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.719296395778656,
+          "hybrid": 2.719296395778656
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6441856622695923,
+          "hybrid": 1.6441856622695923
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5973134934902191,
+          "hybrid": 1.5973134934902191
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0732.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 9,
+      "crop_seconds": 0.20113539998419583,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.3844067454338074,
+          "hybrid": 1.3844067454338074
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5557264089584351,
+          "hybrid": 1.555726408958435
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.44022220373153687,
+          "hybrid": 1.4402222037315369
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5119461119174957,
+          "hybrid": 1.5119461119174957
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6114111840724945,
+          "hybrid": 1.6114111840724945
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.23782110214233398,
+          "hybrid": 1.237821102142334
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.5941998958587646,
+          "hybrid": 2.5941998958587646
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 26,
+      "crop_seconds": 0.2647880999138579,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        22,
+        26,
+        1,
+        8,
+        29,
+        27,
+        33,
+        5,
+        12,
+        15,
+        21,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.3844067454338074,
+          "hybrid": 1.3844067454338074
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5557264089584351,
+          "hybrid": 1.555726408958435
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.44022220373153687,
+          "hybrid": 1.4402222037315369
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5119461119174957,
+          "hybrid": 1.5119461119174957
+        },
+        {
+          "density": 4.0,
+          "uncertainty": 1.9594245851039886,
+          "hybrid": 5.959424585103989
+        },
+        {
+          "density": 4.0,
+          "uncertainty": 1.5143491327762604,
+          "hybrid": 5.51434913277626
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2869876325130463,
+          "hybrid": 3.2869876325130463
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1524684727191925,
+          "hybrid": 3.1524684727191925
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1249389350414276,
+          "hybrid": 3.1249389350414276
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9769094288349152,
+          "hybrid": 2.976909428834915
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9201492369174957,
+          "hybrid": 2.9201492369174957
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.905798465013504,
+          "hybrid": 2.905798465013504
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.8773286938667297,
+          "hybrid": 2.8773286938667297
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.834485650062561,
+          "hybrid": 2.834485650062561
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.6780433058738708,
+          "hybrid": 2.678043305873871
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.5941998958587646,
+          "hybrid": 2.5941998958587646
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0794.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 5,
+      "crop_seconds": 0.12473779998254031,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.5486864745616913,
+          "hybrid": 1.5486864745616913
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5291361510753632,
+          "hybrid": 1.5291361510753632
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9165344834327698,
+          "hybrid": 2.9165344834327698
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6016344428062439,
+          "hybrid": 1.601634442806244
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0260726511478424,
+          "hybrid": 3.0260726511478424
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.358666568994522,
+          "hybrid": 3.358666568994522
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.39941442012786865,
+          "hybrid": 1.3994144201278687
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.7238746881484985,
+          "hybrid": 2.7238746881484985
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 20,
+      "crop_seconds": 0.35905860003549606,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        33,
+        29,
+        2,
+        34,
+        32,
+        5,
+        22,
+        26,
+        12,
+        19,
+        1,
+        16
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.5486864745616913,
+          "hybrid": 1.5486864745616913
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5291361510753632,
+          "hybrid": 1.5291361510753632
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9165344834327698,
+          "hybrid": 2.9165344834327698
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6016344428062439,
+          "hybrid": 1.601634442806244
+        },
+        {
+          "density": 4.0,
+          "uncertainty": 2.008427858352661,
+          "hybrid": 6.008427858352661
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 1.5422439575195312,
+          "hybrid": 4.542243957519531
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.358666568994522,
+          "hybrid": 3.358666568994522
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0260726511478424,
+          "hybrid": 3.0260726511478424
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9823552072048187,
+          "hybrid": 2.9823552072048187
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9790154695510864,
+          "hybrid": 2.9790154695510864
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9191299676895142,
+          "hybrid": 2.919129967689514
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.8739482760429382,
+          "hybrid": 2.8739482760429382
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.7957156896591187,
+          "hybrid": 2.7957156896591187
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.7238746881484985,
+          "hybrid": 2.7238746881484985
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7373888790607452,
+          "hybrid": 1.7373888790607452
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.70449098944664,
+          "hybrid": 1.70449098944664
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0101.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 13,
+      "crop_seconds": 0.2021631000097841,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.385200560092926,
+          "hybrid": 1.385200560092926
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.39661717414855957,
+          "hybrid": 1.3966171741485596
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 6,
+      "raw_candidates": 3,
+      "crop_seconds": 0.12805479997768998,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        32,
+        31
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.385200560092926,
+          "hybrid": 1.385200560092926
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.39661717414855957,
+          "hybrid": 1.3966171741485596
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.638448029756546,
+          "hybrid": 1.638448029756546
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.638448029756546,
+          "hybrid": 1.638448029756546
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0675.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 5,
+      "crop_seconds": 0.18521310004871339,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 2,
+      "crop_seconds": 0.08325429994147271,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0902.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 3,
+      "crop_seconds": 0.1783922000322491,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.6754663586616516,
+          "hybrid": 1.6754663586616516
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4628247618675232,
+          "hybrid": 1.4628247618675232
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.17241138219833374,
+          "hybrid": 1.1724113821983337
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.3125550150871277,
+          "hybrid": 1.3125550150871277
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.13564085960388184,
+          "hybrid": 1.1356408596038818
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 7,
+      "raw_candidates": 2,
+      "crop_seconds": 0.14088489999994636,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        25,
+        18,
+        24
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.6754663586616516,
+          "hybrid": 1.6754663586616516
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4628247618675232,
+          "hybrid": 1.4628247618675232
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6754663586616516,
+          "hybrid": 1.6754663586616516
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6754663586616516,
+          "hybrid": 1.6754663586616516
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6754663586616516,
+          "hybrid": 1.6754663586616516
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0974.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 1,
+      "crop_seconds": 0.11036689998582006,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.5854485034942627,
+          "hybrid": 1.5854485034942627
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.09958171844482422,
+          "hybrid": 1.0995817184448242
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.2913393974304199,
+          "hybrid": 1.29133939743042
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1182413101196289,
+          "hybrid": 1.118241310119629
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1699414849281311,
+          "hybrid": 1.169941484928131
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1271287202835083,
+          "hybrid": 1.1271287202835083
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.15131479501724243,
+          "hybrid": 1.1513147950172424
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 5,
+      "raw_candidates": 0,
+      "crop_seconds": 0.06854800006840378,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        31
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.5854485034942627,
+          "hybrid": 1.5854485034942627
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.09958171844482422,
+          "hybrid": 1.0995817184448242
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.2913393974304199,
+          "hybrid": 1.29133939743042
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1182413101196289,
+          "hybrid": 1.118241310119629
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.633103609085083,
+          "hybrid": 1.633103609085083
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0549.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 11,
+      "crop_seconds": 0.21147390000987798,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.0128017961978912,
+          "hybrid": 3.0128017961978912
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0940386354923248,
+          "hybrid": 3.094038635492325
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4594613313674927,
+          "hybrid": 1.4594613313674927
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.068223923444748,
+          "hybrid": 3.068223923444748
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 32,
+      "crop_seconds": 0.37491530005354434,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        22,
+        21,
+        32,
+        31,
+        9,
+        24,
+        25,
+        29,
+        14,
+        15,
+        16,
+        18
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.0128017961978912,
+          "hybrid": 3.0128017961978912
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0940386354923248,
+          "hybrid": 3.094038635492325
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3572986125946045,
+          "hybrid": 3.3572986125946045
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3572986125946045,
+          "hybrid": 3.3572986125946045
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.250600904226303,
+          "hybrid": 3.250600904226303
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.250600904226303,
+          "hybrid": 3.250600904226303
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2077462077140808,
+          "hybrid": 3.207746207714081
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1352463960647583,
+          "hybrid": 3.1352463960647583
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1352463960647583,
+          "hybrid": 3.1352463960647583
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0940386354923248,
+          "hybrid": 3.094038635492325
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.068223923444748,
+          "hybrid": 3.068223923444748
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.068223923444748,
+          "hybrid": 3.068223923444748
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.046787440776825,
+          "hybrid": 3.046787440776825
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0128017961978912,
+          "hybrid": 3.0128017961978912
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0692.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 7,
+      "crop_seconds": 0.1251628000754863,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.275818109512329,
+          "hybrid": 3.275818109512329
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6061274111270905,
+          "hybrid": 1.6061274111270905
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 25,
+      "crop_seconds": 0.27138189994730055,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        2,
+        1,
+        8,
+        9,
+        24,
+        11,
+        12,
+        4,
+        5,
+        18,
+        19,
+        25
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.275818109512329,
+          "hybrid": 3.275818109512329
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.275818109512329,
+          "hybrid": 3.275818109512329
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7130100131034851,
+          "hybrid": 1.713010013103485
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7130100131034851,
+          "hybrid": 1.713010013103485
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.692644327878952,
+          "hybrid": 1.692644327878952
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6284026503562927,
+          "hybrid": 1.6284026503562927
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6284026503562927,
+          "hybrid": 1.6284026503562927
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6197265088558197,
+          "hybrid": 1.6197265088558197
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6197265088558197,
+          "hybrid": 1.6197265088558197
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6061274111270905,
+          "hybrid": 1.6061274111270905
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6061274111270905,
+          "hybrid": 1.6061274111270905
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6027491986751556,
+          "hybrid": 1.6027491986751556
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0776.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 7,
+      "crop_seconds": 0.12299459998030216,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.7074234783649445,
+          "hybrid": 1.7074234783649445
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6221319437026978,
+          "hybrid": 1.6221319437026978
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 13,
+      "raw_candidates": 24,
+      "crop_seconds": 0.3564750000368804,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        33,
+        32,
+        31,
+        25,
+        26,
+        29,
+        30,
+        18,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.7074234783649445,
+          "hybrid": 1.7074234783649445
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.449250876903534,
+          "hybrid": 3.449250876903534
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.449250876903534,
+          "hybrid": 3.449250876903534
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4060214459896088,
+          "hybrid": 3.4060214459896088
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3553229570388794,
+          "hybrid": 3.3553229570388794
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3553229570388794,
+          "hybrid": 3.3553229570388794
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1328642964363098,
+          "hybrid": 3.13286429643631
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1328642964363098,
+          "hybrid": 3.13286429643631
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6221319437026978,
+          "hybrid": 1.6221319437026978
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6221319437026978,
+          "hybrid": 1.6221319437026978
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0966.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 4,
+      "crop_seconds": 0.12413540005218238,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4930848479270935,
+          "hybrid": 1.4930848479270935
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9645504355430603,
+          "hybrid": 2.9645504355430603
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6677793860435486,
+          "hybrid": 1.6677793860435486
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5771853029727936,
+          "hybrid": 1.5771853029727936
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 14,
+      "raw_candidates": 16,
+      "crop_seconds": 0.25551190006081015,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        30,
+        34,
+        33,
+        31,
+        10,
+        2,
+        9,
+        12,
+        13,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4930848479270935,
+          "hybrid": 1.4930848479270935
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1939373910427094,
+          "hybrid": 3.1939373910427094
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9645504355430603,
+          "hybrid": 2.9645504355430603
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9645504355430603,
+          "hybrid": 2.9645504355430603
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.8746820688247681,
+          "hybrid": 2.874682068824768
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7017489373683929,
+          "hybrid": 1.701748937368393
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6677793860435486,
+          "hybrid": 1.6677793860435486
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.649027556180954,
+          "hybrid": 1.649027556180954
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5984560251235962,
+          "hybrid": 1.5984560251235962
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5984560251235962,
+          "hybrid": 1.5984560251235962
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5771853029727936,
+          "hybrid": 1.5771853029727936
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0408.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 1,
+      "crop_seconds": 0.21117989998310804,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.2249857783317566,
+          "hybrid": 1.2249857783317566
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.22557765245437622,
+          "hybrid": 1.2255776524543762
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.12068581581115723,
+          "hybrid": 1.1206858158111572
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.06066889991052449,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.2249857783317566,
+          "hybrid": 1.2249857783317566
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.22557765245437622,
+          "hybrid": 1.2255776524543762
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0463.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 8,
+      "crop_seconds": 0.14544209989253432,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5679505169391632,
+          "hybrid": 1.5679505169391632
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.10366857051849365,
+          "hybrid": 1.1036685705184937
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.0679091215133667,
+          "hybrid": 1.0679091215133667
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 3,
+      "crop_seconds": 0.07241610006894916,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5679505169391632,
+          "hybrid": 1.5679505169391632
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0901.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 13,
+      "crop_seconds": 0.1346535999327898,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.06940960884094238,
+          "hybrid": 1.0694096088409424
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1412745714187622,
+          "hybrid": 1.1412745714187622
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.23194724321365356,
+          "hybrid": 1.2319472432136536
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.10600918531417847,
+          "hybrid": 1.1060091853141785
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.20437216758728027,
+          "hybrid": 1.2043721675872803
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 7,
+      "crop_seconds": 0.06682399997953326,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.06940960884094238,
+          "hybrid": 1.0694096088409424
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1412745714187622,
+          "hybrid": 1.1412745714187622
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0920.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 3,
+      "crop_seconds": 0.11765519995242357,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.05151009559631348,
+          "hybrid": 1.0515100955963135
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.17952460050582886,
+          "hybrid": 1.1795246005058289
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.04518371820449829,
+          "hybrid": 1.0451837182044983
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.052495360374450684,
+          "hybrid": 1.0524953603744507
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.057357899961061776,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.05151009559631348,
+          "hybrid": 1.0515100955963135
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.17952460050582886,
+          "hybrid": 1.1795246005058289
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0163.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 5,
+      "crop_seconds": 0.12027600000146776,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.10661309957504272,
+          "hybrid": 1.1066130995750427
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.09268581867218018,
+          "hybrid": 1.0926858186721802
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.05508303642272949,
+          "hybrid": 1.0550830364227295
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 2,
+      "crop_seconds": 0.060260499943979084,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.10661309957504272,
+          "hybrid": 1.1066130995750427
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0194.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 3,
+      "crop_seconds": 0.11515430000144988,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.07959097623825073,
+          "hybrid": 1.0795909762382507
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.3395461440086365,
+          "hybrid": 1.3395461440086365
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.03092092275619507,
+          "hybrid": 1.030920922756195
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.05527879996225238,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.07959097623825073,
+          "hybrid": 1.0795909762382507
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0317.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 8,
+      "crop_seconds": 0.12650909996591508,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.0828937292098999,
+          "hybrid": 1.0828937292099
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1238521933555603,
+          "hybrid": 1.1238521933555603
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.48262035846710205,
+          "hybrid": 2.482620358467102
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 6,
+      "raw_candidates": 5,
+      "crop_seconds": 0.09280910005327314,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        19,
+        12
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.0828937292098999,
+          "hybrid": 1.0828937292099
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.48262035846710205,
+          "hybrid": 2.482620358467102
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.48262035846710205,
+          "hybrid": 2.482620358467102
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0379.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 4,
+      "crop_seconds": 0.12036310008261353,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.11687356233596802,
+          "hybrid": 1.116873562335968
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.11210674047470093,
+          "hybrid": 1.112106740474701
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.08330321311950684,
+          "hybrid": 1.0833032131195068
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 2,
+      "crop_seconds": 0.06045079999603331,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.11687356233596802,
+          "hybrid": 1.116873562335968
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0175.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 16,
+      "crop_seconds": 0.1408373999875039,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.4029543995857239,
+          "hybrid": 3.402954399585724
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6561132073402405,
+          "hybrid": 1.6561132073402405
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6884103417396545,
+          "hybrid": 1.6884103417396545
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4639962017536163,
+          "hybrid": 3.4639962017536163
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5280136466026306,
+          "hybrid": 1.5280136466026306
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5446651875972748,
+          "hybrid": 1.5446651875972748
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 36,
+      "crop_seconds": 0.2846320999087766,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        2,
+        12,
+        9,
+        10,
+        16,
+        1,
+        8,
+        24,
+        23,
+        25,
+        15,
+        22
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.4029543995857239,
+          "hybrid": 3.402954399585724
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6561132073402405,
+          "hybrid": 1.6561132073402405
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4639962017536163,
+          "hybrid": 3.4639962017536163
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4470117390155792,
+          "hybrid": 3.4470117390155792
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3913094997406006,
+          "hybrid": 3.3913094997406006
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3783376514911652,
+          "hybrid": 3.378337651491165
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3462716042995453,
+          "hybrid": 3.3462716042995453
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3429537117481232,
+          "hybrid": 3.342953711748123
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3317396640777588,
+          "hybrid": 3.331739664077759
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2602971196174622,
+          "hybrid": 3.260297119617462
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2355184853076935,
+          "hybrid": 3.2355184853076935
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2188529074192047,
+          "hybrid": 3.2188529074192047
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.210413783788681,
+          "hybrid": 3.210413783788681
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1003135442733765,
+          "hybrid": 3.1003135442733765
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0296.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 20,
+      "crop_seconds": 0.14668250002432615,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.276309758424759,
+          "hybrid": 3.276309758424759
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7231300175189972,
+          "hybrid": 1.7231300175189972
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.223653495311737,
+          "hybrid": 3.223653495311737
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.550681471824646,
+          "hybrid": 1.550681471824646
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3156947791576385,
+          "hybrid": 3.3156947791576385
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 66,
+      "crop_seconds": 0.31928320007864386,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        31,
+        32,
+        12,
+        11,
+        23,
+        30,
+        18,
+        24,
+        19,
+        16,
+        10,
+        9
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.276309758424759,
+          "hybrid": 3.276309758424759
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.7231300175189972,
+          "hybrid": 1.7231300175189972
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 2.085034877061844,
+          "hybrid": 5.085034877061844
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4558603465557098,
+          "hybrid": 3.45586034655571
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4262872636318207,
+          "hybrid": 3.4262872636318207
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4133996069431305,
+          "hybrid": 3.4133996069431305
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4018050730228424,
+          "hybrid": 3.4018050730228424
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4018050730228424,
+          "hybrid": 3.4018050730228424
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.371618926525116,
+          "hybrid": 3.371618926525116
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3361490070819855,
+          "hybrid": 3.3361490070819855
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3156947791576385,
+          "hybrid": 3.3156947791576385
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3149531483650208,
+          "hybrid": 3.3149531483650208
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.2963380217552185,
+          "hybrid": 3.2963380217552185
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.246050775051117,
+          "hybrid": 3.246050775051117
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0372.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 13,
+      "crop_seconds": 0.13614850002340972,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.4550475478172302,
+          "hybrid": 3.4550475478172302
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.652761697769165,
+          "hybrid": 1.652761697769165
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 11,
+      "raw_candidates": 34,
+      "crop_seconds": 0.20549159997608513,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        16,
+        10,
+        9,
+        15,
+        8,
+        11,
+        14
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.4550475478172302,
+          "hybrid": 3.4550475478172302
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4850662052631378,
+          "hybrid": 3.485066205263138
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.433913767337799,
+          "hybrid": 3.433913767337799
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4102011620998383,
+          "hybrid": 3.4102011620998383
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3465104699134827,
+          "hybrid": 3.3465104699134827
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1595682501792908,
+          "hybrid": 3.1595682501792908
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6938128173351288,
+          "hybrid": 1.6938128173351288
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.652761697769165,
+          "hybrid": 1.652761697769165
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0451.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 20,
+      "crop_seconds": 0.14699520007707179,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.323604792356491,
+          "hybrid": 3.323604792356491
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0000710785388947,
+          "hybrid": 3.0000710785388947
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.9932333528995514,
+          "hybrid": 2.9932333528995514
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 16,
+      "raw_candidates": 53,
+      "crop_seconds": 0.33793269994203,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        16,
+        24,
+        18,
+        11,
+        29,
+        10,
+        8,
+        12,
+        15,
+        9,
+        3,
+        4
+      ],
+      "selected_scores": [
+        {
+          "density": 2.0,
+          "uncertainty": 1.323604792356491,
+          "hybrid": 3.323604792356491
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 3.0,
+          "uncertainty": 1.9110891222953796,
+          "hybrid": 4.91108912229538
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.4198444485664368,
+          "hybrid": 3.4198444485664368
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3845841884613037,
+          "hybrid": 3.3845841884613037
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.3393365144729614,
+          "hybrid": 3.3393365144729614
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.271142303943634,
+          "hybrid": 3.271142303943634
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1985548436641693,
+          "hybrid": 3.1985548436641693
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.1855247020721436,
+          "hybrid": 3.1855247020721436
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.150163173675537,
+          "hybrid": 3.150163173675537
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.148604840040207,
+          "hybrid": 3.148604840040207
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0679328441619873,
+          "hybrid": 3.0679328441619873
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.042664349079132,
+          "hybrid": 3.042664349079132
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 1.0258000791072845,
+          "hybrid": 3.0258000791072845
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0422.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.114827899960801,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6153537631034851,
+          "hybrid": 1.615353763103485
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.08295106887817383,
+          "hybrid": 1.0829510688781738
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.20632803440093994,
+          "hybrid": 1.20632803440094
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.14371395111083984,
+          "hybrid": 1.1437139511108398
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.05736859992612153,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6153537631034851,
+          "hybrid": 1.615353763103485
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.08295106887817383,
+          "hybrid": 1.0829510688781738
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0427.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.11617429996840656,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6047401428222656,
+          "hybrid": 1.6047401428222656
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.15415704250335693,
+          "hybrid": 1.154157042503357
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.25809234380722046,
+          "hybrid": 1.2580923438072205
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1623830795288086,
+          "hybrid": 1.1623830795288086
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.05836240004282445,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.6047401428222656,
+          "hybrid": 1.6047401428222656
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.15415704250335693,
+          "hybrid": 1.154157042503357
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0488.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 8,
+      "crop_seconds": 0.12748700007796288,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5905291736125946,
+          "hybrid": 1.5905291736125946
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.17260700464248657,
+          "hybrid": 1.1726070046424866
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1137017011642456,
+          "hybrid": 1.1137017011642456
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1409798264503479,
+          "hybrid": 1.140979826450348
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 5,
+      "raw_candidates": 5,
+      "crop_seconds": 0.08357060002163053,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        21
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5905291736125946,
+          "hybrid": 1.5905291736125946
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.17260700464248657,
+          "hybrid": 1.1726070046424866
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5905291736125946,
+          "hybrid": 1.5905291736125946
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0861.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 11,
+      "crop_seconds": 0.1419208999723196,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4123457670211792,
+          "hybrid": 1.4123457670211792
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.040105223655700684,
+          "hybrid": 1.0401052236557007
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.25587695837020874,
+          "hybrid": 1.2558769583702087
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.13112062215805054,
+          "hybrid": 1.1311206221580505
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 5,
+      "crop_seconds": 0.06415620003826916,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.4123457670211792,
+          "hybrid": 1.4123457670211792
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.040105223655700684,
+          "hybrid": 1.0401052236557007
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0529.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 1,
+      "crop_seconds": 0.15485599997919053,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.0914680000860244,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0806.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.1653152999933809,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.03335446119308472,
+          "hybrid": 1.0333544611930847
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.104660400073044,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0849.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 3,
+      "crop_seconds": 0.17010210000444204,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 2,
+      "crop_seconds": 0.061050100019201636,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0874.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.11632070003543049,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.0599194000242278,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0165.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 4,
+      "crop_seconds": 0.11755930003710091,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.0353962779045105,
+          "hybrid": 1.0353962779045105
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 2,
+      "crop_seconds": 0.05867639998905361,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0300.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.11335080000571907,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.056874632835388184,
+          "hybrid": 1.0568746328353882
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.17655718326568604,
+          "hybrid": 1.176557183265686
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.05433200008701533,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 1.0,
+          "uncertainty": 0.056874632835388184,
+          "hybrid": 1.0568746328353882
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0607.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 0,
+      "crop_seconds": 0.14856949995737523,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5019261837005615,
+          "hybrid": 1.5019261837005615
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.11067029996775091,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0759.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.18335609999485314,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.13214540481567383,
+          "hybrid": 1.1321454048156738
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.054718800005503,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.13214540481567383,
+          "hybrid": 1.1321454048156738
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0255.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 0,
+      "crop_seconds": 0.11080419993959367,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.16438573598861694,
+          "hybrid": 1.164385735988617
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5328691899776459,
+          "hybrid": 1.5328691899776459
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.061521053314208984,
+          "hybrid": 1.061521053314209
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.056125400005839765,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.16438573598861694,
+          "hybrid": 1.164385735988617
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5328691899776459,
+          "hybrid": 1.5328691899776459
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0367.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.22358380001969635,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.10023289918899536,
+          "hybrid": 1.1002328991889954
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.11224138736724854,
+          "hybrid": 1.1122413873672485
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1018068790435791,
+          "hybrid": 1.101806879043579
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.09301950002554804,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.10023289918899536,
+          "hybrid": 1.1002328991889954
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.11224138736724854,
+          "hybrid": 1.1122413873672485
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0573.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 0,
+      "crop_seconds": 0.16516229999251664,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.16476386785507202,
+          "hybrid": 1.164763867855072
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5340054035186768,
+          "hybrid": 1.5340054035186768
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.06188315153121948,
+          "hybrid": 1.0618831515312195
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.0974976000143215,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.16476386785507202,
+          "hybrid": 1.164763867855072
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5340054035186768,
+          "hybrid": 1.5340054035186768
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0845.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 1,
+      "crop_seconds": 0.21305970009416342,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.14429718255996704,
+          "hybrid": 1.144297182559967
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5096290111541748,
+          "hybrid": 1.5096290111541748
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.05811572074890137,
+          "hybrid": 1.0581157207489014
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.1149917000439018,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.14429718255996704,
+          "hybrid": 1.144297182559967
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.5096290111541748,
+          "hybrid": 1.5096290111541748
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0051.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 1,
+      "crop_seconds": 0.237508499994874,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 0,
+      "crop_seconds": 0.12072330003138632,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0123.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.24519789998885244,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1289607286453247,
+          "hybrid": 1.1289607286453247
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 5,
+      "raw_candidates": 2,
+      "crop_seconds": 0.14993960002902895,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        8
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 1.0,
+          "uncertainty": 0.1289607286453247,
+          "hybrid": 1.1289607286453247
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 2.0,
+          "uncertainty": 0.19233345985412598,
+          "hybrid": 2.192333459854126
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0168.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 2,
+      "crop_seconds": 0.1847998999292031,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.061854899977333844,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  },
+  "train/IR/image/train_0703.jpg": {
+    "uniform_k8": {
+      "n_crops": 8,
+      "raw_candidates": 3,
+      "crop_seconds": 0.12376890005543828,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6,
+        34,
+        2,
+        14,
+        19
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    },
+    "global_budget_k8": {
+      "n_crops": 4,
+      "raw_candidates": 1,
+      "crop_seconds": 0.0687747000483796,
+      "selected_grid_indices": [
+        17,
+        0,
+        28,
+        6
+      ],
+      "selected_scores": [
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        },
+        {
+          "density": 0.0,
+          "uncertainty": 0.0,
+          "hybrid": 0.0
+        }
+      ]
+    }
+  }
+}

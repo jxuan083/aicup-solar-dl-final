@@ -1,0 +1,19 @@
+{
+  "method": "Per-image paired TIoU F1 delta; 10000 scene-cluster bootstrap draws",
+  "n_images": 265,
+  "n_scenes": 15,
+  "comparisons": [
+    {
+      "candidate": "global_budget_k16",
+      "baseline": "uniform_k16",
+      "mean_delta": 0.019399148094336335,
+      "ci95_scene_bootstrap": [
+        -0.00382450604205015,
+        0.030779383348740894
+      ],
+      "wins": 94,
+      "ties": 131,
+      "losses": 40
+    }
+  ]
+}

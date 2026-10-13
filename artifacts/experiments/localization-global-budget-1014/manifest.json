@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-14",
+  "scope": "Fixed global crop-budget allocation vs fixed per-image crop counts",
+  "weight_sha256": "1c10b8971a51a809fa25dcb3ae849190f2f2ee2936c625fa880842f841e3faf8",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "n_val_images": 265,
+  "n_val_scenes": 15,
+  "tile": 128,
+  "overlap": 0.25,
+  "mean_budgets": [
+    8,
+    16
+  ],
+  "minimum_coverage_crops_per_image": 4,
+  "max_crops_per_image": "2x mean budget",
+  "selector": "global greedy ranking by coarse proposal-center density + uncertainty; first reserve farthest-point coverage",
+  "gt_policy": "GT used only for scoring, never for crop selection or routing",
+  "warning": "Previously inspected development validation; local geometry proxy, not official score. See model-unseen scene confirmation.",
+  "selection_rule": "Per-image farthest-point minimum coverage, then global hybrid-score greedy allocation; crop count ties favor fewer crops and spatial spread"
+}
