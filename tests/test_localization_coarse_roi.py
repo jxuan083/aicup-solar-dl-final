@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 from localization_coarse_roi import (grid_windows, roi_scores, select_guided,
                                      select_uniform, select_with_coverage,
                                      allocate_global_budget)
+from localization_global_budget_unseen import choose_unseen_scene_images
 
 
 def box(x, y, confidence):
@@ -75,6 +76,21 @@ class CoarseRoiTests(unittest.TestCase):
         scores = [[{"hybrid": 0.0}]]
         with self.assertRaises(ValueError):
             allocate_global_budget(scores, windows, 2, min_per_image=1, max_per_image=1)
+
+    def test_unseen_scene_sample_excludes_checkpoint_training_groups(self):
+        split = {"split": {}, "groups": {}}
+        for group, ids in (("seen", ["a1", "a2", "a3", "a4"]),
+                           ("new1", ["b1", "b2", "b3", "b4"]),
+                           ("new2", ["c1", "c2", "c3", "c4"])):
+            for file_id in ids:
+                split["split"][file_id] = "train"
+                split["groups"][file_id] = group
+        ids1, groups1 = choose_unseen_scene_images(split, ["a1"], 2, 2, 7)
+        ids2, groups2 = choose_unseen_scene_images(split, ["a1"], 2, 2, 7)
+        self.assertEqual((ids1, groups1), (ids2, groups2))
+        self.assertEqual(len(ids1), 4)
+        self.assertNotIn("seen", groups1)
+        self.assertTrue(all(split["groups"][file_id] in groups1 for file_id in ids1))
 
 
 if __name__ == "__main__":
