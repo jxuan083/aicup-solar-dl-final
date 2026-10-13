@@ -77,7 +77,9 @@ def aggregate_image_bins(images: dict, arm_images: dict) -> list[dict]:
 
 def build(archive: Path, zoom_sweeps: list[Path] | None = None,
           adaptive_crop: Path | None = None,
-          coarse_roi: Path | None = None) -> dict:
+          coarse_roi: Path | None = None,
+          global_budget: Path | None = None,
+          unseen_global_budget: Path | None = None) -> dict:
     with zipfile.ZipFile(archive) as z:
         report = json.loads(z.read("report.json"))
         legacy_arms = [arm for arm, _ in ARMS if arm not in {
@@ -163,6 +165,29 @@ def build(archive: Path, zoom_sweeps: list[Path] | None = None,
                 "baseline": paired_row["baseline"] if paired_row else None,
                 "density": [by_density[k]["image_macro_tiou_f1"] for k in density_keys],
             })
+    global_budget_summary = None
+    if global_budget and unseen_global_budget:
+        global_budget_summary = {"rows": []}
+        for root, label in ((global_budget, "已檢視 validation"),
+                            (unseen_global_budget, "模型未見場景")):
+            run_report = json.loads((root / "report.json").read_text(encoding="utf-8"))
+            for budget in (8, 16):
+                arm_uniform = f"uniform_k{budget}"
+                arm_global = f"global_budget_k{budget}"
+                paired = json.loads((root / f"paired_k{budget}.json").read_text(encoding="utf-8"))
+                comparison = paired["comparisons"][0]
+                dense = run_report["arms"][arm_global].get("by_image_density", {}).get("dense_50plus", {})
+                global_budget_summary["rows"].append({
+                    "scope": label,
+                    "images": run_report["manifest"].get("n_images", run_report["manifest"].get("n_val_images")),
+                    "scenes": paired["n_scenes"],
+                    "budget": budget,
+                    "uniform": run_report["arms"][arm_uniform]["image_macro_tiou_f1"],
+                    "global": run_report["arms"][arm_global]["image_macro_tiou_f1"],
+                    "delta": comparison["mean_delta"],
+                    "ci95": comparison["ci95_scene_bootstrap"],
+                    "dense_images": dense.get("images", 0),
+                })
     keys = sorted(diagnostics[ARMS[0][0]])
     if any(set(diagnostics[arm]) != set(keys) for arm, _ in ARMS):
         raise ValueError("Per-image diagnostic IDs differ between method arms")
@@ -228,6 +253,7 @@ def build(archive: Path, zoom_sweeps: list[Path] | None = None,
         "arms_order": [arm for arm, _ in ARMS],
         "adaptive_crop": adaptive_summary,
         "coarse_roi": coarse_summary,
+        "global_budget": global_budget_summary,
         "diagnostic_note": "密度由每圖GT數分組；面板像素短邊是影像內觀測尺寸，可能受距離與裁切影響，不能單獨當作實際相機距離。",
     }
 
@@ -299,10 +325,15 @@ def main() -> None:
                         help="Adaptive proposal-crop run with report.json and paired_comparisons.json")
     parser.add_argument("--coarse-roi", type=Path,
                         help="Coarse ROI run with report.json and paired_k*.json")
+    parser.add_argument("--global-budget", type=Path,
+                        help="Fixed-total-budget validation run")
+    parser.add_argument("--unseen-global-budget", type=Path,
+                        help="Model-unseen scene confirmation run")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--preview", type=Path, default=PREVIEW)
     args = parser.parse_args()
-    result = build(args.archive, args.zoom_sweep, args.adaptive_crop, args.coarse_roi)
+    result = build(args.archive, args.zoom_sweep, args.adaptive_crop, args.coarse_roi,
+                   args.global_budget, args.unseen_global_budget)
     data = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", data)
     args.output.write_text(html, encoding="utf-8")
