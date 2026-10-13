@@ -1,6 +1,6 @@
 # AI CUP 2026 太陽能板缺陷辨識｜Deep Learning Final
 
-截至 **2026-10-13（台灣時間）** 的專案紀錄：程式、研究、資料切分、真實實驗結果、提交紀錄、失敗分析與視覺化。目標總分約 **0.85**；目前尚未達成。
+截至 **2026-10-14（台灣時間）** 的專案紀錄：程式、研究、資料切分、真實實驗結果、提交紀錄、失敗分析與視覺化。目標總分約 **0.85**；目前尚未達成。
 
 ## 先看資料長什麼樣
 
@@ -21,6 +21,8 @@
 總體分數儀表板另有[互動版](artifacts/visuals/dashboard.html)，新增 validation 低／中／高密度的圖片比例與 GT 面板比例；高密度只占 50.6% 圖片，卻占 89.2% 面板標註。
 
 逐框放大實驗把每張圖最多 4／8 個低信心框從原圖裁切、放大 2 倍重檢，並和同數量、同尺寸的均勻 crop 配對。候選框策略的逐圖平均為 **0.466／0.465**，加在固定 128px 後為 **0.725／0.722**，都未超過固定切片的 **0.732**；因此先停止這種簡單逐框重跑。研究下一個「粗掃熱圖／候選不確定性＋固定網格保底」方向，見[策略研究](reports/太陽能板自適應放大策略.md)與[逐框裁切實驗報告](reports/逐框自適應裁切實驗_2026-10-13.md)。
+
+粗掃候選 ROI 實驗在每圖 8／16 個 crop 的同預算下，密度導引分別為 **0.544／0.599**，均勻位置是 **0.524／0.576**；場景 bootstrap 的 95% 區間跨 0，尚未確認穩定增益。固定 128px 全切仍是 **0.732**。目前只把它當下一階段候選，需再用新場景驗證；[ROI 實驗報告](reports/粗掃導引ROI與固定覆蓋實驗_2026-10-14.md)有分密度結果和不確定性。
 
 先看 [實驗方法樹](docs/EXPERIMENT_TREE.md)：框框三個模型分支、每一層的比較、目前走哪條，以及 IR 偽色／文字旁枝。最新放大倍率實驗顯示 **128px 重疊切圖**的逐圖平均幾何代理為0.732，256px為0.627；[完整方法、分層結果與下一步自適應放大研究](docs/LOCALIZATION_ABLATION.md)。這不是競賽平台分數。
 
@@ -71,7 +73,8 @@ python eda/localization_dashboard.py \
   --archive /path/to/localization-ablation-2026-10-12.zip \
   --zoom-sweep artifacts/experiments/localization-zoom-sweep-1013 \
     artifacts/experiments/localization-zoom-sweep-1013-96 \
-  --adaptive-crop artifacts/experiments/localization-adaptive-crop-1013
+  --adaptive-crop artifacts/experiments/localization-adaptive-crop-1013 \
+  --coarse-roi artifacts/experiments/localization-coarse-roi-1014
 ```
 
 面板像素尺寸只作影像內可見尺度代理；目前沒有足夠相機中繼資料，不能據此斷言實際拍攝距離。

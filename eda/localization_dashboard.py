@@ -76,7 +76,8 @@ def aggregate_image_bins(images: dict, arm_images: dict) -> list[dict]:
 
 
 def build(archive: Path, zoom_sweeps: list[Path] | None = None,
-          adaptive_crop: Path | None = None) -> dict:
+          adaptive_crop: Path | None = None,
+          coarse_roi: Path | None = None) -> dict:
     with zipfile.ZipFile(archive) as z:
         report = json.loads(z.read("report.json"))
         legacy_arms = [arm for arm, _ in ARMS if arm not in {
@@ -125,6 +126,42 @@ def build(archive: Path, zoom_sweeps: list[Path] | None = None,
                 "delta": paired_row["mean_delta"] if paired_row else None,
                 "ci95": paired_row["ci95_scene_bootstrap"] if paired_row else None,
                 "baseline": paired_row["baseline"] if paired_row else None,
+            })
+    coarse_summary = None
+    if coarse_roi:
+        roi_report = json.loads((coarse_roi / "report.json").read_text(encoding="utf-8"))
+        paired_by_arm = {}
+        for budget in (8, 16):
+            paired = json.loads((coarse_roi / f"paired_k{budget}.json").read_text(encoding="utf-8"))
+            paired_by_arm.update({row["candidate"]: row for row in paired["comparisons"]})
+        roi_labels = {
+            "fixed_tile128": "固定重疊切片 128px（高預算參考）",
+            "uniform_k8": "均勻覆蓋 K=8",
+            "density_k8": "候選中心密度 K=8",
+            "uncertainty_k8": "低信心分數 K=8",
+            "hybrid_k8": "密度＋低信心 K=8",
+            "hybrid_cov25_k8": "密度＋低信心＋25%覆蓋 K=8",
+            "uniform_k16": "均勻覆蓋 K=16",
+            "density_k16": "候選中心密度 K=16",
+            "uncertainty_k16": "低信心分數 K=16",
+            "hybrid_k16": "密度＋低信心 K=16",
+            "hybrid_cov25_k16": "密度＋低信心＋25%覆蓋 K=16",
+        }
+        density_keys = ("sparse_under20", "medium_20to49", "dense_50plus")
+        coarse_summary = {"images": roi_report["manifest"]["n_val_images"], "arms": []}
+        for arm, label in roi_labels.items():
+            values = roi_report["arms"][arm]
+            paired_row = paired_by_arm.get(arm)
+            by_density = values.get("by_image_density", {})
+            coarse_summary["arms"].append({
+                "arm": arm, "label": label,
+                "image_macro_tiou": values["image_macro_tiou_f1"],
+                "pooled_tiou": values["pooled_tiou_f1"]["F1"],
+                "crops": values["crops"],
+                "delta": paired_row["mean_delta"] if paired_row else None,
+                "ci95": paired_row["ci95_scene_bootstrap"] if paired_row else None,
+                "baseline": paired_row["baseline"] if paired_row else None,
+                "density": [by_density[k]["image_macro_tiou_f1"] for k in density_keys],
             })
     keys = sorted(diagnostics[ARMS[0][0]])
     if any(set(diagnostics[arm]) != set(keys) for arm, _ in ARMS):
@@ -190,6 +227,7 @@ def build(archive: Path, zoom_sweeps: list[Path] | None = None,
         "split_sha256": report["manifest"]["split_sha256"],
         "arms_order": [arm for arm, _ in ARMS],
         "adaptive_crop": adaptive_summary,
+        "coarse_roi": coarse_summary,
         "diagnostic_note": "密度由每圖GT數分組；面板像素短邊是影像內觀測尺寸，可能受距離與裁切影響，不能單獨當作實際相機距離。",
     }
 
@@ -259,10 +297,12 @@ def main() -> None:
                         help="Run directories with zoom-sweep reports and per-image diagnostics")
     parser.add_argument("--adaptive-crop", type=Path,
                         help="Adaptive proposal-crop run with report.json and paired_comparisons.json")
+    parser.add_argument("--coarse-roi", type=Path,
+                        help="Coarse ROI run with report.json and paired_k*.json")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--preview", type=Path, default=PREVIEW)
     args = parser.parse_args()
-    result = build(args.archive, args.zoom_sweep, args.adaptive_crop)
+    result = build(args.archive, args.zoom_sweep, args.adaptive_crop, args.coarse_roi)
     data = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", data)
     args.output.write_text(html, encoding="utf-8")

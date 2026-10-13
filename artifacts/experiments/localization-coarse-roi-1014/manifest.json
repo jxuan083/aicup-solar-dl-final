@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-14",
+  "scope": "Frozen model coarse proposal heatmap and coverage-preserving ROI crops",
+  "weight_sha256": "1c10b8971a51a809fa25dcb3ae849190f2f2ee2936c625fa880842f841e3faf8",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "n_val_images": 265,
+  "tile": 128,
+  "overlap": 0.25,
+  "budgets": [
+    8,
+    16
+  ],
+  "signals": [
+    "density",
+    "uncertainty",
+    "hybrid"
+  ],
+  "coverage_fraction": 0.25,
+  "roi_score": "proposal-center count; uncertainty=sum(1-confidence); hybrid=count+uncertainty",
+  "selection": "top score with spatially spread ties; hybrid_cov reserves configured crop share for farthest-point coverage",
+  "control": "same 128px candidate grid and exact crop-forward budget; uniform uses farthest-point coverage only",
+  "gt_policy": "GT used only for scoring, never to generate or route crops",
+  "warning": "Previously inspected development validation; local geometry proxy, not official score",
+  "runner_commit": "4233aaf",
+  "runner_sha256": "4d27debd829b5c134220980779f887d1a5a25421b6294c194a666a9b06f3abf0"
+}

@@ -1,0 +1,94 @@
+{
+  "selection_overlap": {
+    "k8": {
+      "n_images": 265,
+      "mean_jaccard_by_pair": {
+        "density_k8__vs__uncertainty_k8": 0.8053560695070129,
+        "density_k8__vs__hybrid_k8": 0.8149158179346858,
+        "density_k8__vs__hybrid_cov25_k8": 0.6973227192095117,
+        "density_k8__vs__uniform_k8": 0.32405724254780854,
+        "uncertainty_k8__vs__hybrid_k8": 0.9896016771488471,
+        "uncertainty_k8__vs__hybrid_cov25_k8": 0.7859958071278826,
+        "uncertainty_k8__vs__uniform_k8": 0.2999573173158079,
+        "hybrid_k8__vs__hybrid_cov25_k8": 0.7859958071278826,
+        "hybrid_k8__vs__uniform_k8": 0.29900631862896015,
+        "hybrid_cov25_k8__vs__uniform_k8": 0.35215895215895215
+      }
+    },
+    "k16": {
+      "n_images": 265,
+      "mean_jaccard_by_pair": {
+        "density_k16__vs__uncertainty_k16": 0.9743773168501247,
+        "density_k16__vs__hybrid_k16": 0.9757091703462403,
+        "density_k16__vs__hybrid_cov25_k16": 0.8937387653681017,
+        "density_k16__vs__uniform_k16": 0.4548139494204507,
+        "uncertainty_k16__vs__hybrid_k16": 0.997780244173141,
+        "uncertainty_k16__vs__hybrid_cov25_k16": 0.9013680705648695,
+        "uncertainty_k16__vs__uniform_k16": 0.4524316729905943,
+        "hybrid_k16__vs__hybrid_cov25_k16": 0.9013680705648695,
+        "hybrid_k16__vs__uniform_k16": 0.4517283762872976,
+        "hybrid_cov25_k16__vs__uniform_k16": 0.47327982614391567
+      }
+    }
+  },
+  "density_vs_uniform": {
+    "k8": {
+      "mean_delta": 0.019599923048378265,
+      "by_density": {
+        "sparse_under20": {
+          "images": 118,
+          "scenes": 13,
+          "mean_delta": -0.004309248134556753,
+          "wins": 11,
+          "ties": 85,
+          "losses": 22
+        },
+        "dense_50plus": {
+          "images": 134,
+          "scenes": 2,
+          "mean_delta": 0.03584509861097032,
+          "wins": 83,
+          "ties": 37,
+          "losses": 14
+        },
+        "medium_20to49": {
+          "images": 13,
+          "scenes": 1,
+          "mean_delta": 0.0691713595252241,
+          "wins": 10,
+          "ties": 1,
+          "losses": 2
+        }
+      }
+    },
+    "k16": {
+      "mean_delta": 0.02387421863348638,
+      "by_density": {
+        "sparse_under20": {
+          "images": 118,
+          "scenes": 13,
+          "mean_delta": 0.00015829118221235362,
+          "wins": 12,
+          "ties": 92,
+          "losses": 14
+        },
+        "dense_50plus": {
+          "images": 134,
+          "scenes": 2,
+          "mean_delta": 0.04301288780496744,
+          "wins": 90,
+          "ties": 36,
+          "losses": 8
+        },
+        "medium_20to49": {
+          "images": 13,
+          "scenes": 1,
+          "mean_delta": 0.041866354808245895,
+          "wins": 10,
+          "ties": 1,
+          "losses": 2
+        }
+      }
+    }
+  }
+}

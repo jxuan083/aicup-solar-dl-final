@@ -1,0 +1,55 @@
+{
+  "method": "Per-image paired TIoU F1 delta; 10000 scene-cluster bootstrap draws",
+  "n_images": 265,
+  "n_scenes": 15,
+  "comparisons": [
+    {
+      "candidate": "density_k8",
+      "baseline": "uniform_k8",
+      "mean_delta": 0.019599923048378265,
+      "ci95_scene_bootstrap": [
+        -0.011940941348131591,
+        0.03239371111725478
+      ],
+      "wins": 104,
+      "ties": 123,
+      "losses": 38
+    },
+    {
+      "candidate": "uncertainty_k8",
+      "baseline": "uniform_k8",
+      "mean_delta": 0.020465551155411533,
+      "ci95_scene_bootstrap": [
+        -0.01069092825590014,
+        0.03284990122385635
+      ],
+      "wins": 106,
+      "ties": 122,
+      "losses": 37
+    },
+    {
+      "candidate": "hybrid_k8",
+      "baseline": "uniform_k8",
+      "mean_delta": 0.02037812018165166,
+      "ci95_scene_bootstrap": [
+        -0.010329189350193292,
+        0.03287633936337895
+      ],
+      "wins": 106,
+      "ties": 122,
+      "losses": 37
+    },
+    {
+      "candidate": "hybrid_cov25_k8",
+      "baseline": "uniform_k8",
+      "mean_delta": 0.014954847212852318,
+      "ci95_scene_bootstrap": [
+        -0.007930413407482333,
+        0.024242365296688908
+      ],
+      "wins": 101,
+      "ties": 126,
+      "losses": 38
+    }
+  ]
+}
