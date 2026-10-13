@@ -1,0 +1,56 @@
+import unittest
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
+from localization_coarse_roi import (grid_windows, roi_scores, select_guided,
+                                     select_uniform, select_with_coverage)
+
+
+def box(x, y, confidence):
+    return {"points": [[x, y], [x+2, y], [x+2, y+2], [x, y+2]],
+            "confidence": confidence}
+
+
+class CoarseRoiTests(unittest.TestCase):
+    def test_grid_tiles_cover_full_image_with_overlap(self):
+        windows = grid_windows((50, 70, 3), tile=32, overlap=.25)
+        covered = np.zeros((50, 70), dtype=bool)
+        for left, top, right, bottom in windows:
+            covered[top:bottom, left:right] = True
+        self.assertTrue(covered.all())
+        self.assertEqual(len(windows), len(set(windows)))
+
+    def test_density_and_uncertainty_heatmaps_rank_different_regions(self):
+        windows = [(0, 0, 20, 20), (20, 0, 40, 20), (40, 0, 60, 20), (60, 0, 80, 20)]
+        objects = [box(4, 4, .9), box(8, 8, .9), box(12, 12, .9), box(24, 4, .1)]
+        scores = roi_scores(objects, windows)
+        self.assertGreater(scores[0]["density"], scores[1]["density"])
+        self.assertGreater(scores[1]["uncertainty"], scores[0]["uncertainty"])
+        density = select_guided(scores, windows, 1, "density")
+        uncertainty = select_guided(scores, windows, 1, "uncertainty")
+        self.assertEqual(density, [0])
+        self.assertEqual(uncertainty, [1])
+
+    def test_guided_coverage_and_uniform_selection_respect_exact_budget(self):
+        windows = [(x, y, x+20, y+20) for y in (0, 20, 40) for x in (0, 20, 40, 60)]
+        scores = [{"density": float(i == 0), "uncertainty": 0.0,
+                   "hybrid": float(i == 0)} for i in range(len(windows))]
+        guided = select_guided(scores, windows, 8, "hybrid")
+        hybrid = select_with_coverage(scores, windows, 8, "hybrid", .25)
+        uniform = select_uniform(windows, 8)
+        for selected in (guided, hybrid, uniform):
+            self.assertEqual(len(selected), 8)
+            self.assertEqual(len(set(selected)), 8)
+        self.assertIn(0, hybrid)
+        self.assertNotEqual(guided, uniform)
+
+    def test_invalid_coverage_fraction_is_rejected(self):
+        with self.assertRaises(ValueError):
+            select_with_coverage([], [], 1, "hybrid", 1.1)
+
+
+if __name__ == "__main__":
+    unittest.main()
