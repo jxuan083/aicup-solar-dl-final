@@ -106,6 +106,54 @@ def select_uniform(windows, budget):
     return farthest_point_select(windows, min(budget, len(windows)))
 
 
+def allocate_global_budget(scores_by_image, windows_by_image, total_budget,
+                           min_per_image=4, max_per_image=None, signal="hybrid"):
+    """Allocate an exact crop budget across images using coarse ROI scores.
+
+    Every image first receives spatially spread coverage crops. Remaining slots
+    go to the globally strongest unselected windows, subject to a per-image cap.
+    Score ties favor images with fewer crops, then windows farther from crops
+    already selected in that image.
+    """
+    if len(scores_by_image) != len(windows_by_image):
+        raise ValueError("scores and windows must have one entry per image")
+    n_images = len(windows_by_image)
+    if total_budget < 0 or min_per_image < 0:
+        raise ValueError("budgets must be non-negative")
+    if max_per_image is None:
+        max_per_image = max((len(w) for w in windows_by_image), default=0)
+    if max_per_image < min_per_image:
+        raise ValueError("max_per_image must be >= min_per_image")
+    if total_budget > sum(min(max_per_image, len(w)) for w in windows_by_image):
+        raise ValueError("total budget exceeds available per-image capacity")
+    selected = [select_uniform(windows, min(min_per_image, len(windows)))
+                for windows in windows_by_image]
+    if sum(map(len, selected)) > total_budget:
+        raise ValueError("total budget is below the required coverage minimum")
+    while sum(map(len, selected)) < total_budget:
+        best = None
+        for image_index, (scores, windows, chosen) in enumerate(
+                zip(scores_by_image, windows_by_image, selected)):
+            if len(chosen) >= min(max_per_image, len(windows)):
+                continue
+            chosen_set = set(chosen)
+            for tile_index, window in enumerate(windows):
+                if tile_index in chosen_set:
+                    continue
+                cx, cy = center(window)
+                distance = min(((cx-center(windows[j])[0])**2+
+                                (cy-center(windows[j])[1])**2 for j in chosen),
+                               default=0.0)
+                score = float(scores[tile_index][signal])
+                rank = (score, -len(chosen), distance, -image_index, -tile_index)
+                if best is None or rank > best[0]:
+                    best = (rank, image_index, tile_index)
+        if best is None:
+            raise ValueError("unable to allocate the requested crop budget")
+        selected[best[1]].append(best[2])
+    return selected
+
+
 def paired_scene_bootstrap(diagnostics, baseline, candidates, draws=10000, seed=1013):
     base = diagnostics[baseline]["images"]
     keys = sorted(base)

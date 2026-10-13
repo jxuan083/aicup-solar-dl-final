@@ -6,7 +6,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 from localization_coarse_roi import (grid_windows, roi_scores, select_guided,
-                                     select_uniform, select_with_coverage)
+                                     select_uniform, select_with_coverage,
+                                     allocate_global_budget)
 
 
 def box(x, y, confidence):
@@ -50,6 +51,30 @@ class CoarseRoiTests(unittest.TestCase):
     def test_invalid_coverage_fraction_is_rejected(self):
         with self.assertRaises(ValueError):
             select_with_coverage([], [], 1, "hybrid", 1.1)
+
+    def test_global_budget_keeps_minimum_coverage_and_exact_total(self):
+        windows = [[(x, y, x+20, y+20) for y in (0, 20) for x in (0, 20, 40)] for _ in range(3)]
+        scores = [[{"hybrid": float(i == 0)} for i in range(6)],
+                  [{"hybrid": 0.0} for _ in range(6)],
+                  [{"hybrid": 0.0} for _ in range(6)]]
+        selected = allocate_global_budget(scores, windows, 7, min_per_image=2, max_per_image=6)
+        self.assertGreaterEqual(len(selected[0]), len(selected[1]))
+        self.assertEqual(sum(map(len, selected)), 7)
+        self.assertTrue(all(len(row) >= 2 for row in selected))
+        self.assertTrue(all(len(row) == len(set(row)) for row in selected))
+
+    def test_global_budget_respects_per_image_cap_and_exact_crop_count(self):
+        windows = [[(i*10, 0, i*10+10, 10) for i in range(8)] for _ in range(3)]
+        scores = [[{"hybrid": float(i == 0)} for i in range(8)] for _ in windows]
+        selected = allocate_global_budget(scores, windows, 18, min_per_image=2, max_per_image=7)
+        self.assertEqual(sum(map(len, selected)), 18)
+        self.assertLessEqual(max(map(len, selected)), 7)
+
+    def test_global_budget_rejects_impossible_configuration(self):
+        windows = [[(0, 0, 10, 10)]]
+        scores = [[{"hybrid": 0.0}]]
+        with self.assertRaises(ValueError):
+            allocate_global_budget(scores, windows, 2, min_per_image=1, max_per_image=1)
 
 
 if __name__ == "__main__":
