@@ -44,6 +44,14 @@
 
 [完整說明](docs/LOCALIZATION_PILOT.md)｜[小批報告](artifacts/experiments/desktop-pilot-1012/report.json)｜[完整 val 原始報告](artifacts/experiments/desktop-pilot-fullval-1012/report.json)
 
+定位分層 dashboard：[直接開啟頁面](eda/localization_dashboard.html)｜[產生程式](eda/localization_dashboard.py)。它將 frozen 265 張驗證結果按每圖面板密度、GT 面板像素短邊與場景分組，特別呈現中密度影像的漏檢／黏框。畫面可由 Release ZIP 重建：
+
+```bash
+python eda/localization_dashboard.py --archive /path/to/localization-ablation-2026-10-12.zip
+```
+
+面板像素尺寸只作影像內可見尺度代理；目前沒有足夠相機中繼資料，不能據此斷言實際拍攝距離。
+
 原始 full-val 報告的 `metric` 字串誤寫「same 20 keys」，實際 manifest 與計算納入 **265 張**；程式已修正，歷史原始檔保留不覆寫。
 
 已驗證的微調權重在 [GitHub Release](https://github.com/jxuan083/aicup-solar-panel-final/releases/tag/snapshot-2026-10-12)。[權重 metadata／SHA256](artifacts/model_release.json)。作者預訓練權重來源與下載雜湊也保留，使用時遵循作者條款。
