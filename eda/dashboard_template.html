@@ -37,6 +37,7 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 <p class="lead">Score = 0.7 × 定位（TIoU F1）＋ 0.3 × 文字（BERTScore）。定位的拆分以「所有類別混算（micro）」為假設，待探測提交確認。資料：train 1,046 組；目前方法＝黑色遮罩 baseline。</p>
 <div class="grid">
   <section class="card wide"><h2>1. 滿分 1.0 分布在哪裡</h2><p class="sub">每塊的寬度＝它在總分中的佔比。遠拍面板數量最多，定位分的大頭在這裡。</p><svg id="c1"></svg><div class="legend" id="l1"></div></section>
+  <section class="card wide"><h2>驗證集裡低／中／高密度各占多少？</h2><p class="sub">同一批 265 張 IR validation 圖分成三組。上方是圖片占比，下方是 GT 面板標註占比；高密度圖占一半，但包含將近九成的標註面板。</p><svg id="cDensity"></svg><div class="legend" id="lDensity"></div><p class="note">分組依每張圖 GT 面板數；這張比例圖說明各組樣本量，不代表模型在不同密度的好壞。scene 5 在密集中佔多數，密度與場景有混淆，切片實驗要分組比較。</p></section>
   <section class="card wide"><h2>2. 目前已拿到 vs 還沒拿到的分數</h2><p class="sub">藍＝baseline 已拿到，紅＝還沒拿到（右側數字＝可再拿的總分）。依可再拿的分數排序，越上面越該先做。</p><svg id="c2"></svg><div class="legend"><span><i style="background:var(--got)"></i>已拿到</span><span><i style="background:var(--lost)"></i>還沒拿到</span></div></section>
   <section class="card"><h2>3. 框的角點偏幾個像素，定位分掉多少</h2><p class="sub">把答案的四個角隨機偏移後重新評分（σ＝偏移標準差）。</p><svg id="c3"></svg></section>
   <section class="card"><h2>4. 瑕疵在哪幾類照片（文字分只來自這些）</h2><p class="sub">淺色條＝該類的總數，實心條＝其中含瑕疵的數量。EO 遠拍沒有任何 crack。</p>
@@ -92,6 +93,39 @@ function draw() {
       .text(d => x(d.x1) - x(d.x0) > 60 ? f2(d.v) : "");
     g.append("text").attr("class", "lbl2").attr("x", d => x(d.x0) + 4).attr("y", 60).text(d => x(d.x1) - x(d.x0) > 150 ? d.k : "");
     d3.select("#l1").html("").selectAll("span").data(segs).join("span").html(d => `<i style="background:${d.c}"></i>${d.k}　${f2(d.v)}`);
+  })();
+
+  // Validation density composition: image share and GT panel share.
+  (() => {
+    const rows = D.density.rows, colors = [css("--s1"), css("--s4"), css("--lost")];
+    const W = 1100, H = 154, L = 112, R = 12, barW = W - L - R;
+    const svg = d3.select("#cDensity").attr("viewBox", `0 0 ${W} ${H}`).html("");
+    const measures = [
+      {key: "image_share", label: "驗證圖片", total: D.density.n_images, field: "images", unit: "張"},
+      {key: "panel_share", label: "GT 面板", total: D.density.n_panels, field: "panels", unit: "片"}
+    ];
+    measures.forEach((m, row) => {
+      const y = 20 + row * 60;
+      svg.append("text").attr("class", "lbl").attr("x", L - 12).attr("y", y + 22)
+        .attr("text-anchor", "end").style("font-weight", 600).text(m.label);
+      let x = L;
+      rows.forEach((d, i) => {
+        const share = d[m.key], width = barW * share;
+        const g = svg.append("g");
+        g.append("rect").attr("x", x).attr("y", y).attr("width", width).attr("height", 34)
+          .attr("fill", colors[i]).attr("rx", i === 0 || i === rows.length - 1 ? 4 : 0);
+        if (width > 72) g.append("text").attr("x", x + width/2).attr("y", y + 22)
+          .attr("text-anchor", "middle").style("fill", "#fff").style("font-weight", 650)
+          .text(pct(share));
+        g.on("mousemove", e => showTip(e, `<b>${d.name}</b><br>${d[m.field].toLocaleString()} ${m.unit} / ${m.total.toLocaleString()}<br>占 ${pct(share)}<br>256px 切片基線 recall ${pct(d.recall)}`))
+          .on("mouseleave", hideTip);
+        x += width;
+      });
+      svg.append("text").attr("class", "lbl2").attr("x", W-R).attr("y", y+22)
+        .attr("text-anchor", "end").text(`總數 ${m.total.toLocaleString()} ${m.unit}`);
+    });
+    d3.select("#lDensity").html("").selectAll("span").data(rows).join("span")
+      .html((d, i) => `<i style="background:${colors[i]}"></i>${d.name}　${d.images} 張（${pct(d.image_share)}）・${d.panels.toLocaleString()} 片（${pct(d.panel_share)}）`);
   })();
 
   // 2. 已拿到 vs 還沒拿到（排序）

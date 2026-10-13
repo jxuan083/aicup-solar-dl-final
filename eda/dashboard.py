@@ -12,6 +12,33 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = json.load(open(os.path.join(ROOT, "eda/embeddings/score_breakdown.json")))
 seg = B["segments"]
 
+# IR localization validation set: image-count and GT-panel composition by density.
+loc = json.load(open(os.path.join(ROOT, "outputs/localization-ablation-1012-summary/report.json")))
+loc_density = loc["arms"]["B_tile256_quad"]["by_image_density"]
+split = json.load(open(os.path.join(ROOT, "data/split.json")))
+density_names = {"sparse_under20": "低密度（<20 片／圖）",
+                 "medium_20to49": "中密度（20–49 片／圖）",
+                 "dense_50plus": "高密度（≥50 片／圖）"}
+density_order = ["sparse_under20", "medium_20to49", "dense_50plus"]
+group_counts = {key: {"images": 0, "panels": 0} for key in density_order}
+for file_id, partition in split["split"].items():
+    if partition != "val":
+        continue
+    shapes = json.load(open(os.path.join(ROOT, f"9_16_train_set/train/IR/label/{file_id}.json")))["shapes"]
+    count = len(shapes)
+    key = "sparse_under20" if count < 20 else "medium_20to49" if count < 50 else "dense_50plus"
+    group_counts[key]["images"] += 1
+    group_counts[key]["panels"] += count
+n_images = sum(group_counts[k]["images"] for k in density_order)
+n_panels = sum(group_counts[k]["panels"] for k in density_order)
+density = {"n_images": n_images, "n_panels": n_panels,
+           "rows": [dict(key=k, name=density_names[k], images=group_counts[k]["images"],
+                         panels=group_counts[k]["panels"],
+                         image_share=group_counts[k]["images"]/n_images,
+                         panel_share=group_counts[k]["panels"]/n_panels,
+                         recall=loc_density[k]["recall"])
+                    for k in density_order]}
+
 # 圖 1：滿分 1.0 拆成哪幾塊（micro 假設）
 budget = [dict(k=f"定位｜{name}", v=0.7 * s["share"], grp="loc") for name, s in seg.items()] + [dict(k="文字（只算抓到的瑕疵）", v=0.3, grp="text")]
 # 圖 2：目前 baseline 還沒拿到的分數（定位：0.7 × 漏掉的 recall 比重；文字：還沒交任何瑕疵）
@@ -57,7 +84,7 @@ for cls, v in rt["classes"].items():
         q = np.percentile(r["dist"], [10, 25, 50, 75, 90]).round(4).tolist()
         rows.append(dict(text=r["text"], count=r["count"], group=r["group"], mean=round(r["mean"], 4), q=q))
     text["classes"][cls] = dict(n=v["n"], n_unique=v["n_unique"], rows=rows, strategies=v["strategies"])
-data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons, pseudo=pseudo, text=text), ensure_ascii=False)
+data = json.dumps(dict(budget=budget, gap=gap, sens=sens, defects=defects, reasons=reasons, pseudo=pseudo, text=text, density=density), ensure_ascii=False)
 html = open(os.path.join(ROOT, "eda/dashboard_template.html"), encoding="utf-8").read().replace("/*__DATA__*/null", data)
 open(os.path.join(ROOT, "eda/dashboard.html"), "w", encoding="utf-8").write(html)
 print("written eda/dashboard.html")

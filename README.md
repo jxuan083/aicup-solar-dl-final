@@ -18,6 +18,8 @@
 
 [![BBoxing 密度分層與面板可見尺度](artifacts/visuals/localization-overview.svg)](eda/localization_dashboard.html)
 
+總體分數儀表板另有[互動版](artifacts/visuals/dashboard.html)，新增 validation 低／中／高密度的圖片比例與 GT 面板比例；高密度只占 50.6% 圖片，卻占 89.2% 面板標註。
+
 先看 [實驗方法樹](docs/EXPERIMENT_TREE.md)：框框三個模型分支、每一層的比較、目前走哪條，以及 IR 偽色／文字旁枝。 最新定位消融發現，**256px 重疊切圖**的完整 IR val 幾何代理為0.559，勝過整張辨識的0.301；[完整方法、消融表與錯誤分層](docs/LOCALIZATION_ABLATION.md)。這不是競賽平台分數。
 
 ## 現況先看這裡
