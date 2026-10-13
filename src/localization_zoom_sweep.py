@@ -97,6 +97,7 @@ def main():
                                   "cuda": torch.version.cuda}}
     started = time.perf_counter()
     for tile in args.tiles:
+        arm_started = time.perf_counter()
         arm = f"B_tile{tile}_quad"
         predictions = {}
         tile_diagnostics = {}
@@ -156,7 +157,7 @@ def main():
             "recall_by_gt_short_side": diagnostics["recall_by_gt_short_side"],
             "by_image_density": diagnostics["by_image_density"],
             "by_scene": diagnostics["by_scene"],
-            "tile_inference_seconds": time.perf_counter()-started,
+            "tile_inference_seconds": time.perf_counter()-arm_started,
         }
         write(args.out/"report.json", report)
         print(arm, json.dumps(report["arms"][arm], ensure_ascii=False), flush=True)

@@ -12,7 +12,7 @@
 
 ### BBoxing：按影像密度看定位效果
 
-有做密度分層。把 265 張 validation 依每張 GT 面板數分成稀疏（118 張／773 片）、中密度（13 張／505 片）與密集（134 張／10,517 片）。256px 重疊切圖的 pooled recall 依序為 **96.1%、8.3%、46.5%**。但 13 張中密度圖全部來自 scene 5；密集圖也有 130/134 張來自 scene 5，所以不能把 8.3% 單獨歸因於中密度。這是既有 validation 的錯誤分析，不是重切 train／val，也沒有讓模型按密度自動切換方法。
+密度是依每張 GT 面板數作事後分組：低密度 <20 片（118 張／773 片）、中密度 20–49 片（13 張／505 片）、高密度 ≥50 片（134 張／10,517 片）。切圖從 256px 再放大後，逐圖平均 TIoU F1 由 **0.627** 升至 192px 的 **0.725**、128px 的 **0.732**；縮到 96px 則降至 **0.652**。高密度組的逐圖平均由 256px 的 **0.509** 升至約 **0.684**（192／128px），但低密度與高密度的最佳尺寸不完全相同。這些是已被檢視過的 validation 上的離線幾何代理，不是競賽分數；13 張中密度圖全部來自 scene 5，不能當成獨立密度因果結論。目前尚未做推論時自動選擇放大倍率。
 
 下圖可點開互動 dashboard，繼續看逐圖分布、面板像素尺度與拍攝場景差異。
 
@@ -20,7 +20,9 @@
 
 總體分數儀表板另有[互動版](artifacts/visuals/dashboard.html)，新增 validation 低／中／高密度的圖片比例與 GT 面板比例；高密度只占 50.6% 圖片，卻占 89.2% 面板標註。
 
-先看 [實驗方法樹](docs/EXPERIMENT_TREE.md)：框框三個模型分支、每一層的比較、目前走哪條，以及 IR 偽色／文字旁枝。 最新定位消融發現，**256px 重疊切圖**的完整 IR val 幾何代理為0.559，勝過整張辨識的0.301；[完整方法、消融表與錯誤分層](docs/LOCALIZATION_ABLATION.md)。這不是競賽平台分數。
+目前固定倍率尚未讓模型依影像自動放大；如何用粗模型輸出選 ROI、同時保護完全漏檢區，整理在[自適應放大研究報告](reports/太陽能板自適應放大策略.md)。
+
+先看 [實驗方法樹](docs/EXPERIMENT_TREE.md)：框框三個模型分支、每一層的比較、目前走哪條，以及 IR 偽色／文字旁枝。最新放大倍率實驗顯示 **128px 重疊切圖**的逐圖平均幾何代理為0.732，256px為0.627；[完整方法、分層結果與下一步自適應放大研究](docs/LOCALIZATION_ABLATION.md)。這不是競賽平台分數。
 
 ## 現況先看這裡
 
@@ -65,7 +67,10 @@
 上方是定位分層 dashboard 預覽；可[直接開啟互動頁](eda/localization_dashboard.html)。[產生程式](eda/localization_dashboard.py)，互動頁和 README 預覽圖可由 Release ZIP 重建：
 
 ```bash
-python eda/localization_dashboard.py --archive /path/to/localization-ablation-2026-10-12.zip
+python eda/localization_dashboard.py \
+  --archive /path/to/localization-ablation-2026-10-12.zip \
+  --zoom-sweep artifacts/experiments/localization-zoom-sweep-1013 \
+    artifacts/experiments/localization-zoom-sweep-1013-96
 ```
 
 面板像素尺寸只作影像內可見尺度代理；目前沒有足夠相機中繼資料，不能據此斷言實際拍攝距離。

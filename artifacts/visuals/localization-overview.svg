@@ -1,31 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="500" viewBox="0 0 1120 500">
 <rect width="100%" height="100%" rx="18" fill="#f4f5f1"/>
-<text x="34" y="48" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#20231f">定位診斷｜密度與面板可見尺度</text>
+<text x="34" y="48" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#20231f">定位診斷｜自適應放大前先看分層</text>
 <text x="34" y="74" font-family="Arial,sans-serif" font-size="13" fill="#656b64">固定權重・265 張 scene-held-out IR 驗證圖・11,795 片 GT｜離線幾何代理，不是競賽分數</text>
 <rect x="24" y="100" width="520" height="360" rx="13" fill="#ffffff" stroke="#e3e6df"/>
 <rect x="560" y="100" width="536" height="360" rx="13" fill="#ffffff" stroke="#e3e6df"/>
-<text x="46" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#20231f">每張圖面板數分層｜256px 切圖召回</text>
-<text x="46" y="154" font-family="Arial,sans-serif" font-size="12" fill="#656b64">分組內 GT pooled recall；右側標示圖片數與面板數</text>
-<text x="48" y="204" font-family="Arial,sans-serif" font-size="14" fill="#20231f">稀疏｜每張 &lt;20</text>
-<rect x="48" y="216" width="340" height="18" rx="5" fill="#f5f6f2"/>
-<rect x="48" y="216" width="326.8" height="18" rx="5" fill="#25876a"/>
-<text x="400" y="231" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#25876a">96.1%</text>
-<text x="462" y="231" font-family="Arial,sans-serif" font-size="11" fill="#656b64">118 張・773 片</text>
-<text x="48" y="281" font-family="Arial,sans-serif" font-size="14" fill="#20231f">中密度｜20–49</text>
-<rect x="48" y="293" width="340" height="18" rx="5" fill="#f5f6f2"/>
-<rect x="48" y="293" width="28.3" height="18" rx="5" fill="#de7138"/>
-<text x="400" y="308" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#de7138">8.3%</text>
-<text x="462" y="308" font-family="Arial,sans-serif" font-size="11" fill="#656b64">13 張・505 片</text>
-<text x="48" y="358" font-family="Arial,sans-serif" font-size="14" fill="#20231f">密集｜≥50</text>
-<rect x="48" y="370" width="340" height="18" rx="5" fill="#f5f6f2"/>
-<rect x="48" y="370" width="158.1" height="18" rx="5" fill="#326bd1"/>
-<text x="400" y="385" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#326bd1">46.5%</text>
-<text x="462" y="385" font-family="Arial,sans-serif" font-size="11" fill="#656b64">134 張・10,517 片</text>
-<rect x="44" y="410" width="480" height="40" rx="6" fill="#fff3e9"/>
-<text x="54" y="427" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#de7138">中密度 13 張全在 scene 5；密集組 134 張有 130 張也在 scene 5。</text>
-<text x="54" y="442" font-family="Arial,sans-serif" font-size="10" fill="#656b64">低召回可能混有場景／佈局效應，不能直接當成密度造成。</text>
-<text x="582" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#20231f">面板可見像素尺度｜三種重疊切圖召回</text>
-<text x="582" y="154" font-family="Arial,sans-serif" font-size="12" fill="#656b64">以標註多邊形短邊分組；不等同實際相機距離</text>
+<text x="46" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#20231f">每張圖先算分，再按密度組取平均</text>
+<text x="46" y="154" font-family="Arial,sans-serif" font-size="12" fill="#656b64">TIoU F1｜不要讓高密度圖因面板多而支配分數</text>
+<text x="48" y="190" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#20231f">低密度 &lt;20</text>
+<text x="420" y="190" font-family="Arial,sans-serif" font-size="11" fill="#656b64">118 張</text>
+<rect x="48" y="197" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="197" width="228.7" height="8" rx="3" fill="#326bd1"/>
+<text x="337" y="205" font-family="Arial,sans-serif" font-size="10" fill="#656b64">82%</text>
+<rect x="48" y="209" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="209" width="222.2" height="8" rx="3" fill="#de7138"/>
+<text x="337" y="217" font-family="Arial,sans-serif" font-size="10" fill="#656b64">79%</text>
+<rect x="48" y="221" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="221" width="227.7" height="8" rx="3" fill="#25876a"/>
+<text x="337" y="229" font-family="Arial,sans-serif" font-size="10" fill="#656b64">81%</text>
+<rect x="48" y="233" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="233" width="232.5" height="8" rx="3" fill="#8063bb"/>
+<text x="337" y="241" font-family="Arial,sans-serif" font-size="10" fill="#656b64">83%</text>
+<text x="48" y="260" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#20231f">中密度 20–49</text>
+<text x="420" y="260" font-family="Arial,sans-serif" font-size="11" fill="#656b64">13 張</text>
+<rect x="48" y="267" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="267" width="33.9" height="8" rx="3" fill="#326bd1"/>
+<text x="337" y="275" font-family="Arial,sans-serif" font-size="10" fill="#656b64">12%</text>
+<rect x="48" y="279" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="279" width="129.6" height="8" rx="3" fill="#de7138"/>
+<text x="337" y="287" font-family="Arial,sans-serif" font-size="10" fill="#656b64">46%</text>
+<rect x="48" y="291" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="291" width="136.2" height="8" rx="3" fill="#25876a"/>
+<text x="337" y="299" font-family="Arial,sans-serif" font-size="10" fill="#656b64">49%</text>
+<rect x="48" y="303" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="303" width="57.2" height="8" rx="3" fill="#8063bb"/>
+<text x="337" y="311" font-family="Arial,sans-serif" font-size="10" fill="#656b64">20%</text>
+<text x="48" y="330" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#20231f">高密度 ≥50</text>
+<text x="420" y="330" font-family="Arial,sans-serif" font-size="11" fill="#656b64">134 張</text>
+<rect x="48" y="337" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="337" width="142.6" height="8" rx="3" fill="#326bd1"/>
+<text x="337" y="345" font-family="Arial,sans-serif" font-size="10" fill="#656b64">51%</text>
+<rect x="48" y="349" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="349" width="193.1" height="8" rx="3" fill="#de7138"/>
+<text x="337" y="357" font-family="Arial,sans-serif" font-size="10" fill="#656b64">69%</text>
+<rect x="48" y="361" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="361" width="191.6" height="8" rx="3" fill="#25876a"/>
+<text x="337" y="369" font-family="Arial,sans-serif" font-size="10" fill="#656b64">68%</text>
+<rect x="48" y="373" width="280" height="8" rx="3" fill="#f5f6f2"/>
+<rect x="48" y="373" width="150.9" height="8" rx="3" fill="#8063bb"/>
+<text x="337" y="381" font-family="Arial,sans-serif" font-size="10" fill="#656b64">54%</text>
+<rect x="48" y="410" width="9" height="9" rx="2" fill="#326bd1"/><text x="62" y="419" font-family="Arial,sans-serif" font-size="10" fill="#656b64">256px</text>
+<rect x="142" y="410" width="9" height="9" rx="2" fill="#de7138"/><text x="156" y="419" font-family="Arial,sans-serif" font-size="10" fill="#656b64">192px</text>
+<rect x="236" y="410" width="9" height="9" rx="2" fill="#25876a"/><text x="250" y="419" font-family="Arial,sans-serif" font-size="10" fill="#656b64">128px</text>
+<rect x="330" y="410" width="9" height="9" rx="2" fill="#8063bb"/><text x="344" y="419" font-family="Arial,sans-serif" font-size="10" fill="#656b64">96px</text>
+<text x="48" y="445" font-family="Arial,sans-serif" font-size="10" fill="#656b64">128px 全體逐圖平均 0.732；96px 降至 0.652。中密度只有 13 張，且全在 scene 5。</text>
+<text x="582" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#20231f">面板可見像素尺度｜舊版三種切圖召回</text>
+<text x="582" y="154" font-family="Arial,sans-serif" font-size="12" fill="#656b64">以標註多邊形短邊分組；像素大小不等於實際相機距離</text>
 <text x="584" y="199" font-family="Arial,sans-serif" font-size="13" fill="#20231f">小｜短邊 &lt;16 px</text>
 <rect x="730" y="207" width="260" height="9" rx="3" fill="#f5f6f2"/>
 <rect x="730" y="207" width="162.9" height="9" rx="3" fill="#326bd1"/>
@@ -59,5 +88,5 @@
 <rect x="590" y="428" width="10" height="10" rx="2" fill="#326bd1"/><text x="606" y="437" font-family="Arial,sans-serif" font-size="11" fill="#656b64">320 px</text>
 <rect x="715" y="428" width="10" height="10" rx="2" fill="#de7138"/><text x="731" y="437" font-family="Arial,sans-serif" font-size="11" fill="#656b64">384 px</text>
 <rect x="840" y="428" width="10" height="10" rx="2" fill="#25876a"/><text x="856" y="437" font-family="Arial,sans-serif" font-size="11" fill="#656b64">256 px</text>
-<text x="32" y="482" font-family="Arial,sans-serif" font-size="11" fill="#656b64">同一驗證集已被檢視，圖表供錯誤分析；點開 README 中的連結可查看每圖散點、場景與失敗型態。</text>
+<text x="32" y="482" font-family="Arial,sans-serif" font-size="11" fill="#656b64">同一驗證集已被檢視，圖表供錯誤分析；點開 README 連結查看逐圖散點、場景與失敗型態。</text>
 </svg>

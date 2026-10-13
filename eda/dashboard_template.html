@@ -117,7 +117,7 @@ function draw() {
         if (width > 72) g.append("text").attr("x", x + width/2).attr("y", y + 22)
           .attr("text-anchor", "middle").style("fill", "#fff").style("font-weight", 650)
           .text(pct(share));
-        g.on("mousemove", e => showTip(e, `<b>${d.name}</b><br>${d[m.field].toLocaleString()} ${m.unit} / ${m.total.toLocaleString()}<br>占 ${pct(share)}<br>256px 切片基線 recall ${pct(d.recall)}`))
+        g.on("mousemove", e => showTip(e, `<b>${d.name}</b><br>${d[m.field].toLocaleString()} ${m.unit} / ${m.total.toLocaleString()}<br>占 ${pct(share)}<br>256px 切片基線・pooled 面板 recall ${pct(d.recall)}`))
           .on("mouseleave", hideTip);
         x += width;
       });

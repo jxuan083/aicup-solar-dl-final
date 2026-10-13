@@ -1,7 +1,9 @@
 """Build a self-contained diagnostic dashboard for the frozen localization ablation.
 
 Usage:
-  python eda/localization_dashboard.py --archive /path/to/localization-ablation-2026-10-12.zip
+  python eda/localization_dashboard.py --archive /path/to/localization-ablation-2026-10-12.zip \\
+      --zoom-sweep artifacts/experiments/localization-zoom-sweep-1013 \\
+      artifacts/experiments/localization-zoom-sweep-1013-96
 
 The output is an exploratory visualization of the previously inspected validation
 set. It is not an independent estimate of competition performance.
@@ -23,6 +25,9 @@ ARMS = [
     ("B_tile320_quad", "重疊切圖 320"),
     ("B_tile384_quad", "重疊切圖 384"),
     ("B_tile256_quad", "重疊切圖 256"),
+    ("B_tile192_quad", "重疊切圖 192"),
+    ("B_tile128_quad", "重疊切圖 128"),
+    ("B_tile96_quad", "重疊切圖 96"),
     ("E_full1024_quad", "整張 1024"),
     ("E_full640_conf010_quad", "整張 640・低信心門檻"),
 ]
@@ -70,11 +75,27 @@ def aggregate_image_bins(images: dict, arm_images: dict) -> list[dict]:
     return result
 
 
-def build(archive: Path) -> dict:
+def build(archive: Path, zoom_sweeps: list[Path] | None = None) -> dict:
     with zipfile.ZipFile(archive) as z:
         report = json.loads(z.read("report.json"))
+        legacy_arms = [arm for arm, _ in ARMS if arm not in {
+            "B_tile192_quad", "B_tile128_quad", "B_tile96_quad"}]
         diagnostics = {arm: json.loads(z.read(f"{arm}_diagnostics.json"))["images"]
-                       for arm, _ in ARMS}
+                       for arm in legacy_arms}
+    if zoom_sweeps:
+        for run_dir in zoom_sweeps:
+            zoom_report = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))
+            for arm, arm_report in zoom_report["arms"].items():
+                diagnostics[arm] = json.loads((run_dir / f"{arm}_diagnostics.json").read_text(encoding="utf-8"))["images"]
+                report["arms"][arm] = {
+                    "tiou": arm_report["tiou"],
+                    "count_metrics": arm_report["count_metrics"],
+                    "by_image_density": arm_report["by_image_density"],
+                    "recall_by_gt_short_side": arm_report["recall_by_gt_short_side"],
+                    "image_macro_tiou_f1": arm_report["image_macro_tiou_f1"],
+                    "tile_inference_seconds": arm_report["tile_inference_seconds"],
+                }
+        report["manifest"]["date"] = "2026-10-13"
     keys = sorted(diagnostics[ARMS[0][0]])
     if any(set(diagnostics[arm]) != set(keys) for arm, _ in ARMS):
         raise ValueError("Per-image diagnostic IDs differ between method arms")
@@ -96,6 +117,8 @@ def build(archive: Path) -> dict:
         arm_summary[arm] = {
             "label": label,
             "tiou": overall["tiou"]["F1"],
+            "image_macro_tiou": overall.get("image_macro_tiou_f1", sum(d["tiou"] for d in diagnostics[arm].values()) / len(diagnostics[arm])),
+            "inference_seconds": overall.get("tile_inference_seconds"),
             "precision": overall["count_metrics"]["precision"],
             "recall": overall["count_metrics"]["recall"],
             "count_f1": overall["count_metrics"]["F1"],
@@ -141,39 +164,42 @@ def build(archive: Path) -> dict:
 
 
 def write_preview(data: dict, path: Path) -> None:
-    """Write a lightweight SVG summary that GitHub can display in README."""
+    """Write a lightweight SVG preview emphasizing image-weighted density results."""
     path.parent.mkdir(parents=True, exist_ok=True)
     width, height = 1120, 500
     colors = {"ink": "#20231f", "muted": "#656b64", "line": "#e3e6df", "blue": "#326bd1",
-              "orange": "#de7138", "green": "#25876a", "bg": "#ffffff", "soft": "#f5f6f2"}
-    esc = lambda s: (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+              "orange": "#de7138", "green": "#25876a", "purple": "#8063bb", "bg": "#ffffff",
+              "soft": "#f5f6f2"}
+    esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
            '<rect width="100%" height="100%" rx="18" fill="#f4f5f1"/>',
-           f'<text x="34" y="48" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="{colors["ink"]}">定位診斷｜密度與面板可見尺度</text>',
+           f'<text x="34" y="48" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="{colors["ink"]}">定位診斷｜自適應放大前先看分層</text>',
            f'<text x="34" y="74" font-family="Arial,sans-serif" font-size="13" fill="{colors["muted"]}">固定權重・265 張 scene-held-out IR 驗證圖・11,795 片 GT｜離線幾何代理，不是競賽分數</text>']
-    cards = [(24, 100, 520, 360), (560, 100, 536, 360)]
-    for x, y, w, h in cards:
+    for x, y, w, h in [(24, 100, 520, 360), (560, 100, 536, 360)]:
         out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="13" fill="{colors["bg"]}" stroke="{colors["line"]}"/>')
-    out += [f'<text x="46" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="{colors["ink"]}">每張圖面板數分層｜256px 切圖召回</text>',
-            f'<text x="46" y="154" font-family="Arial,sans-serif" font-size="12" fill="{colors["muted"]}">分組內 GT pooled recall；右側標示圖片數與面板數</text>']
-    density_rows = [
-        ("稀疏｜每張 &lt;20", "sparse_under20", colors["green"]),
-        ("中密度｜20–49", "medium_20to49", colors["orange"]),
-        ("密集｜≥50", "dense_50plus", colors["blue"]),
-    ]
-    for i, (label, key, color) in enumerate(density_rows):
-        v = data["density"][key]
-        y = 204 + i * 77
-        out.append(f'<text x="48" y="{y}" font-family="Arial,sans-serif" font-size="14" fill="{colors["ink"]}">{label}</text>')
-        out.append(f'<rect x="48" y="{y+12}" width="340" height="18" rx="5" fill="{colors["soft"]}"/>')
-        out.append(f'<rect x="48" y="{y+12}" width="{340*v["recall"]:.1f}" height="18" rx="5" fill="{color}"/>')
-        out.append(f'<text x="400" y="{y+27}" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="{color}">{v["recall"]:.1%}</text>')
-        out.append(f'<text x="462" y="{y+27}" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">{v["images"]} 張・{v["gt"]:,} 片</text>')
-    out.append(f'<rect x="44" y="410" width="480" height="40" rx="6" fill="#fff3e9"/>')
-    out.append(f'<text x="54" y="427" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="{colors["orange"]}">中密度 13 張全在 scene 5；密集組 134 張有 130 張也在 scene 5。</text>')
-    out.append(f'<text x="54" y="442" font-family="Arial,sans-serif" font-size="10" fill="{colors["muted"]}">低召回可能混有場景／佈局效應，不能直接當成密度造成。</text>')
-    out += [f'<text x="582" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="{colors["ink"]}">面板可見像素尺度｜三種重疊切圖召回</text>',
-            f'<text x="582" y="154" font-family="Arial,sans-serif" font-size="12" fill="{colors["muted"]}">以標註多邊形短邊分組；不等同實際相機距離</text>']
+    out += [f'<text x="46" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="{colors["ink"]}">每張圖先算分，再按密度組取平均</text>',
+            f'<text x="46" y="154" font-family="Arial,sans-serif" font-size="12" fill="{colors["muted"]}">TIoU F1｜不要讓高密度圖因面板多而支配分數</text>']
+    methods = [("B_tile256_quad", "256", colors["blue"]), ("B_tile192_quad", "192", colors["orange"]),
+               ("B_tile128_quad", "128", colors["green"]), ("B_tile96_quad", "96", colors["purple"])]
+    density_rows = [("低密度 &lt;20", "sparse_under20"), ("中密度 20–49", "medium_20to49"),
+                    ("高密度 ≥50", "dense_50plus")]
+    for i, (label, key) in enumerate(density_rows):
+        y = 190 + i * 70
+        first = data["arms"]["B_tile256_quad"]["density"][key]
+        out.append(f'<text x="48" y="{y}" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="{colors["ink"]}">{label}</text>')
+        out.append(f'<text x="420" y="{y}" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">{first["images"]} 張</text>')
+        for j, (arm, short, color) in enumerate(methods):
+            val = data["arms"][arm]["density"][key]["tiou"]
+            yy = y + 7 + j * 12
+            out.append(f'<rect x="48" y="{yy}" width="280" height="8" rx="3" fill="{colors["soft"]}"/>')
+            out.append(f'<rect x="48" y="{yy}" width="{280*val:.1f}" height="8" rx="3" fill="{color}"/>')
+            out.append(f'<text x="337" y="{yy+8}" font-family="Arial,sans-serif" font-size="10" fill="{colors["muted"]}">{val:.0%}</text>')
+    for j, (_, short, color) in enumerate(methods):
+        x = 48 + j * 94
+        out.append(f'<rect x="{x}" y="410" width="9" height="9" rx="2" fill="{color}"/><text x="{x+14}" y="419" font-family="Arial,sans-serif" font-size="10" fill="{colors["muted"]}">{short}px</text>')
+    out.append(f'<text x="48" y="445" font-family="Arial,sans-serif" font-size="10" fill="{colors["muted"]}">128px 全體逐圖平均 0.732；96px 降至 0.652。中密度只有 13 張，且全在 scene 5。</text>')
+    out += [f'<text x="582" y="133" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="{colors["ink"]}">面板可見像素尺度｜舊版三種切圖召回</text>',
+            f'<text x="582" y="154" font-family="Arial,sans-serif" font-size="12" fill="{colors["muted"]}">以標註多邊形短邊分組；像素大小不等於實際相機距離</text>']
     size_keys = ["small_under16px", "medium_16to32px", "large_32pluspx"]
     labels = ["小｜短邊 &lt;16 px", "中｜16–32 px", "大｜≥32 px"]
     size_arms = [("B_tile320_quad", "320 px", colors["blue"]),
@@ -188,22 +214,22 @@ def write_preview(data: dict, path: Path) -> None:
             out.append(f'<rect x="730" y="{yy}" width="260" height="9" rx="3" fill="{colors["soft"]}"/>')
             out.append(f'<rect x="730" y="{yy}" width="{260*val:.1f}" height="9" rx="3" fill="{color}"/>')
             out.append(f'<text x="1000" y="{yy+9}" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">{val:.0%}</text>')
-    legend = [("320 px", colors["blue"]), ("384 px", colors["orange"]), ("256 px", colors["green"])]
-    for i, (label, color) in enumerate(legend):
+    for i, (label, color) in enumerate([("320 px", colors["blue"]), ("384 px", colors["orange"]), ("256 px", colors["green"]) ]):
         x = 590 + i * 125
         out.append(f'<rect x="{x}" y="428" width="10" height="10" rx="2" fill="{color}"/><text x="{x+16}" y="437" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">{label}</text>')
-    out.append(f'<text x="32" y="482" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">同一驗證集已被檢視，圖表供錯誤分析；點開 README 中的連結可查看每圖散點、場景與失敗型態。</text>')
+    out.append(f'<text x="32" y="482" font-family="Arial,sans-serif" font-size="11" fill="{colors["muted"]}">同一驗證集已被檢視，圖表供錯誤分析；點開 README 連結查看逐圖散點、場景與失敗型態。</text>')
     out.append('</svg>')
-    path.write_text('\n'.join(out), encoding="utf-8")
-
+    path.write_text('\n'.join(out), encoding='utf-8')
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--zoom-sweep", type=Path, nargs="+", required=True,
+                        help="Run directories with zoom-sweep reports and per-image diagnostics")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--preview", type=Path, default=PREVIEW)
     args = parser.parse_args()
-    result = build(args.archive)
+    result = build(args.archive, args.zoom_sweep)
     data = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", data)
     args.output.write_text(html, encoding="utf-8")
