@@ -1,11 +1,12 @@
-param([Parameter(Mandatory=$true)][string]$RootDir,[int]$Limit=0)
+param([Parameter(Mandatory=$true)][string]$RootDir,[int]$Limit=0,
+      [int[]]$Tiles=@(192,128),[string]$RunId='1013')
 $ErrorActionPreference='Stop'
 $env:PYTHONUTF8='1'; $env:PYTHONIOENCODING='utf-8'
 $env:YOLO_CONFIG_DIR=Join-Path $RootDir '.yolo-config'
 $env:CUBLAS_WORKSPACE_CONFIG=':4096:8'
 $env:OMP_NUM_THREADS='4'; $env:MKL_NUM_THREADS='4'
 Set-Location $RootDir
-$out=Join-Path $RootDir 'outputs\localization-zoom-sweep-1013'
+$out=Join-Path $RootDir "outputs\localization-zoom-sweep-$RunId"
 New-Item -ItemType Directory -Force $out | Out-Null
 function Save-State([string]$Status,[string]$Message) {
     @{status=$Status;message=$Message;utc=[DateTime]::UtcNow.ToString('o')} |
@@ -18,7 +19,8 @@ try {
     $p=Start-Process $python -ArgumentList $testArguments -Wait -PassThru `
         -RedirectStandardOutput "$out\tests.stdout.log" -RedirectStandardError "$out\tests.stderr.log"
     if ($p.ExitCode -ne 0) { throw "Localization ablation tests exited $($p.ExitCode)" }
-    $evalArguments=@('-u','src/localization_zoom_sweep.py','--limit',"$Limit")
+    $tileArguments=@($Tiles | ForEach-Object { "$_" })
+    $evalArguments=@('-u','src/localization_zoom_sweep.py','--tiles') + $tileArguments + @('--limit',"$Limit",'--out',$out)
     $p=Start-Process $python -ArgumentList $evalArguments -Wait -PassThru `
         -RedirectStandardOutput "$out\evaluation.stdout.log" -RedirectStandardError "$out\evaluation.stderr.log"
     if ($p.ExitCode -ne 0) { throw "Zoom sweep exited $($p.ExitCode)" }
