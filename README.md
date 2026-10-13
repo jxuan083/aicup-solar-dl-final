@@ -44,7 +44,11 @@
 
 [完整說明](docs/LOCALIZATION_PILOT.md)｜[小批報告](artifacts/experiments/desktop-pilot-1012/report.json)｜[完整 val 原始報告](artifacts/experiments/desktop-pilot-fullval-1012/report.json)
 
-定位分層 dashboard：[直接開啟頁面](eda/localization_dashboard.html)｜[產生程式](eda/localization_dashboard.py)。它將 frozen 265 張驗證結果按每圖面板密度、GT 面板像素短邊與場景分組，特別呈現中密度影像的漏檢／黏框。畫面可由 Release ZIP 重建：
+定位分層 dashboard：點下方預覽圖可開互動版；也可[直接開啟頁面](eda/localization_dashboard.html)。它將 frozen 265 張驗證結果按每圖面板密度、GT 面板像素短邊與場景分組，特別呈現中密度影像的漏檢／黏框。
+
+[![定位診斷預覽：密度與面板可見尺度](artifacts/visuals/localization-overview.svg)](eda/localization_dashboard.html)
+
+[產生程式](eda/localization_dashboard.py)。互動頁和 README 預覽圖可由 Release ZIP 重建：
 
 ```bash
 python eda/localization_dashboard.py --archive /path/to/localization-ablation-2026-10-12.zip
