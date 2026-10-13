@@ -1,6 +1,6 @@
 # 實驗方法樹
 
-更新：2026-10-12。這是專案路線圖與狀態索引。每一層先列選擇，再記錄成效與走哪條；原始數據見節點連結。**平台成績、完整 val、GT 條件分析不可互相代換。**
+更新：2026-10-13。這是專案路線圖與狀態索引。每一層先列選擇，再記錄成效與走哪條；原始數據見節點連結。**平台成績、完整 val、GT 條件分析不可互相代換。**
 
 狀態：`已跑`＝有實際結果；`驗證中`＝正在執行檢查或對照；`待測`＝尚未跑；`歷史`＝保留紀錄；`目前路線`＝開發方向，未必已部署或提交。
 
@@ -27,19 +27,21 @@
 │  │  │  └─ 前景裁切＋四邊形：0.313386【目前最佳幾何候選】
 │  │  │     └─ 3,104 預測對 11,795 GT；仍需修漏框，未跑 test／提交
 │  │  │
-│  │  ├─ 1.3 看圖尺度【本輪驗證中；權重固定，不重訓】
+│  │  ├─ 1.3 看圖尺度【完整265張已跑；權重固定，無重訓】
 │  │  │  ├─ A：整張，imgsz640、confidence0.25【對照起點】
-│  │  │  ├─ B：重疊切圖 320px → 放大辨識 → 還原座標 → 去重
-│  │  │  │  ├─ 敏感度：384px、256px；固定 25% 重疊
-│  │  │  │  └─ 保留整張結果；拒絕內部切邊碎片；用多邊形去重
+│  │  │  ├─ B：重疊切圖 → 放大辨識 → 還原座標 → 去重【目前開發主線】
+│  │  │  │  ├─ 384px：TIoU0.509；small GT recall0.736
+│  │  │  │  ├─ 320px：TIoU0.537；small GT recall0.626
+│  │  │  │  └─ 256px：TIoU0.559【總體最佳】；small GT recall0.637；推論56秒
+│  │  │  │     └─ 保留整張結果；拒絕內部切邊碎片；用多邊形去重
 │  │  │  ├─ 尺度對照：整張 imgsz1024
 │  │  │  └─ 門檻對照：整張 confidence0.10
 │  │  │
-│  │  ├─ 1.4 幾何驗證層【本輪驗證中】
+│  │  ├─ 1.4 幾何驗證層【已跑；這版不採用】
 │  │  │  ├─ 尺寸、長寬比、矩形程度：只用 train 估計寬鬆範圍
 │  │  │  ├─ 同圖鄰近面板大小／長邊方向一致性
-│  │  │  ├─ filter-only：量出刪框是否反而傷到正確面板
-│  │  │  └─ gap recovery：以影像現有前景候選補缺口，檢查重疊
+│  │  │  ├─ filter-only：A0.301→0.299；B3200.537→0.487
+│  │  │  └─ gap recovery：A→0.353；B320→0.505，仍低於B320
 │  │  │     └─ 不憑空按格子生成面板；目前未實作完整行列格點模型
 │  │  │
 │  │  └─ 1.5 組合消融【本輪主要四組；同一份完整 val】
@@ -89,7 +91,7 @@
 
 | 模型分支 | 實際執行 | 完整場景 val 成效 | 目前決策 |
 | --- | --- | --- | --- |
-| ① 公開 YOLO 太陽能板模型＋微調 | 已完成 | 最佳幾何代理 0.313386 | 先改善漏框，正在測尺度與驗證層 |
+| ① 公開 YOLO 太陽能板模型＋微調 | 已完成 | 整張0.301；256px切圖0.559 | 開發路線採256px切圖；這版幾何驗證層停用 |
 | ② SAM | 未跑 | 無 | 保留分支，不宣稱優於① |
 | ③ 直接角點模型 | 未跑 | 無 | 保留分支，尚未確認投入必要性 |
 
@@ -105,7 +107,7 @@
 ## 原始證據與方法來源
 
 - [定位 pilot 與完整 val](LOCALIZATION_PILOT.md)、[現有完整驗證原件](../artifacts/experiments/desktop-pilot-fullval-1012/)
-- 本輪：[程式](../src/localization_ablation.py)、[Windows runner](../scripts/windows_localization_ablation.ps1)。結果完成後封存於 `artifacts/experiments/localization-ablation-1012/`。
+- 本輪：[結果報告](LOCALIZATION_ABLATION.md)、[程式](../src/localization_ablation.py)、[Windows runner](../scripts/windows_localization_ablation.ps1)。完整 JSON 與逐圖診斷封存在 GitHub Release。
 - [IR baseline](IR_BASELINE.md)、[文字 OOF](TEXT_BASELINE.md)、[平台失敗分析](PUBLIC_V2_REVIEW.md)
 - [Claude 探索紀錄](LOG.md)、[偽色實驗](../artifacts/eda/pseudo_sim.json)、[增強實驗](../artifacts/eda/gray_enhance_sim.json)
 - [SAHI 原論文](https://arxiv.org/abs/2202.06934)、[作者切圖說明](https://github.com/obss/sahi/blob/main/docs/guides/sliced-inference.md)、[Ultralytics 推論參數](https://docs.ultralytics.com/modes/predict)
