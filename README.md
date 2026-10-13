@@ -2,6 +2,14 @@
 
 截至 **2026-10-12（台灣時間）** 的專案紀錄：程式、研究、資料切分、真實實驗結果、提交紀錄、失敗分析與視覺化。目標總分約 **0.85**；目前尚未達成。
 
+## 先看資料長什麼樣
+
+訓練集與驗證集有人工標註框；競賽測試集沒有公開答案。藍框是太陽能板，橘框是 hotspot，紅框是 crack。點圖可進入[互動案例頁](artifacts/visuals/preview.html)，查看其他例子與答案／預測對照。
+
+[![訓練、驗證與測試集影像範例；只有前兩者顯示標準答案](artifacts/visuals/dataset-examples.png)](artifacts/visuals/preview.html)
+
+資料量：train 1,046 組 EO／IR、validation 265 組、test 696 組（1,392 張影像）。test 圖只展示影像本身，沒有用預測代替標準答案。
+
 先看 [實驗方法樹](docs/EXPERIMENT_TREE.md)：框框三個模型分支、每一層的比較、目前走哪條，以及 IR 偽色／文字旁枝。 最新定位消融發現，**256px 重疊切圖**的完整 IR val 幾何代理為0.559，勝過整張辨識的0.301；[完整方法、消融表與錯誤分層](docs/LOCALIZATION_ABLATION.md)。這不是競賽平台分數。
 
 ## 現況先看這裡
