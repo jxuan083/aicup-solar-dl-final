@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="880" viewBox="0 0 1440 880" role="img" aria-labelledby="title desc">
+  <title id="title">太陽能板定位實驗摘要</title>
+  <desc id="desc">固定 128 像素切片在本地驗證取得最高逐圖平均幾何代理分數。高密度圖片占一半，但包含近九成面板標註。</desc>
+  <rect width="1440" height="880" fill="#f3f0e8"/>
+  <rect x="0" y="0" width="1440" height="12" fill="#e3a629"/>
+
+  <text x="76" y="70" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#9a6720">AI CUP 2026 / LOCALIZATION FIELD NOTES</text>
+  <text x="76" y="142" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#182c35">先切小，再找面板</text>
+  <text x="78" y="184" font-family="Arial, sans-serif" font-size="20" fill="#53646a">目前最可靠的定位方向：固定 128px 重疊切片；自適應放大尚未勝出。</text>
+
+  <rect x="76" y="224" width="1288" height="254" rx="18" fill="#182c35"/>
+  <text x="112" y="269" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.8" fill="#e3b14a">固定切片尺寸比較</text>
+  <text x="112" y="361" font-family="Arial, sans-serif" font-size="86" font-weight="700" fill="#fffaf0">0.732</text>
+  <text x="116" y="397" font-family="Arial, sans-serif" font-size="18" fill="#c8d0cf">128px｜目前最佳逐圖平均</text>
+  <line x1="470" y1="264" x2="470" y2="438" stroke="#496069" stroke-width="1"/>
+
+  <text x="516" y="292" font-family="Arial, sans-serif" font-size="14" fill="#c8d0cf">逐圖平均 TIoU F1（本地幾何代理）</text>
+  <text x="516" y="334" font-family="Arial, sans-serif" font-size="15" fill="#fffaf0">256px</text>
+  <rect x="625" y="316" width="384" height="20" rx="5" fill="#334b54"/>
+  <rect x="625" y="316" width="328" height="20" rx="5" fill="#83989a"/>
+  <text x="1028" y="334" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#fffaf0">0.627</text>
+  <text x="516" y="370" font-family="Arial, sans-serif" font-size="15" fill="#fffaf0">192px</text>
+  <rect x="625" y="352" width="384" height="20" rx="5" fill="#334b54"/>
+  <rect x="625" y="352" width="379" height="20" rx="5" fill="#83989a"/>
+  <text x="1028" y="370" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#fffaf0">0.725</text>
+  <text x="516" y="406" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#fffaf0">128px</text>
+  <rect x="625" y="388" width="384" height="20" rx="5" fill="#334b54"/>
+  <rect x="625" y="388" width="383" height="20" rx="5" fill="#e3b14a"/>
+  <text x="1028" y="406" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#eac76d">0.732</text>
+  <text x="516" y="442" font-family="Arial, sans-serif" font-size="15" fill="#fffaf0">96px</text>
+  <rect x="625" y="424" width="384" height="20" rx="5" fill="#334b54"/>
+  <rect x="625" y="424" width="341" height="20" rx="5" fill="#83989a"/>
+  <text x="1028" y="442" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#fffaf0">0.652</text>
+  <text x="1172" y="310" font-family="Arial, sans-serif" font-size="13" fill="#c8d0cf">265 張 IR validation</text>
+  <text x="1172" y="337" font-family="Arial, sans-serif" font-size="13" fill="#c8d0cf">固定權重、同一切分</text>
+  <text x="1172" y="364" font-family="Arial, sans-serif" font-size="13" fill="#c8d0cf">非競賽平台分數</text>
+
+  <text x="76" y="540" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#182c35">影像數量不等於面板數量</text>
+  <text x="78" y="573" font-family="Arial, sans-serif" font-size="16" fill="#53646a">依每張圖的 GT 面板數事後分組；密集場景值得優先處理，但分組和拍攝場景有混淆。</text>
+
+  <text x="78" y="632" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2" fill="#53646a">驗證影像比例</text>
+  <rect x="78" y="650" width="600" height="25" rx="6" fill="#e5e0d5"/>
+  <path d="M84 650 H343 V675 H84 Q78 675 78 669 V656 Q78 650 84 650Z" fill="#78a7a1"/>
+  <rect x="343" y="650" width="29" height="25" fill="#e3b14a"/>
+  <path d="M372 650 H672 Q678 650 678 656 V669 Q678 675 672 675 H372Z" fill="#df7955"/>
+  <text x="78" y="705" font-family="Arial, sans-serif" font-size="15" fill="#182c35">低 44.5%（118 張）</text>
+  <text x="286" y="732" font-family="Arial, sans-serif" font-size="14" fill="#53646a">中 4.9%（13 張）</text>
+  <text x="484" y="705" font-family="Arial, sans-serif" font-size="15" fill="#182c35">高 50.6%（134 張）</text>
+
+  <text x="756" y="632" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2" fill="#53646a">GT 面板標註比例</text>
+  <rect x="756" y="650" width="600" height="25" rx="6" fill="#e5e0d5"/>
+  <path d="M762 650 H795 V675 H762 Q756 675 756 669 V656 Q756 650 762 650Z" fill="#78a7a1"/>
+  <rect x="795" y="650" width="26" height="25" fill="#e3b14a"/>
+  <path d="M821 650 H1350 Q1356 650 1356 656 V669 Q1356 675 1350 675 H821Z" fill="#df7955"/>
+  <text x="756" y="705" font-family="Arial, sans-serif" font-size="15" fill="#182c35">低 6.6%（773 片）</text>
+  <text x="966" y="732" font-family="Arial, sans-serif" font-size="14" fill="#53646a">中 4.3%（505 片）</text>
+  <text x="1168" y="705" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#182c35">高 89.2%（10,517 片）</text>
+
+  <rect x="76" y="770" width="1288" height="70" rx="12" fill="#e8e2d5"/>
+  <circle cx="108" cy="805" r="7" fill="#c65f3c"/>
+  <text x="130" y="801" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#182c35">解讀邊界</text>
+  <text x="130" y="823" font-family="Arial, sans-serif" font-size="14" fill="#53646a">低／中／高密度是事後統計；中密度只有 13 張且全來自同一場景。跨圖動態分配尚未在未見場景穩定提升。</text>
+</svg>
