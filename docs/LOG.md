@@ -272,3 +272,10 @@
 ### 完整IR定位驗證完成（2026-10-12 16:59）
 - 265圖／11795GT全部納入，凍結last與先前pilot SHA一致。baseline0.27656、預訓練quad0.14290、30圖5epoch後quad0.30122、前景裁切quad0.31339，3104候選。
 - 正向訊號延續但仍漏框嚴重；作者權重直接用不佳，20圖0.430高於full val，不以小批分數宣稱性能。完整任務約93秒，無重訓／test／提交；詳細LOCALIZATION_PILOT.md。
+
+### 偽色 IR 熱點：論文查證與 scene-held-out 前處理對照（2026-10-15）
+- 使用 Claude Sonnet 搜尋論文，再抽查原始論文／官方頁。未找到 PV 熱像上直接驗證未知偽色反轉或 CDF matching 的研究；圖表 colormap inversion 與跨電廠 domain adaptation 是旁證，不等於這個方法已被證實。
+- 固定 781 train / 265 val scene split；參考 CDF、M0 門檻都只由 train 建立。全 265 val 圖納入（121 張無 hotspot），四個處理法在共同 11,794 個 GT 面板上比較；144 個 hotspot。只診斷分類前處理，沒有自動框／平台分數。
+- 原灰階 AUC/AP/F1：0.9951 / 0.5343 / 0.0994；固定門檻 recall 6.25%，FP/千正常板 2.40。偽色模擬 + palette inversion + train-only CDF：AUC/AP/F1 0.9880 / 0.6914 / 0.2790；recall 95.14%，FP/千正常板 60.17。高召回伴隨約 25 倍誤報，不採為提交方案。
+- 模擬為 OpenCV Inferno LUT 近似先前 matplotlib 色表；即使 scene-held-out 也只驗證已知合成轉換，不代表未知實際 palette。舊 0.968 是 160 張含 hotspot 圖、GT 完整面板、跨 scene 且 ties 未正確處理的 AUC，不能當成現況或平台成績。
+- 下一步先檢查 200 張真實偽色圖的色帶、色彩曲線與 palette 群；確認可逆後再測多種 LUT／門檻穩健性。詳見 `reports/PSEUDOCOLOR_HOTSPOT_VALIDATION_2026-10-15.md`。

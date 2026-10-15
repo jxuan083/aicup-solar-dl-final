@@ -1,0 +1,995 @@
+{
+  "status": "measured_local_run",
+  "experiment": "fixed scene split; simulate inferno/JPEG on every held-out IR image; GT-panel M0 diagnostic",
+  "split_file": "data\\split.json",
+  "train_images": 781,
+  "val_images": 265,
+  "val_normal_only_images": 121,
+  "common_instances_excluded_for_any_method": 1,
+  "calibration_instances": 14905,
+  "calibration_hotspots": 300,
+  "train_only_m0_threshold": 60.250000000000114,
+  "cdf_fit": "all non-background grayscale pixels from train partition only",
+  "pseudo_simulation": "per-image q05/q90 -> OpenCV Inferno LUT, JPEG quality 90; palette is a close implementation-level approximation of the earlier matplotlib LUT",
+  "features": "existing hotspot_baseline.extract white-hot M0, eroded GT polygons and fg exclusion",
+  "results": {
+    "raw_grayscale": {
+      "instances": 11794,
+      "hotspots": 144,
+      "auc_tie_aware": 0.9950676561754888,
+      "threshold_metrics_train_threshold": {
+        "tp": 9,
+        "fp": 28,
+        "fn": 135,
+        "tn": 11622,
+        "f1": 0.09944751381215469,
+        "recall": 0.0625,
+        "fp_per_1000_normal": 2.40343347639485,
+        "ap": 0.5343030487590846
+      },
+      "unique_score_fraction": 0.16974732915041546,
+      "held_out_scenes": {
+        "10": {
+          "instances": 9,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 9,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "22": {
+          "instances": 36,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 4,
+            "fn": 0,
+            "tn": 32,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 111.11111111111111,
+            "ap": null
+          }
+        },
+        "3": {
+          "instances": 349,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 347,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 5.730659025787966,
+            "ap": null
+          }
+        },
+        "31": {
+          "instances": 15,
+          "hotspots": 1,
+          "auc_tie_aware": 1.0,
+          "threshold_metrics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 14,
+            "f1": 1.0,
+            "recall": 1.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": 1.0
+          }
+        },
+        "39": {
+          "instances": 221,
+          "hotspots": 6,
+          "auc_tie_aware": 1.0,
+          "threshold_metrics": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "tn": 215,
+            "f1": 1.0,
+            "recall": 1.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": 0.9999999999999999
+          }
+        },
+        "40": {
+          "instances": 202,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 15,
+            "fn": 0,
+            "tn": 187,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 74.25742574257426,
+            "ap": null
+          }
+        },
+        "44": {
+          "instances": 33,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 33,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "46": {
+          "instances": 116,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 116,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "5": {
+          "instances": 10672,
+          "hotspots": 137,
+          "auc_tie_aware": 0.9999154711961172,
+          "threshold_metrics": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 135,
+            "tn": 10535,
+            "f1": 0.02877697841726619,
+            "recall": 0.014598540145985401,
+            "fp_per_1000_normal": 0.0,
+            "ap": 0.9964848300635881
+          }
+        },
+        "53": {
+          "instances": 54,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 7,
+            "fn": 0,
+            "tn": 47,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 129.62962962962962,
+            "ap": null
+          }
+        },
+        "61": {
+          "instances": 16,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 16,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "64": {
+          "instances": 3,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 3,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "67": {
+          "instances": 4,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 4,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "70": {
+          "instances": 8,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 8,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "72": {
+          "instances": 56,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 56,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        }
+      }
+    },
+    "pseudo_luminance": {
+      "instances": 11794,
+      "hotspots": 144,
+      "auc_tie_aware": 0.991915832141154,
+      "threshold_metrics_train_threshold": {
+        "tp": 143,
+        "fp": 1049,
+        "fn": 1,
+        "tn": 10601,
+        "f1": 0.21407185628742514,
+        "recall": 0.9930555555555556,
+        "fp_per_1000_normal": 90.04291845493562,
+        "ap": 0.6548334873129416
+      },
+      "unique_score_fraction": 0.3082075631677124,
+      "held_out_scenes": {
+        "10": {
+          "instances": 9,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 7,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 222.22222222222223,
+            "ap": null
+          }
+        },
+        "22": {
+          "instances": 36,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 17,
+            "fn": 0,
+            "tn": 19,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 472.22222222222223,
+            "ap": null
+          }
+        },
+        "3": {
+          "instances": 349,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 30,
+            "fn": 0,
+            "tn": 319,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 85.95988538681948,
+            "ap": null
+          }
+        },
+        "31": {
+          "instances": 15,
+          "hotspots": 1,
+          "auc_tie_aware": 1.0,
+          "threshold_metrics": {
+            "tp": 1,
+            "fp": 3,
+            "fn": 0,
+            "tn": 11,
+            "f1": 0.4,
+            "recall": 1.0,
+            "fp_per_1000_normal": 214.28571428571428,
+            "ap": 1.0
+          }
+        },
+        "39": {
+          "instances": 221,
+          "hotspots": 6,
+          "auc_tie_aware": 0.8910852713178294,
+          "threshold_metrics": {
+            "tp": 6,
+            "fp": 89,
+            "fn": 0,
+            "tn": 126,
+            "f1": 0.1188118811881188,
+            "recall": 1.0,
+            "fp_per_1000_normal": 413.95348837209303,
+            "ap": 0.12121693121693122
+          }
+        },
+        "40": {
+          "instances": 202,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 52,
+            "fn": 0,
+            "tn": 150,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 257.4257425742574,
+            "ap": null
+          }
+        },
+        "44": {
+          "instances": 33,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 31,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 60.60606060606061,
+            "ap": null
+          }
+        },
+        "46": {
+          "instances": 116,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 42,
+            "fn": 0,
+            "tn": 74,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 362.0689655172414,
+            "ap": null
+          }
+        },
+        "5": {
+          "instances": 10672,
+          "hotspots": 137,
+          "auc_tie_aware": 0.9943279094017509,
+          "threshold_metrics": {
+            "tp": 136,
+            "fp": 751,
+            "fn": 1,
+            "tn": 9784,
+            "f1": 0.265625,
+            "recall": 0.9927007299270073,
+            "fp_per_1000_normal": 71.28618889416232,
+            "ap": 0.783041720341518
+          }
+        },
+        "53": {
+          "instances": 54,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 22,
+            "fn": 0,
+            "tn": 32,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 407.4074074074074,
+            "ap": null
+          }
+        },
+        "61": {
+          "instances": 16,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "tn": 13,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 187.5,
+            "ap": null
+          }
+        },
+        "64": {
+          "instances": 3,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 3,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "67": {
+          "instances": 4,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 2,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 500.0,
+            "ap": null
+          }
+        },
+        "70": {
+          "instances": 8,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "tn": 5,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 375.0,
+            "ap": null
+          }
+        },
+        "72": {
+          "instances": 56,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 31,
+            "fn": 0,
+            "tn": 25,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 553.5714285714286,
+            "ap": null
+          }
+        }
+      }
+    },
+    "pseudo_palette_inverse": {
+      "instances": 11794,
+      "hotspots": 144,
+      "auc_tie_aware": 0.9819185145445875,
+      "threshold_metrics_train_threshold": {
+        "tp": 136,
+        "fp": 785,
+        "fn": 8,
+        "tn": 10865,
+        "f1": 0.25539906103286386,
+        "recall": 0.9444444444444444,
+        "fp_per_1000_normal": 67.38197424892704,
+        "ap": 0.5356896923446988
+      },
+      "unique_score_fraction": 0.25004239443784976,
+      "held_out_scenes": {
+        "10": {
+          "instances": 9,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 9,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "22": {
+          "instances": 36,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 6,
+            "fn": 0,
+            "tn": 30,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 166.66666666666666,
+            "ap": null
+          }
+        },
+        "3": {
+          "instances": 349,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "tn": 346,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 8.595988538681949,
+            "ap": null
+          }
+        },
+        "31": {
+          "instances": 15,
+          "hotspots": 1,
+          "auc_tie_aware": 1.0,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 14,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": 1.0
+          }
+        },
+        "39": {
+          "instances": 221,
+          "hotspots": 6,
+          "auc_tie_aware": 0.8635658914728682,
+          "threshold_metrics": {
+            "tp": 5,
+            "fp": 44,
+            "fn": 1,
+            "tn": 171,
+            "f1": 0.18181818181818182,
+            "recall": 0.8333333333333334,
+            "fp_per_1000_normal": 204.65116279069767,
+            "ap": 0.10274450817213975
+          }
+        },
+        "40": {
+          "instances": 202,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 22,
+            "fn": 0,
+            "tn": 180,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 108.91089108910892,
+            "ap": null
+          }
+        },
+        "44": {
+          "instances": 33,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 33,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "46": {
+          "instances": 116,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 5,
+            "fn": 0,
+            "tn": 111,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 43.10344827586207,
+            "ap": null
+          }
+        },
+        "5": {
+          "instances": 10672,
+          "hotspots": 137,
+          "auc_tie_aware": 0.9855123173017297,
+          "threshold_metrics": {
+            "tp": 131,
+            "fp": 670,
+            "fn": 6,
+            "tn": 9865,
+            "f1": 0.279317697228145,
+            "recall": 0.9562043795620438,
+            "fp_per_1000_normal": 63.59753203607024,
+            "ap": 0.6799376684830286
+          }
+        },
+        "53": {
+          "instances": 54,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 15,
+            "fn": 0,
+            "tn": 39,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 277.77777777777777,
+            "ap": null
+          }
+        },
+        "61": {
+          "instances": 16,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 16,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "64": {
+          "instances": 3,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 3,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "67": {
+          "instances": 4,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 2,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 500.0,
+            "ap": null
+          }
+        },
+        "70": {
+          "instances": 8,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "tn": 8,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 0.0,
+            "ap": null
+          }
+        },
+        "72": {
+          "instances": 56,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 18,
+            "fn": 0,
+            "tn": 38,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 321.42857142857144,
+            "ap": null
+          }
+        }
+      }
+    },
+    "pseudo_inverse_train_cdf": {
+      "instances": 11794,
+      "hotspots": 144,
+      "auc_tie_aware": 0.9880236647591798,
+      "threshold_metrics_train_threshold": {
+        "tp": 137,
+        "fp": 701,
+        "fn": 7,
+        "tn": 10949,
+        "f1": 0.2790224032586558,
+        "recall": 0.9513888888888888,
+        "fp_per_1000_normal": 60.17167381974249,
+        "ap": 0.6913824008657473
+      },
+      "unique_score_fraction": 0.18119382736984907,
+      "held_out_scenes": {
+        "10": {
+          "instances": 9,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 7,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 222.22222222222223,
+            "ap": null
+          }
+        },
+        "22": {
+          "instances": 36,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 18,
+            "fn": 0,
+            "tn": 18,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 500.0,
+            "ap": null
+          }
+        },
+        "3": {
+          "instances": 349,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 75,
+            "fn": 0,
+            "tn": 274,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 214.8997134670487,
+            "ap": null
+          }
+        },
+        "31": {
+          "instances": 15,
+          "hotspots": 1,
+          "auc_tie_aware": 1.0,
+          "threshold_metrics": {
+            "tp": 1,
+            "fp": 11,
+            "fn": 0,
+            "tn": 3,
+            "f1": 0.15384615384615385,
+            "recall": 1.0,
+            "fp_per_1000_normal": 785.7142857142857,
+            "ap": 1.0
+          }
+        },
+        "39": {
+          "instances": 221,
+          "hotspots": 6,
+          "auc_tie_aware": 0.9333333333333333,
+          "threshold_metrics": {
+            "tp": 6,
+            "fp": 93,
+            "fn": 0,
+            "tn": 122,
+            "f1": 0.11428571428571428,
+            "recall": 1.0,
+            "fp_per_1000_normal": 432.5581395348837,
+            "ap": 0.17818996019460415
+          }
+        },
+        "40": {
+          "instances": 202,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 99,
+            "fn": 0,
+            "tn": 103,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 490.0990099009901,
+            "ap": null
+          }
+        },
+        "44": {
+          "instances": 33,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 31,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 60.60606060606061,
+            "ap": null
+          }
+        },
+        "46": {
+          "instances": 116,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 66,
+            "fn": 0,
+            "tn": 50,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 568.9655172413793,
+            "ap": null
+          }
+        },
+        "5": {
+          "instances": 10672,
+          "hotspots": 137,
+          "auc_tie_aware": 0.993368992479015,
+          "threshold_metrics": {
+            "tp": 130,
+            "fp": 252,
+            "fn": 7,
+            "tn": 10283,
+            "f1": 0.5009633911368016,
+            "recall": 0.948905109489051,
+            "fp_per_1000_normal": 23.920265780730897,
+            "ap": 0.8688505483860772
+          }
+        },
+        "53": {
+          "instances": 54,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 33,
+            "fn": 0,
+            "tn": 21,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 611.1111111111111,
+            "ap": null
+          }
+        },
+        "61": {
+          "instances": 16,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 11,
+            "fn": 0,
+            "tn": 5,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 687.5,
+            "ap": null
+          }
+        },
+        "64": {
+          "instances": 3,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 2,
+            "fn": 0,
+            "tn": 1,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 666.6666666666666,
+            "ap": null
+          }
+        },
+        "67": {
+          "instances": 4,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 0,
+            "tn": 1,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 750.0,
+            "ap": null
+          }
+        },
+        "70": {
+          "instances": 8,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 7,
+            "fn": 0,
+            "tn": 1,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 875.0,
+            "ap": null
+          }
+        },
+        "72": {
+          "instances": 56,
+          "hotspots": 0,
+          "auc_tie_aware": null,
+          "threshold_metrics": {
+            "tp": 0,
+            "fp": 27,
+            "fn": 0,
+            "tn": 29,
+            "f1": 0.0,
+            "recall": 0.0,
+            "fp_per_1000_normal": 482.14285714285717,
+            "ap": null
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Simulated held-out pseudocolor is derived from the same grayscale validation image; this is a stress test, not real-camera domain validation.",
+    "GT polygons isolate classification/preprocessing and do not measure automatic localization or platform score.",
+    "The per-image simulator uses image intensity quantiles and OpenCV's Inferno LUT; it approximates but is not byte-identical to the earlier matplotlib LUT, and is not fitted to real pseudocolor palette metadata.",
+    "The single operating threshold is calibrated on raw grayscale train scenes; it is not retuned on validation."
+  ]
+}

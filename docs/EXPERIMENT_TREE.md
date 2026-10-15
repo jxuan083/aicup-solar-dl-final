@@ -112,7 +112,15 @@
    │  ├─ 一般灰階：模擬 hotspot AUC 約0.770
    │  ├─ 線性灰階拉伸：約0.773
    │  ├─ palette inversion：約0.702
-   │  └─ 直方圖對齊：約0.968【探索優先候選；未獨立端到端驗證】
+   │  ├─ 直方圖對齊：約0.968【舊探索值：160張含hotspot圖、GT框、跨scene、ties未處理】
+   │  └─ 新固定scene模擬偽色診斷【265 val圖／121純正常圖；GT面板】
+   │     ├─ raw灰階 AUC 0.995／AP 0.534／固定門檻 F1 0.099
+   │     ├─ palette inversion＋train-only CDF：AUC 0.988／AP 0.691／F1 0.279
+   │     └─ 代價：FP/千正常板 2.40 → 60.17；OpenCV Inferno近似色表，不可當真實test成績
+   ├─ 文獻查證【Claude Sonnet web search＋原始頁抽查】
+   │  ├─ PV偽色反轉／CDF matching：未找到直接驗證研究
+   │  ├─ 圖表色表反推有先例，但需圖例或圖表域資料
+   │  └─ PV跨場景domain shift：研究支持scene holdout；未解決未知palette
    ├─ 黑白影像增強探索：global equalization／CLAHE
    │  └─ 條件特徵 AUC 原圖約0.998／global EQ0.785／CLAHE0.970
    └─ 接入點：可能影響第1層定位與第2層熱點特徵
