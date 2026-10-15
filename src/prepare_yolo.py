@@ -13,6 +13,8 @@ import shutil
 import numpy as np
 import pandas as pd
 
+from panel_labels import panel_shapes
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRAIN = os.path.join(ROOT, "9_16_train_set/train")
 WORK = os.environ.get("AICUP_WORK", os.path.expanduser("~/work/aicup2026_solar"))  # 訓練資料與輸出放本機，不放 iCloud
@@ -66,7 +68,7 @@ def main():
             name = f"{mod}_{f}"
             os.symlink(f"{TRAIN}/{mod}/image/{f}.jpg", f"{OUT}/images/{s}/{name}.jpg")
             with open(f"{OUT}/labels/{s}/{name}.txt", "w") as fh:
-                for sh in d["shapes"]:
+                for sh in panel_shapes(d["shapes"]):
                     p = np.array(sh["points"], float); p[:, 0] = (p[:, 0] / W).clip(0, 1); p[:, 1] = (p[:, 1] / H).clip(0, 1)
                     fh.write("0 " + " ".join(f"{v:.6f}" for v in p.ravel()) + "\n")
     with open(f"{OUT}/data.yaml", "w") as fh:

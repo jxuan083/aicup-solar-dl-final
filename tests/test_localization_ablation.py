@@ -8,7 +8,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
 from localization_ablation import (calibrated_geometry, geometry, geometry_layer,
-                                   matching_diagnostics, polygon_nms, tile_starts,
+                                   localization_source_arms, matching_diagnostics,
+                                   polygon_nms, tile_starts,
                                    touches_internal_edge)
 from localization_adaptive_crop import (choose_proposals, expanded_box_crop,
                                          uniform_windows)
@@ -61,6 +62,13 @@ class AblationTests(unittest.TestCase):
         first, second = box(0, 0, 10, 20), box(10, 0, 10, 20)
         duplicate = box(0, 0, 10, 20, .3)
         self.assertEqual(len(polygon_nms([first, second, duplicate])), 2)
+
+    def test_source_ablation_keeps_tile_only_separate_from_full_candidates(self):
+        full = [{**box(0, 0, 20, 20), "source": "full"}]
+        tile = [{**box(30, 0, 20, 20), "source": "tile"}]
+        arms = localization_source_arms(full, tile)
+        self.assertEqual([obj["source"] for obj in arms["tile_only"]], ["tile"])
+        self.assertEqual({obj["source"] for obj in arms["full_plus_tiles"]}, {"full", "tile"})
 
     def test_tilted_aabb_overlap_is_not_a_polygon_duplicate(self):
         first = {"points": [[0, 0], [20, 20], [22, 18], [2, -2]], "confidence": .9}

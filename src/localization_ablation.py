@@ -117,6 +117,14 @@ def polygon_nms(objects, iou=.5, ios=.8):
     return kept
 
 
+def localization_source_arms(full_frame, tile_candidates):
+    """Build comparable tile-only and full-frame-plus-tile candidate sets."""
+    return {
+        "tile_only": polygon_nms(list(tile_candidates)),
+        "full_plus_tiles": polygon_nms(list(full_frame) + list(tile_candidates)),
+    }
+
+
 def touches_internal_edge(contour, x, y, tile_width, tile_height, width, height, margin=3):
     minimum = contour.min(axis=0)
     maximum = contour.max(axis=0)

@@ -13,6 +13,8 @@ import random
 import shutil
 import time
 
+from panel_labels import panel_shapes
+
 
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -123,7 +125,7 @@ def main():
             height, width = image.shape[:2]
             shutil.copy2(image_path, images / image_path.name)
             lines = []
-            for shape in annotation["shapes"]:
+            for shape in panel_shapes(annotation["shapes"]):
                 points = np.asarray(shape["points"], dtype=float)
                 points[:, 0] /= width
                 points[:, 1] /= height
@@ -132,7 +134,8 @@ def main():
                 lines.append("0 " + " ".join(f"{v:.8f}" for v in points.ravel()))
             (labels / f"{file_id}.txt").write_text("\n".join(lines)+"\n", encoding="utf-8")
             if side == "val":
-                gt[f"train/IR/image/{file_id}.jpg"] = [{"label": "solar_panel", "points": s["points"]} for s in annotation["shapes"]]
+                gt[f"train/IR/image/{file_id}.jpg"] = [{"label": "solar_panel", "points": s["points"]}
+                                                          for s in panel_shapes(annotation["shapes"])]
     yaml = dataset / "data.yaml"
     yaml.write_text("path: " + json.dumps(dataset.as_posix()) + "\ntrain: images/train\nval: images/val\nnames:\n  0: panel\n", encoding="utf-8")
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
