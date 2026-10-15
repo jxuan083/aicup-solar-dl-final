@@ -1,0 +1,111 @@
+{
+  "scope": "EO crack vs normal panel classification from GT panel polygons; not automatic localization or official TIoU",
+  "features": "rectified 32x32 HOG + grayscale histogram + gradient orientation + intensity/texture statistics",
+  "classifier": {
+    "opencv": "4.12.0",
+    "type": "linear SVM",
+    "C": 0.1,
+    "negative_ratio": 5,
+    "seed": 20261015,
+    "train_normals_sampled": 1715,
+    "train_cracks": 343,
+    "threshold": "OpenCV signed decision margin at zero"
+  },
+  "train": {
+    "tp": 339,
+    "fp": 7,
+    "fn": 4,
+    "tn": 1708,
+    "precision": 0.9797687861271677,
+    "recall": 0.9883381924198251,
+    "f1": 0.9840348330914369,
+    "positive_panels": 343,
+    "panels": 2058,
+    "groups": 8,
+    "per_scene": {
+      "13": {
+        "panels": 4,
+        "cracks": 1,
+        "predicted_cracks": 1
+      },
+      "41": {
+        "panels": 1145,
+        "cracks": 267,
+        "predicted_cracks": 269
+      },
+      "42": {
+        "panels": 223,
+        "cracks": 41,
+        "predicted_cracks": 44
+      },
+      "49": {
+        "panels": 25,
+        "cracks": 3,
+        "predicted_cracks": 2
+      },
+      "50": {
+        "panels": 555,
+        "cracks": 27,
+        "predicted_cracks": 26
+      },
+      "51": {
+        "panels": 78,
+        "cracks": 2,
+        "predicted_cracks": 2
+      },
+      "56": {
+        "panels": 4,
+        "cracks": 1,
+        "predicted_cracks": 1
+      },
+      "7": {
+        "panels": 24,
+        "cracks": 1,
+        "predicted_cracks": 1
+      }
+    }
+  },
+  "held_out_scene_val": {
+    "tp": 4,
+    "fp": 3,
+    "fn": 5,
+    "tn": 233,
+    "precision": 0.5714285714285714,
+    "recall": 0.4444444444444444,
+    "f1": 0.5,
+    "positive_panels": 9,
+    "panels": 245,
+    "groups": 2,
+    "per_scene": {
+      "31": {
+        "panels": 18,
+        "cracks": 1,
+        "predicted_cracks": 1
+      },
+      "40": {
+        "panels": 227,
+        "cracks": 8,
+        "predicted_cracks": 6
+      }
+    }
+  },
+  "included_scene_groups": [
+    "13",
+    "31",
+    "40",
+    "41",
+    "42",
+    "49",
+    "50",
+    "51",
+    "56",
+    "7"
+  ],
+  "included_images": 375,
+  "skipped_small_polygons": 0,
+  "warnings": [
+    "GT panel polygons provide oracle crops; localization errors are excluded.",
+    "Validation has only a few crack instances/scenes; exploratory result, not a reliable generalization estimate.",
+    "Training scores are in-sample and are not model quality estimates."
+  ]
+}

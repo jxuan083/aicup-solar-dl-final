@@ -86,12 +86,16 @@
 │     └─ 省掉 mask→角點誤差；面板適用性與成本仍未確認
 │
 ├─ 第 2 層：有框以後，判斷是否異常
-│  ├─ EO：solar_panel／crack【裂痕模型待完成；平台 crack 仍 0】
+│  ├─ EO：solar_panel／crack【GT crop 紋理分類初測已跑；端到端待做；平台 crack 仍 0】
+│  │  ├─ HOG＋灰階直方圖＋梯度統計、linear SVM；只用 train 場景 fit
+│  │  └─ held-out 只有9個 crack／2場景：TP4 FP3 FN5，F1 0.500；GT panel oracle crop，不是定位分數
 │  └─ IR：solar_panel／hotspot
-│     ├─ q99－median 等規則【已跑；平台 hotspot 仍 0】
+│     ├─ q99－median 等規則【場景留一驗證已跑；跨場景不穩；平台 hotspot 仍 0】
+│     │  ├─ train場景 LOO：M0 F1 0.481，M1 F1 0.483
+│     │  └─ 固定scene-val M0：GT panel crop F1 0.099；自動面板候選端到端 F1 0.022
 │     ├─ GT-crop 條件測試【定位已知；不可當端到端結果】
-│     └─ 自動框完整 val【已跑；144 GT hotspot，局部配對僅 2 個】
-│        └─ 先修框／特徵域差異，不能用漂亮的 GT-crop 分數代替
+│     └─ 自動框完整 val【已跑；144 GT hotspot，只有2個匹配】
+│        └─ 現階段先補跨場景與偽色域穩健性；不可用 train-LOO 或 GT-crop 代替端到端分數
 │
 ├─ 第 3 層：有效異常配對以後，生成原因文字
 │  ├─ 高頻句／每筆代表句／場景等權句【場景 OOF 已跑】
