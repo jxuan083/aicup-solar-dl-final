@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-13",
+  "scope": "Full fixed scene-held-out IR validation; smaller tile-size follow-up",
+  "parent": "outputs\\localization-zoom-sweep-1013",
+  "full_frame_source": "frozen full640 candidates extracted from original 128px arm cache",
+  "weight_sha256": "639e9d56ab3899de42002b71d495832537852d97de4e6979824ddd3cfb4e0f8e",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "n_val_images": 265,
+  "n_val_scenes": 15,
+  "tiles": [
+    128
+  ],
+  "overlap": 0.25,
+  "inference": "For each tile size, score tile-only and parent full640 + tile proposals from identical tile predictions; imgsz=640, conf=.25; reject tile-edge cuts; polygon NMS",
+  "validation_density": "Not used for inference routing; diagnostic reporting only",
+  "parent_comparison": {},
+  "warning": "Historically inspected validation, development-only; full-frame candidate cache held fixed across arms. Not an official score."
+}

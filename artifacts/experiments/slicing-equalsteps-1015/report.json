@@ -1,0 +1,126 @@
+{
+  "scope": "Equal-step/epoch localized comparison: same frozen full-frame proposal cache and same 128px tile inference; only tile-producing checkpoint differs. Development-only metric, not official competition score.",
+  "n_val_images": 265,
+  "n_val_scenes": 15,
+  "train_images_each_arm": 84,
+  "epochs_each_arm": 5,
+  "optimizer_steps_each_arm": 105,
+  "tile_training_images": {
+    "positive": 27,
+    "negative": 27
+  },
+  "original_only_repeats": 54,
+  "metrics": {
+    "original_only": {
+      "image_macro_tiou_f1": 0.749860009427661,
+      "tiou": {
+        "R": 0.6765821946072489,
+        "P": 0.8185857923649564,
+        "F1": 0.7408405967735473
+      },
+      "count_metrics": {
+        "tp": 8980,
+        "fp": 713,
+        "fn": 2815,
+        "n_gt": 11795,
+        "n_pred": 9693,
+        "merged_predictions": 606,
+        "uncovered_bestIoU_under01": 2090,
+        "poor_geometry_or_conflict": 725,
+        "recall": 0.761339550657058,
+        "precision": 0.9264417620963582,
+        "F1": 0.8358153387937454
+      },
+      "by_image_density_tiou_f1": {
+        "sparse_under20": {
+          "n_images": 118,
+          "mean_image_tiou_f1": 0.7895500691112601,
+          "median_image_tiou_f1": 0.8296784915613942,
+          "p10_image_tiou_f1": 0.5999018991606451,
+          "p90_image_tiou_f1": 0.9559641544783499
+        },
+        "medium_20to49": {
+          "n_images": 13,
+          "mean_image_tiou_f1": 0.566941888471967,
+          "median_image_tiou_f1": 0.5301126147272484,
+          "p10_image_tiou_f1": 0.48220795994843885,
+          "p90_image_tiou_f1": 0.700929519054473
+        },
+        "dense_50plus": {
+          "n_images": 134,
+          "mean_image_tiou_f1": 0.7326548492019843,
+          "median_image_tiou_f1": 0.76262625694382,
+          "p10_image_tiou_f1": 0.5708433702508585,
+          "p90_image_tiou_f1": 0.8396632193044188
+        }
+      }
+    },
+    "original_plus_tiles": {
+      "image_macro_tiou_f1": 0.6489596917170434,
+      "tiou": {
+        "R": 0.4562823282022887,
+        "P": 0.7993118192028305,
+        "F1": 0.5809390854189759
+      },
+      "count_metrics": {
+        "tp": 6096,
+        "fp": 735,
+        "fn": 5699,
+        "n_gt": 11795,
+        "n_pred": 6831,
+        "merged_predictions": 663,
+        "uncovered_bestIoU_under01": 4608,
+        "poor_geometry_or_conflict": 1091,
+        "recall": 0.5168291649003816,
+        "precision": 0.8924022837066315,
+        "F1": 0.6545688822076667
+      },
+      "by_image_density_tiou_f1": {
+        "sparse_under20": {
+          "n_images": 118,
+          "mean_image_tiou_f1": 0.8321866359379874,
+          "median_image_tiou_f1": 0.8836687957066075,
+          "p10_image_tiou_f1": 0.6520140828281809,
+          "p90_image_tiou_f1": 0.9577012578182691
+        },
+        "medium_20to49": {
+          "n_images": 13,
+          "mean_image_tiou_f1": 0.24502336780978148,
+          "median_image_tiou_f1": 0.21549070828244196,
+          "p10_image_tiou_f1": 0.09496378879427249,
+          "p90_image_tiou_f1": 0.4754878695383595
+        },
+        "dense_50plus": {
+          "n_images": 134,
+          "mean_image_tiou_f1": 0.5267984439015431,
+          "median_image_tiou_f1": 0.5619404293519633,
+          "p10_image_tiou_f1": 0.2045729481507518,
+          "p90_image_tiou_f1": 0.7618924393750353
+        }
+      }
+    }
+  },
+  "paired_scene_delta": {
+    "mean": 0.007882138519621525,
+    "n_positive": 11,
+    "n_scenes": 15,
+    "deltas": {
+      "10": 0.04586470210121685,
+      "22": 0.012749234835521817,
+      "3": -0.20479079481742657,
+      "31": -0.10323169787191688,
+      "39": 0.050089194404037585,
+      "40": 0.03936253330867645,
+      "44": 0.06704541158522259,
+      "46": 0.08349059237012868,
+      "5": -0.17935055751027185,
+      "53": 0.021915698839424014,
+      "61": 0.07551459251194759,
+      "64": -0.13346618710849745,
+      "67": 0.10350980895731043,
+      "70": 0.2121947025415345,
+      "72": 0.02733484364741512
+    }
+  },
+  "decision": "Do not adopt this capped tile fine-tuning recipe: despite identical optimizer steps and epochs, overall localization metrics fall; 30 source scenes and one seed are insufficient to generalize."
+}

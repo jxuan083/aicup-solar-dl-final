@@ -1,0 +1,115 @@
+{
+  "scope": "IR-only clean-label slicing fine-tuning comparison",
+  "train_ids": [
+    "train_0503",
+    "train_0790",
+    "train_0562",
+    "train_0602",
+    "train_0669",
+    "train_0495",
+    "train_0937",
+    "train_0677",
+    "train_0787",
+    "train_0401",
+    "train_0117",
+    "train_0803",
+    "train_0121",
+    "train_0096",
+    "train_0731",
+    "train_0442",
+    "train_0505",
+    "train_0850",
+    "train_0188",
+    "train_0710",
+    "train_0724",
+    "train_0696",
+    "train_0808",
+    "train_0910",
+    "train_0431",
+    "train_0345",
+    "train_0464",
+    "train_0023",
+    "train_0714",
+    "train_0760"
+  ],
+  "source_checkpoint": "C:\\Users\\user\\agent-workspace\\projects\\aicup-solar\\outputs\\pilot-1012\\models\\YOLOv8n_pv_module_thermo.pt",
+  "source_checkpoint_sha256": "9c91081b97d532ee7facaf43ccc3ada61185156dd0df299f6c2386eb173ad7d2",
+  "epochs_per_arm": {
+    "original_only": 5,
+    "original_plus_tiles": 5
+  },
+  "batch": 4,
+  "imgsz": 640,
+  "seed": 20261012,
+  "optimizer_steps_equalized": true,
+  "planned_optimizer_steps": {
+    "original_only": 105,
+    "original_plus_tiles": 105
+  },
+  "arms": [
+    "original_only",
+    "original_plus_tiles"
+  ],
+  "dataset": {
+    "train_ids": 30,
+    "originals": 30,
+    "tiles": 54,
+    "tile_grid_positions": 1050,
+    "positive_tile_candidates": 259,
+    "positive_tiles": 27,
+    "negative_tiles": 27,
+    "negative_tile_candidates": 271,
+    "ignored_partial_tiles": 520,
+    "panel_labels": 313,
+    "excluded_non_panel_labels": 11,
+    "tile_panel_instances": 31,
+    "negative_sampling_ratio": 1.0,
+    "positive_tiles_per_image_cap": 1,
+    "original_only_repeat_images": 54,
+    "tile_size": 128,
+    "overlap": 0.25,
+    "min_visible_fraction": 0.5,
+    "min_tile_instance_area_px": 8
+  },
+  "label_policy": "solar_panel only; hotspot and crack labels excluded",
+  "tile_policy": "overlapping chips clipped to image bounds; keep clipped panel when at least 50% visible and area >= 8px",
+  "negative_tile_policy": "sample tiles with no panel intersection at 1:1 with positive tiles; ignore partially cut tiles without a valid target",
+  "compute_control": "repeat full-image examples in original-only arm to match mixed-arm image count",
+  "warnings": [
+    "optimizer-step counts are matched approximately by the explicit per-arm epoch settings",
+    "historically inspected validation; diagnostic, not official score",
+    "external pretraining overlap with organizer data has not been verified"
+  ],
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5080",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "free_before_train_MiB": 14987.0,
+    "total_MiB": 16275.4375
+  },
+  "status": "SUCCEEDED",
+  "results": {
+    "original_only": {
+      "last_checkpoint": "C:\\Users\\user\\agent-workspace\\projects\\aicup-solar\\outputs\\slicing-equalsteps-1015\\runs\\original_only\\weights\\last.pt",
+      "last_sha256": "639e9d56ab3899de42002b71d495832537852d97de4e6979824ddd3cfb4e0f8e",
+      "best_checkpoint": "C:\\Users\\user\\agent-workspace\\projects\\aicup-solar\\outputs\\slicing-equalsteps-1015\\runs\\original_only\\weights\\best.pt",
+      "best_sha256": "9d48cf3b9cbe3947eee97acb1605d79c17b73744fcd67e896723ecb2b75a2232",
+      "elapsed_seconds": 45.23712120007258,
+      "epochs_completed": 5,
+      "train_images": 84,
+      "optimizer_steps": 105
+    },
+    "original_plus_tiles": {
+      "last_checkpoint": "C:\\Users\\user\\agent-workspace\\projects\\aicup-solar\\outputs\\slicing-equalsteps-1015\\runs\\original_plus_tiles\\weights\\last.pt",
+      "last_sha256": "f608232d59d8ee9159c2526652eea4c010be0a9e5f6fe417eddbe06390003bf2",
+      "best_checkpoint": "C:\\Users\\user\\agent-workspace\\projects\\aicup-solar\\outputs\\slicing-equalsteps-1015\\runs\\original_plus_tiles\\weights\\best.pt",
+      "best_sha256": "1950e95c5034f5a1abd5bd785f5ee6c9da3ea299a97508a7c65f1d103f767d4a",
+      "elapsed_seconds": 23.950576899922453,
+      "epochs_completed": 5,
+      "train_images": 84,
+      "optimizer_steps": 105
+    }
+  },
+  "training_seconds_this_invocation": 69.19114110001829,
+  "total_training_seconds": 69.18769809999503
+}
