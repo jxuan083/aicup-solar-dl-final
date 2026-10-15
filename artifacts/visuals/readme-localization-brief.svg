@@ -6,12 +6,12 @@
 
   <text x="76" y="70" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="#9a6720">AI CUP 2026 / LOCALIZATION FIELD NOTES</text>
   <text x="76" y="142" font-family="Arial, sans-serif" font-size="52" font-weight="700" fill="#182c35">先切小，再找面板</text>
-  <text x="78" y="184" font-family="Arial, sans-serif" font-size="20" fill="#53646a">目前最可靠的定位方向：固定 128px 重疊切片；自適應放大尚未勝出。</text>
+  <text x="78" y="184" font-family="Arial, sans-serif" font-size="20" fill="#53646a">目前基線：全圖 640 候選＋128px 全覆蓋切片；自適應選區尚未勝出。</text>
 
   <rect x="76" y="224" width="1288" height="254" rx="18" fill="#182c35"/>
-  <text x="112" y="269" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.8" fill="#e3b14a">固定切片尺寸比較</text>
+  <text x="112" y="269" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="1.8" fill="#e3b14a">全圖候選＋切片尺寸比較</text>
   <text x="112" y="361" font-family="Arial, sans-serif" font-size="86" font-weight="700" fill="#fffaf0">0.732</text>
-  <text x="116" y="397" font-family="Arial, sans-serif" font-size="18" fill="#c8d0cf">128px｜目前最佳逐圖平均</text>
+  <text x="116" y="397" font-family="Arial, sans-serif" font-size="18" fill="#c8d0cf">640px 全圖＋128px tile｜目前基線</text>
   <line x1="470" y1="264" x2="470" y2="438" stroke="#496069" stroke-width="1"/>
 
   <text x="516" y="292" font-family="Arial, sans-serif" font-size="14" fill="#c8d0cf">逐圖平均 TIoU F1（本地幾何代理）</text>

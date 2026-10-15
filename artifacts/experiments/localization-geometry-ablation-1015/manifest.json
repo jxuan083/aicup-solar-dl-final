@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-15",
+  "scope": "Cached full-frame + fixed 128px tile predictions with train-only geometry validation ablation",
+  "n_val_images": 265,
+  "n_val_scenes": 15,
+  "prediction_sha256": "fb8d58f3bb90199d60aeb2770bac1930431ab3730ded7d2095de20c986126e3c",
+  "prediction_snapshot": "input_predictions.json",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "calibration_partition": "train labels only",
+  "arms": [
+    "existing_global_plus_tile128",
+    "train_shape_gate",
+    "train_shape_plus_low_conf_local_gate"
+  ],
+  "filters": {
+    "train_shape_gate": "reject invalid polygon, train-quantile implausible normalized area/aspect, or low rectangularity",
+    "train_shape_plus_low_conf_local_gate": "shape gate plus neighborhood size/direction disagreement only when prediction confidence < 0.5",
+    "recovery": "disabled; no oracle/GT-seeded recovery candidates"
+  },
+  "warning": "Previously inspected development validation; diagnostic proxy, not official competition score or independent generalization estimate"
+}

@@ -1,0 +1,328 @@
+{
+  "manifest": {
+    "date": "2026-10-15",
+    "scope": "Cached full-frame + fixed 128px tile predictions with train-only geometry validation ablation",
+    "n_val_images": 265,
+    "n_val_scenes": 15,
+    "prediction_sha256": "fb8d58f3bb90199d60aeb2770bac1930431ab3730ded7d2095de20c986126e3c",
+    "prediction_snapshot": "input_predictions.json",
+    "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+    "calibration_partition": "train labels only",
+    "arms": [
+      "existing_global_plus_tile128",
+      "train_shape_gate",
+      "train_shape_plus_low_conf_local_gate"
+    ],
+    "filters": {
+      "train_shape_gate": "reject invalid polygon, train-quantile implausible normalized area/aspect, or low rectangularity",
+      "train_shape_plus_low_conf_local_gate": "shape gate plus neighborhood size/direction disagreement only when prediction confidence < 0.5",
+      "recovery": "disabled; no oracle/GT-seeded recovery candidates"
+    },
+    "warning": "Previously inspected development validation; diagnostic proxy, not official competition score or independent generalization estimate"
+  },
+  "metric": "Local geometry TIoU F1 proxy plus ordinary IoU count precision/recall/F1; not official score",
+  "calibration": {
+    "n_train_panels": 14906,
+    "calibration_partition": "train only",
+    "norm_area_min": 0.00020599365234375,
+    "norm_area_max": 0.27312549966936417,
+    "aspect_max": 4.493982884137337,
+    "rectangularity_min": 0.7173138097807814,
+    "area_quantiles": {
+      "0.005": 0.0004119873046875,
+      "0.05": 0.0004676199922482027,
+      "0.5": 0.00282457190462253,
+      "0.95": 0.10396124352740621,
+      "0.995": 0.13656274983468208
+    },
+    "short_side_quantiles": {
+      "0.005": 8.274327421188355,
+      "0.05": 9.55015754699707,
+      "0.5": 24.0,
+      "0.95": 148.23331451416016,
+      "0.995": 170.0
+    },
+    "local_rule": "5 nearest anchors; >=3 within 6 anchor long sides; area ratio [0.25,3], angle <=30 degrees",
+    "filter_policy": "absolute implausibility removed; local disagreement removes only confidence <0.5",
+    "recovery_policy": "foreground component quad with train plausibility, local consistency, and <0.25 candidate coverage/<0.5 anchor coverage"
+  },
+  "flag_counts_before_filter": {
+    "local_direction_disagreement": 498,
+    "local_size_disagreement": 175,
+    "nonrectangular": 23,
+    "aspect_outside_train_range": 1
+  },
+  "arms": {
+    "existing_global_plus_tile128": {
+      "image_macro_tiou_f1": 0.7321182673446435,
+      "scene_equal_image_macro_tiou_f1": 0.7669871258666727,
+      "image_median_tiou_f1": 0.7524461006787985,
+      "image_p10_tiou_f1": 0.4805524496413502,
+      "scene_macro_tiou_f1": 0.7674877011926392,
+      "pooled_tiou": {
+        "R": 0.6034655872599977,
+        "P": 0.8334464902261873,
+        "F1": 0.700051566904539
+      },
+      "count_metrics": {
+        "tp": 8082,
+        "fp": 446,
+        "fn": 3713,
+        "n_gt": 11795,
+        "n_pred": 8528,
+        "merged_predictions": 397,
+        "uncovered_bestIoU_under01": 3011,
+        "poor_geometry_or_conflict": 702,
+        "recall": 0.6852055955913523,
+        "precision": 0.9477016885553471,
+        "F1": 0.7953550164837868
+      },
+      "by_image_density": {
+        "sparse_under20": {
+          "tp": 732,
+          "fp": 147,
+          "fn": 41,
+          "n_gt": 773,
+          "n_pred": 879,
+          "merged_predictions": 11,
+          "uncovered_bestIoU_under01": 8,
+          "poor_geometry_or_conflict": 33,
+          "recall": 0.9469598965071151,
+          "precision": 0.8327645051194539,
+          "F1": 0.8861985472154964
+        },
+        "dense_50plus": {
+          "tp": 7111,
+          "fp": 278,
+          "fn": 3406,
+          "n_gt": 10517,
+          "n_pred": 7389,
+          "merged_predictions": 362,
+          "uncovered_bestIoU_under01": 2781,
+          "poor_geometry_or_conflict": 625,
+          "recall": 0.6761433868974042,
+          "precision": 0.9623765056164569,
+          "F1": 0.7942589076287278
+        },
+        "medium_20to49": {
+          "tp": 239,
+          "fp": 21,
+          "fn": 266,
+          "n_gt": 505,
+          "n_pred": 260,
+          "merged_predictions": 24,
+          "uncovered_bestIoU_under01": 222,
+          "poor_geometry_or_conflict": 44,
+          "recall": 0.47326732673267324,
+          "precision": 0.9192307692307692,
+          "F1": 0.6248366013071895
+        }
+      },
+      "n_predictions": 8528
+    },
+    "train_shape_gate": {
+      "image_macro_tiou_f1": 0.7311269596018427,
+      "scene_equal_image_macro_tiou_f1": 0.7649396249514374,
+      "image_median_tiou_f1": 0.7524461006787985,
+      "image_p10_tiou_f1": 0.48334741526294783,
+      "scene_macro_tiou_f1": 0.7678781270413707,
+      "pooled_tiou": {
+        "R": 0.603183679263004,
+        "P": 0.8353464415885744,
+        "F1": 0.7005308165509609
+      },
+      "count_metrics": {
+        "tp": 8077,
+        "fp": 427,
+        "fn": 3718,
+        "n_gt": 11795,
+        "n_pred": 8504,
+        "merged_predictions": 396,
+        "uncovered_bestIoU_under01": 3021,
+        "poor_geometry_or_conflict": 697,
+        "recall": 0.6847816871555744,
+        "precision": 0.9497883349012229,
+        "F1": 0.7958027489038869
+      },
+      "by_image_density": {
+        "sparse_under20": {
+          "tp": 727,
+          "fp": 135,
+          "fn": 46,
+          "n_gt": 773,
+          "n_pred": 862,
+          "merged_predictions": 11,
+          "uncovered_bestIoU_under01": 16,
+          "poor_geometry_or_conflict": 30,
+          "recall": 0.9404915912031048,
+          "precision": 0.8433874709976799,
+          "F1": 0.8892966360856269
+        },
+        "dense_50plus": {
+          "tp": 7111,
+          "fp": 271,
+          "fn": 3406,
+          "n_gt": 10517,
+          "n_pred": 7382,
+          "merged_predictions": 361,
+          "uncovered_bestIoU_under01": 2783,
+          "poor_geometry_or_conflict": 623,
+          "recall": 0.6761433868974042,
+          "precision": 0.9632890815497155,
+          "F1": 0.7945695290239678
+        },
+        "medium_20to49": {
+          "tp": 239,
+          "fp": 21,
+          "fn": 266,
+          "n_gt": 505,
+          "n_pred": 260,
+          "merged_predictions": 24,
+          "uncovered_bestIoU_under01": 222,
+          "poor_geometry_or_conflict": 44,
+          "recall": 0.47326732673267324,
+          "precision": 0.9192307692307692,
+          "F1": 0.6248366013071895
+        }
+      },
+      "n_predictions": 8504
+    },
+    "train_shape_plus_low_conf_local_gate": {
+      "image_macro_tiou_f1": 0.7483381173279434,
+      "scene_equal_image_macro_tiou_f1": 0.7983819479392775,
+      "image_median_tiou_f1": 0.7697348027286447,
+      "image_p10_tiou_f1": 0.49158306894090137,
+      "scene_macro_tiou_f1": 0.8076418479385926,
+      "pooled_tiou": {
+        "R": 0.6000248216733775,
+        "P": 0.8600589502957949,
+        "F1": 0.7068864515682356
+      },
+      "count_metrics": {
+        "tp": 8026,
+        "fp": 195,
+        "fn": 3769,
+        "n_gt": 11795,
+        "n_pred": 8221,
+        "merged_predictions": 249,
+        "uncovered_bestIoU_under01": 3193,
+        "poor_geometry_or_conflict": 576,
+        "recall": 0.6804578211106401,
+        "precision": 0.9762802578761708,
+        "F1": 0.8019584332533973
+      },
+      "by_image_density": {
+        "sparse_under20": {
+          "tp": 707,
+          "fp": 35,
+          "fn": 66,
+          "n_gt": 773,
+          "n_pred": 742,
+          "merged_predictions": 10,
+          "uncovered_bestIoU_under01": 42,
+          "poor_geometry_or_conflict": 24,
+          "recall": 0.9146183699870634,
+          "precision": 0.9528301886792453,
+          "F1": 0.9333333333333333
+        },
+        "dense_50plus": {
+          "tp": 7080,
+          "fp": 155,
+          "fn": 3437,
+          "n_gt": 10517,
+          "n_pred": 7235,
+          "merged_predictions": 231,
+          "uncovered_bestIoU_under01": 2918,
+          "poor_geometry_or_conflict": 519,
+          "recall": 0.6731957782637634,
+          "precision": 0.9785763648928818,
+          "F1": 0.7976566020730058
+        },
+        "medium_20to49": {
+          "tp": 239,
+          "fp": 5,
+          "fn": 266,
+          "n_gt": 505,
+          "n_pred": 244,
+          "merged_predictions": 8,
+          "uncovered_bestIoU_under01": 233,
+          "poor_geometry_or_conflict": 33,
+          "recall": 0.47326732673267324,
+          "precision": 0.9795081967213115,
+          "F1": 0.6381842456608812
+        }
+      },
+      "n_predictions": 8221
+    }
+  },
+  "paired_scene_bootstrap": {
+    "train_shape_gate": {
+      "unit": "scene",
+      "n_scenes": 15,
+      "iterations": 10000,
+      "seed": 20261015,
+      "mean_scene_delta": -0.002047500915235334,
+      "ci95_percentile": [
+        -0.006354261004540448,
+        0.0003240166274533903
+      ],
+      "probability_delta_positive": 0.2184,
+      "scenes_positive_tie_negative": {
+        "positive": 2,
+        "tie": 11,
+        "negative": 2
+      },
+      "per_scene_delta": {
+        "10": 0.0,
+        "22": 0.0,
+        "3": 0.0,
+        "31": 0.0,
+        "39": 0.0,
+        "40": 0.0,
+        "44": 0.0,
+        "46": 0.0021911084060232122,
+        "5": 0.00023901629987721495,
+        "53": -0.0019374919676536928,
+        "61": 0.0,
+        "64": 0.0,
+        "67": 0.0,
+        "70": 0.0,
+        "72": -0.031205146466776745
+      }
+    },
+    "train_shape_plus_low_conf_local_gate": {
+      "unit": "scene",
+      "n_scenes": 15,
+      "iterations": 10000,
+      "seed": 20261015,
+      "mean_scene_delta": 0.03139482207260484,
+      "ci95_percentile": [
+        0.007551782292467593,
+        0.0599535187259896
+      ],
+      "probability_delta_positive": 0.9981,
+      "scenes_positive_tie_negative": {
+        "positive": 10,
+        "tie": 3,
+        "negative": 2
+      },
+      "per_scene_delta": {
+        "10": 0.04586470210121685,
+        "22": 0.0,
+        "3": 0.0038029626591420396,
+        "31": 0.025373082924019963,
+        "39": 0.01137489038649564,
+        "40": 0.04829640019993553,
+        "44": 0.11658459028292756,
+        "46": 0.07182715815710616,
+        "5": 0.004274565594014401,
+        "53": -0.013987040401845507,
+        "61": 0.016770394917356768,
+        "64": 0.0,
+        "67": 0.0,
+        "70": 0.17409944384035392,
+        "72": -0.03335881957165071
+      }
+    }
+  }
+}

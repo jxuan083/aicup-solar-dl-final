@@ -1,0 +1,25 @@
+{
+  "n_train_panels": 14906,
+  "calibration_partition": "train only",
+  "norm_area_min": 0.00020599365234375,
+  "norm_area_max": 0.27312549966936417,
+  "aspect_max": 4.493982884137337,
+  "rectangularity_min": 0.7173138097807814,
+  "area_quantiles": {
+    "0.005": 0.0004119873046875,
+    "0.05": 0.0004676199922482027,
+    "0.5": 0.00282457190462253,
+    "0.95": 0.10396124352740621,
+    "0.995": 0.13656274983468208
+  },
+  "short_side_quantiles": {
+    "0.005": 8.274327421188355,
+    "0.05": 9.55015754699707,
+    "0.5": 24.0,
+    "0.95": 148.23331451416016,
+    "0.995": 170.0
+  },
+  "local_rule": "5 nearest anchors; >=3 within 6 anchor long sides; area ratio [0.25,3], angle <=30 degrees",
+  "filter_policy": "absolute implausibility removed; local disagreement removes only confidence <0.5",
+  "recovery_policy": "foreground component quad with train plausibility, local consistency, and <0.25 candidate coverage/<0.5 anchor coverage"
+}
