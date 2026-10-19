@@ -20,7 +20,7 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def localization_shapes(shapes, include_defects=False):
+def localization_shapes(shapes, include_defects=True):
     """Include whole-panel defect polygons for single-class localization.
 
     Keep the historical normal-only path explicit for paired ablations.
@@ -62,8 +62,11 @@ def main():
     parser.add_argument("--train-count", type=int, default=30)
     parser.add_argument("--val-count", type=int, default=20)
     parser.add_argument("--epochs", type=int, default=5)
-    parser.add_argument("--include-defects", action="store_true",
-                        help="Collapse normal AND defective whole-panel polygons to one localization class")
+    label_options = parser.add_mutually_exclusive_group()
+    label_options.add_argument("--include-defects", dest="include_defects", action="store_true", default=True,
+                               help="Collapse all whole-panel classes (default)")
+    label_options.add_argument("--normal-only", dest="include_defects", action="store_false",
+                               help="Explicit ablation: exclude defective panels from training targets")
     parser.add_argument("--eval-only", action="store_true")
     parser.add_argument("--eval-weight", type=Path)
     parser.add_argument("--source-checkpoint", type=Path)

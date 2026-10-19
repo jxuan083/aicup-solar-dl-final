@@ -11,6 +11,7 @@ class LocalizationLabelTests(unittest.TestCase):
         shapes = [{"label": name, "points": [[0, 0], [1, 0], [1, 1], [0, 1]]}
                   for name in ("solar_panel", "hotspot", "crack")]
         self.assertEqual(len(localization_shapes(shapes, True)), 3)
+        self.assertEqual(len(localization_shapes(shapes)), 3)
         self.assertEqual(len(localization_shapes(shapes, False)), 1)
         self.assertEqual([s["label"] for s in shapes], ["solar_panel", "hotspot", "crack"])
 
