@@ -20,6 +20,19 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def localization_shapes(shapes, include_defects=False):
+    """Include whole-panel defect polygons for single-class localization.
+
+    Keep the historical normal-only path explicit for paired ablations.
+    """
+    if not include_defects:
+        return panel_shapes(shapes)
+    allowed = {"solar_panel", "hotspot", "crack"}
+    if any(shape.get("label") not in allowed for shape in shapes):
+        raise ValueError("Unexpected non-panel annotation")
+    return list(shapes)
+
+
 def sample_scenes(split, partition, count, seed):
     groups = defaultdict(list)
     for file_id, side in sorted(split["split"].items()):
@@ -49,6 +62,8 @@ def main():
     parser.add_argument("--train-count", type=int, default=30)
     parser.add_argument("--val-count", type=int, default=20)
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--include-defects", action="store_true",
+                        help="Collapse normal AND defective whole-panel polygons to one localization class")
     parser.add_argument("--eval-only", action="store_true")
     parser.add_argument("--eval-weight", type=Path)
     parser.add_argument("--source-checkpoint", type=Path)
@@ -105,6 +120,7 @@ def main():
                 "source_checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 "source": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
                 "epochs": args.epochs, "imgsz": 640, "batch": 4,
+                "label_policy": "all panel classes collapsed" if args.include_defects else "historical normal-only",
                 "evaluation_only": args.eval_only,
                 "inference_conf": .25, "nms_iou": .7, "epoch_selection": "last, predeclared",
                 "warnings": [f"{len(val_ids)} validation images; this does not establish official score or untouched final test performance",
@@ -125,7 +141,7 @@ def main():
             height, width = image.shape[:2]
             shutil.copy2(image_path, images / image_path.name)
             lines = []
-            for shape in panel_shapes(annotation["shapes"]):
+            for shape in localization_shapes(annotation["shapes"], args.include_defects):
                 points = np.asarray(shape["points"], dtype=float)
                 points[:, 0] /= width
                 points[:, 1] /= height
@@ -135,7 +151,7 @@ def main():
             (labels / f"{file_id}.txt").write_text("\n".join(lines)+"\n", encoding="utf-8")
             if side == "val":
                 gt[f"train/IR/image/{file_id}.jpg"] = [{"label": "solar_panel", "points": s["points"]}
-                                                          for s in panel_shapes(annotation["shapes"])]
+                                                          for s in localization_shapes(annotation["shapes"], args.include_defects)]
     yaml = dataset / "data.yaml"
     yaml.write_text("path: " + json.dumps(dataset.as_posix()) + "\ntrain: images/train\nval: images/val\nnames:\n  0: panel\n", encoding="utf-8")
     (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
