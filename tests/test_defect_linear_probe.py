@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"src"))
-from defect_linear_probe import best_threshold, grouped_oof, rectify, validate_candidates, validate_split
+from defect_linear_probe import best_threshold, geometric_label_oracle, grouped_oof, rectify, validate_candidates, validate_split
 
 
 class ProbeValidationTests(unittest.TestCase):
@@ -41,6 +41,14 @@ class ProbeValidationTests(unittest.TestCase):
         self.assertEqual(crop.shape, (160, 96, 3))
         with self.assertRaises(ValueError):
             rectify(image, [[1, 1], [1, 1], [1, 1]])
+
+    def test_oracle_does_not_assign_one_defect_to_duplicate_detections(self):
+        points = [[0, 0], [10, 0], [10, 10], [0, 10]]
+        gt = {"x": [{"label": "hotspot", "points": points}]}
+        candidates = {"x": [{"points": points}, {"points": points}]}
+        result = geometric_label_oracle(gt, candidates)
+        self.assertEqual(sum(o["label"] == "hotspot" for o in result["x"]), 1)
+        self.assertTrue(all("label" not in o for o in candidates["x"]))
 
 
 if __name__ == "__main__":

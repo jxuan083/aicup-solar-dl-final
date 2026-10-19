@@ -46,6 +46,40 @@ def validate_candidates(candidates, val_ids, modality):
         raise ValueError("Candidates must cover every fixed val image, with no extra images")
 
 
+def geometric_label_oracle(gt, candidates):
+    """GT-assisted diagnostic only: can the frozen polygons reach defects at all?
+
+    One-to-one greedy IoU matching ignores labels; unmatched polygons remain
+    normal. These labels must never enter model fitting or exported predictions.
+    """
+    from evaluate import to_poly
+    from shapely.strtree import STRtree
+    result = {}
+    for key, objects in candidates.items():
+        ground = gt[key]
+        polygons = [to_poly(o["points"]) for o in ground]
+        predictions = [{"label": "solar_panel", "points": o["points"]} for o in objects]
+        pairs = []
+        if polygons:
+            tree = STRtree(polygons)
+            for di, obj in enumerate(objects):
+                detection = to_poly(obj["points"])
+                for gi in tree.query(detection):
+                    intersection = detection.intersection(polygons[gi]).area
+                    union = detection.area + polygons[gi].area - intersection
+                    iou = intersection/union if union else 0
+                    if iou >= .5:
+                        pairs.append((iou, int(gi), di))
+        used_gt, used_dt = set(), set()
+        for _, gi, di in sorted(pairs, reverse=True):
+            if gi not in used_gt and di not in used_dt:
+                used_gt.add(gi)
+                used_dt.add(di)
+                predictions[di]["label"] = ground[gi]["label"]
+        result[key] = predictions
+    return result
+
+
 def rectify(image, points):
     """Canonical long-axis-vertical crop; no labels or GT-dependent transforms."""
     points = np.asarray(points, dtype=np.float32)
@@ -254,6 +288,8 @@ def run_modality(args, modality, encoder, split, train_ids, val_ids):
             {"file": f, "index": int(i), "score": float(s)} for f, i, s in zip(auto_files, auto_indices, auto_scores)])
         report["automatic_geometry_all_normal"] = evaluate(gt, baseline, list(gt))["all"]
         report["automatic_geometry_probe"] = evaluate(gt, predictions, list(gt))["all"]
+        report["gt_assisted_geometry_diagnostic"] = evaluate(
+            gt, geometric_label_oracle(gt, baseline), list(gt))["all"]
         report["candidate_sha256"] = sha(candidates_path)
         # Paired old-rule arm on the exact same new polygons isolates the classifier.
         if modality == "IR" and args.ir_rule_model:
