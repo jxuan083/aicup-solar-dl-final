@@ -1,0 +1,18 @@
+{
+  "date": "2026-10-13",
+  "scope": "Full fixed scene-held-out IR validation; smaller tile-size follow-up",
+  "parent": "outputs\\localization-ablation-1012",
+  "full_frame_source": "same-checkpoint inference",
+  "weight_sha256": "d712550052427fa92a6df6e42d65558bafca333d84ce76c01079e450947a3d26",
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "n_val_images": 265,
+  "n_val_scenes": 15,
+  "tiles": [
+    128
+  ],
+  "overlap": 0.25,
+  "inference": "For each tile size, score tile-only and parent full640 + tile proposals from identical tile predictions; imgsz=640, conf=.25; reject tile-edge cuts; polygon NMS",
+  "validation_density": "Not used for inference routing; diagnostic reporting only",
+  "parent_comparison": {},
+  "warning": "Same historically inspected validation set; exploratory development evidence, not an independent final estimate or competition score"
+}

@@ -1,0 +1,17 @@
+﻿{
+    "runner_sha256":  "57272E5381E8CED2D2FD2B9FE1A71B018DA24B98A4E5FFFB9137B408126B3BE7",
+    "source_sha256":  "92698C68B7E49AE5F78899C2D07CCDA0B08F68388B600D3751AF5D54717946F1",
+    "arguments":  [
+                      "-u",
+                      "src/defect_linear_probe.py",
+                      "--encoder",
+                      "outputs/models/dinov2-small",
+                      "--modalities",
+                      "EO",
+                      "--out",
+                      "C:\\Users\\user\\agent-workspace\\projects\\aicup-solar\\outputs\\defect-probe-eo-1019",
+                      "--eo-candidates",
+                      "outputs/defect-probe-1019/EO_mask_val.json"
+                  ],
+    "modality":  "EO"
+}

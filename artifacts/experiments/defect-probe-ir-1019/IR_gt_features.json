@@ -1,0 +1,6 @@
+{
+  "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "annotations_sha256": "a2aa162892e59b954eafd172354956769d7218d5a4cf2caebc53dd13f258b84f",
+  "model_sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+  "crop": "minAreaRect 96x160 canonical vertical; DINO processor; CLS+mean L2; fp16"
+}

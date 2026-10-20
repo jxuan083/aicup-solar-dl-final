@@ -1,0 +1,463 @@
+{
+  "metric": "Approximate geometry-only TIoU; not official score; same 20 keys in every arm",
+  "manifest": {
+    "scope": "IR-only pilot; no competition test; all GT classes collapsed to panel",
+    "sampling": "seeded scene-round-robin, not IID random sample",
+    "train_ids": [
+      "train_0503",
+      "train_0790",
+      "train_0562",
+      "train_0602",
+      "train_0669",
+      "train_0495",
+      "train_0937",
+      "train_0677",
+      "train_0787",
+      "train_0401",
+      "train_0117",
+      "train_0803",
+      "train_0121",
+      "train_0096",
+      "train_0731",
+      "train_0442",
+      "train_0505",
+      "train_0850",
+      "train_0188",
+      "train_0710",
+      "train_0724",
+      "train_0696",
+      "train_0808",
+      "train_0910",
+      "train_0431",
+      "train_0345",
+      "train_0464",
+      "train_0023",
+      "train_0714",
+      "train_0760"
+    ],
+    "val_ids": [
+      "train_0102",
+      "train_1046",
+      "train_0735",
+      "train_0147",
+      "train_1026",
+      "train_0462",
+      "train_0441",
+      "train_0076",
+      "train_0917",
+      "train_0518",
+      "train_0809",
+      "train_0848",
+      "train_0491",
+      "train_0592",
+      "train_0143",
+      "train_0174",
+      "train_0214",
+      "train_0302",
+      "train_0998",
+      "train_0968"
+    ],
+    "train_scenes": 30,
+    "val_scenes": 15,
+    "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+    "source_checkpoint_sha256": "9c91081b97d532ee7facaf43ccc3ada61185156dd0df299f6c2386eb173ad7d2",
+    "source": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
+    "epochs": 5,
+    "imgsz": 640,
+    "batch": 4,
+    "label_policy": "all panel classes collapsed",
+    "evaluation_only": false,
+    "inference_conf": 0.25,
+    "nms_iou": 0.7,
+    "epoch_selection": "last, predeclared",
+    "warnings": [
+      "20 validation images; this does not establish official score or untouched final test performance",
+      "Existing validation has been inspected historically",
+      "External source training-data overlap with organizer data not verified"
+    ]
+  },
+  "gpu": {
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "capability": [
+      12,
+      0
+    ],
+    "free_MiB": 14853.0,
+    "total_MiB": 16275.4375,
+    "smoke_seconds": 0.7592315000947565
+  },
+  "versions": {
+    "ultralytics": "8.3.230",
+    "numpy": "2.2.6",
+    "opencv-python": "4.12.0.88",
+    "shapely": "2.1.2"
+  },
+  "arms": {
+    "mask_baseline": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.1747661204745167,
+            "P": 0.5992958702259626,
+            "F1": 0.27061557217403376,
+            "n_gt": 357,
+            "n_dt": 103
+          }
+        },
+        "micro": {
+          "R": 0.1747661204745167,
+          "P": 0.5992958702259626,
+          "F1": 0.27061557217403376
+        },
+        "macro_F1": 0.27061557217403376
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.1747661204745167,
+            "P": 0.5992958702259626,
+            "F1": 0.27061557217403376,
+            "n_gt": 357,
+            "n_dt": 103
+          }
+        },
+        "micro": {
+          "R": 0.1747661204745167,
+          "P": 0.5992958702259626,
+          "F1": 0.27061557217403376
+        },
+        "macro_F1": 0.27061557217403376
+      },
+      "summary": {
+        "micro": 0.27061557217403376,
+        "macro": 0.27061557217403376,
+        "mean_of_modality_micro": 0.13530778608701688,
+        "mean_of_modality_macro": 0.13530778608701688
+      }
+    },
+    "pretrained_native": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.1905285368236551,
+            "P": 0.41487112930577363,
+            "F1": 0.26113258285182944,
+            "n_gt": 357,
+            "n_dt": 166
+          }
+        },
+        "micro": {
+          "R": 0.1905285368236551,
+          "P": 0.41487112930577363,
+          "F1": 0.26113258285182944
+        },
+        "macro_F1": 0.26113258285182944
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.1905285368236551,
+            "P": 0.41487112930577363,
+            "F1": 0.26113258285182944,
+            "n_gt": 357,
+            "n_dt": 166
+          }
+        },
+        "micro": {
+          "R": 0.1905285368236551,
+          "P": 0.41487112930577363,
+          "F1": 0.26113258285182944
+        },
+        "macro_F1": 0.26113258285182944
+      },
+      "summary": {
+        "micro": 0.26113258285182944,
+        "macro": 0.26113258285182944,
+        "mean_of_modality_micro": 0.13056629142591472,
+        "mean_of_modality_macro": 0.13056629142591472
+      }
+    },
+    "pretrained_quad": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.2508576533999608,
+            "P": 0.5362110502058762,
+            "F1": 0.3418066178099198,
+            "n_gt": 357,
+            "n_dt": 166
+          }
+        },
+        "micro": {
+          "R": 0.2508576533999608,
+          "P": 0.5362110502058762,
+          "F1": 0.3418066178099198
+        },
+        "macro_F1": 0.3418066178099198
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.2508576533999608,
+            "P": 0.5362110502058762,
+            "F1": 0.3418066178099198,
+            "n_gt": 357,
+            "n_dt": 166
+          }
+        },
+        "micro": {
+          "R": 0.2508576533999608,
+          "P": 0.5362110502058762,
+          "F1": 0.3418066178099198
+        },
+        "macro_F1": 0.3418066178099198
+      },
+      "summary": {
+        "micro": 0.3418066178099198,
+        "macro": 0.3418066178099198,
+        "mean_of_modality_micro": 0.1709033089049599,
+        "mean_of_modality_macro": 0.1709033089049599
+      }
+    },
+    "pretrained_foreground_quad": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.2821215973048883,
+            "P": 0.40166735531025327,
+            "F1": 0.33144447693099355,
+            "n_gt": 357,
+            "n_dt": 255
+          }
+        },
+        "micro": {
+          "R": 0.2821215973048883,
+          "P": 0.40166735531025327,
+          "F1": 0.33144447693099355
+        },
+        "macro_F1": 0.33144447693099355
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.2821215973048883,
+            "P": 0.40166735531025327,
+            "F1": 0.33144447693099355,
+            "n_gt": 357,
+            "n_dt": 255
+          }
+        },
+        "micro": {
+          "R": 0.2821215973048883,
+          "P": 0.40166735531025327,
+          "F1": 0.33144447693099355
+        },
+        "macro_F1": 0.33144447693099355
+      },
+      "summary": {
+        "micro": 0.33144447693099355,
+        "macro": 0.33144447693099355,
+        "mean_of_modality_micro": 0.16572223846549677,
+        "mean_of_modality_macro": 0.16572223846549677
+      }
+    },
+    "finetuned_last_native": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.24804419303452296,
+            "P": 0.7368105790548237,
+            "F1": 0.37114423502914823,
+            "n_gt": 357,
+            "n_dt": 123
+          }
+        },
+        "micro": {
+          "R": 0.24804419303452296,
+          "P": 0.7368105790548237,
+          "F1": 0.37114423502914823
+        },
+        "macro_F1": 0.37114423502914823
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.24804419303452296,
+            "P": 0.7368105790548237,
+            "F1": 0.37114423502914823,
+            "n_gt": 357,
+            "n_dt": 123
+          }
+        },
+        "micro": {
+          "R": 0.24804419303452296,
+          "P": 0.7368105790548237,
+          "F1": 0.37114423502914823
+        },
+        "macro_F1": 0.37114423502914823
+      },
+      "summary": {
+        "micro": 0.37114423502914823,
+        "macro": 0.37114423502914823,
+        "mean_of_modality_micro": 0.18557211751457411,
+        "mean_of_modality_macro": 0.18557211751457411
+      }
+    },
+    "finetuned_last_quad": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.2832638977623533,
+            "P": 0.8400390713134103,
+            "F1": 0.4236661847492274,
+            "n_gt": 357,
+            "n_dt": 123
+          }
+        },
+        "micro": {
+          "R": 0.2832638977623533,
+          "P": 0.8400390713134103,
+          "F1": 0.4236661847492274
+        },
+        "macro_F1": 0.4236661847492274
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.2832638977623533,
+            "P": 0.8400390713134103,
+            "F1": 0.4236661847492274,
+            "n_gt": 357,
+            "n_dt": 123
+          }
+        },
+        "micro": {
+          "R": 0.2832638977623533,
+          "P": 0.8400390713134103,
+          "F1": 0.4236661847492274
+        },
+        "macro_F1": 0.4236661847492274
+      },
+      "summary": {
+        "micro": 0.4236661847492274,
+        "macro": 0.4236661847492274,
+        "mean_of_modality_micro": 0.2118330923746137,
+        "mean_of_modality_macro": 0.2118330923746137
+      }
+    },
+    "finetuned_last_foreground_quad": {
+      "all": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.3171568468035412,
+            "P": 0.6658999255521432,
+            "F1": 0.42966942828489507,
+            "n_gt": 357,
+            "n_dt": 175
+          }
+        },
+        "micro": {
+          "R": 0.3171568468035412,
+          "P": 0.6658999255521432,
+          "F1": 0.42966942828489507
+        },
+        "macro_F1": 0.42966942828489507
+      },
+      "EO": {
+        "per_class": {},
+        "micro": {
+          "R": 0.0,
+          "P": 0.0,
+          "F1": 0.0
+        },
+        "macro_F1": 0.0
+      },
+      "IR": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.3171568468035412,
+            "P": 0.6658999255521432,
+            "F1": 0.42966942828489507,
+            "n_gt": 357,
+            "n_dt": 175
+          }
+        },
+        "micro": {
+          "R": 0.3171568468035412,
+          "P": 0.6658999255521432,
+          "F1": 0.42966942828489507
+        },
+        "macro_F1": 0.42966942828489507
+      },
+      "summary": {
+        "micro": 0.42966942828489507,
+        "macro": 0.42966942828489507,
+        "mean_of_modality_micro": 0.21483471414244754,
+        "mean_of_modality_macro": 0.21483471414244754
+      }
+    }
+  },
+  "latency_seconds": {
+    "pretrained": 7.701854299986735,
+    "training": 25.708779099863023,
+    "finetuned_last": 1.998761999886483
+  },
+  "trained_checkpoint_sha256": "d712550052427fa92a6df6e42d65558bafca333d84ce76c01079e450947a3d26",
+  "peak_GPU_allocated_MiB": 1450.1875
+}

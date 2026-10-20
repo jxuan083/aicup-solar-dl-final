@@ -1,0 +1,8 @@
+{
+  "date": "2026-10-19",
+  "old_weight_sha256": "1c10b8971a51a809fa25dcb3ae849190f2f2ee2936c625fa880842f841e3faf8",
+  "new_weight_sha256": "d712550052427fa92a6df6e42d65558bafca333d84ce76c01079e450947a3d26",
+  "max_abs_tensor_difference": 0.0,
+  "candidate_objects_equal": true,
+  "interpretation": "All-label rerun reproduces original 2026-10-12 checkpoint; NOT a new score improvement. Normal-only export introduced later in commit a828690."
+}

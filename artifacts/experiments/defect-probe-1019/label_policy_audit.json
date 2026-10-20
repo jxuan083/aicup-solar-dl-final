@@ -1,0 +1,14 @@
+{
+  "IR": {
+    "defects": 444,
+    "duplicate_normal_iou_ge_05": 0,
+    "train_defects": 300,
+    "train_duplicate_normal_iou_ge_05": 0
+  },
+  "EO": {
+    "defects": 352,
+    "duplicate_normal_iou_ge_05": 1,
+    "train_defects": 343,
+    "train_duplicate_normal_iou_ge_05": 1
+  }
+}
