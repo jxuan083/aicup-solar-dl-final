@@ -39,6 +39,8 @@ class ProbeValidationTests(unittest.TestCase):
         image = np.full((40, 60, 3), 100, np.uint8)
         crop = rectify(image, [[0, 5], [20, 5], [22, 10], [20, 30], [0, 30]])
         self.assertEqual(crop.shape, (160, 96, 3))
+        larger = rectify(image, [[0, 5], [20, 5], [22, 10], [20, 30], [0, 30]], (128, 224))
+        self.assertEqual(larger.shape, (224, 128, 3))
         with self.assertRaises(ValueError):
             rectify(image, [[1, 1], [1, 1], [1, 1]])
 

@@ -80,7 +80,7 @@ def geometric_label_oracle(gt, candidates):
     return result
 
 
-def rectify(image, points):
+def rectify(image, points, size=(96, 160)):
     """Canonical long-axis-vertical crop; no labels or GT-dependent transforms."""
     points = np.asarray(points, dtype=np.float32)
     if points.ndim != 2 or points.shape[1] != 2 or len(points) < 3 or not np.isfinite(points).all():
@@ -93,7 +93,7 @@ def rectify(image, points):
     corners = corners[np.argsort(np.arctan2(corners[:, 1]-center[1], corners[:, 0]-center[0]))]
     corners = np.roll(corners, -int(np.argmin(corners.sum(axis=1))), axis=0)
     w, h = np.linalg.norm(corners[1]-corners[0]), np.linalg.norm(corners[3]-corners[0])
-    width, height = (96, 160) if h >= w else (160, 96)
+    width, height = size if h >= w else size[::-1]
     target = np.float32([[0, 0], [width-1, 0], [width-1, height-1], [0, height-1]])
     patch = cv2.warpPerspective(image, cv2.getPerspectiveTransform(corners, target), (width, height),
                                 flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
