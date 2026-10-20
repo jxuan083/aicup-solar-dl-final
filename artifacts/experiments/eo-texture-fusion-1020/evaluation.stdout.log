@@ -1,0 +1,20 @@
+GT texture: 100/1046 images
+GT texture: 200/1046 images
+GT texture: 300/1046 images
+GT texture: 400/1046 images
+GT texture: 500/1046 images
+GT texture: 600/1046 images
+GT texture: 700/1046 images
+GT texture: 800/1046 images
+GT texture: 900/1046 images
+GT texture: 1000/1046 images
+GT texture: 1046/1046 images
+Automatic texture: 100/265 images
+Automatic texture: 200/265 images
+Automatic texture: 265/265 images
+texture_linear train OOF F1 0.10840108401084012
+texture_stats_boost train OOF F1 0.05170441546556852
+fusion_linear train OOF F1 0.43670886075949367
+texture_linear val F1 0.04487179487179487 automatic {'R': 0.7255504070822129, 'P': 0.0163910307201916, 'F1': 0.032057837466949284, 'n_gt': 9, 'n_dt': 386}
+texture_stats_boost val F1 0.0012424075096631696 automatic {'R': 0.946110743584299, 'P': 0.0006963486701164113, 'F1': 0.0013916730524463458, 'n_gt': 9, 'n_dt': 11942}
+fusion_linear val F1 0.1651376146788991 automatic {'R': 0.946110743584299, 'P': 0.08399793756091095, 'F1': 0.15429702247912275, 'n_gt': 9, 'n_dt': 99}
