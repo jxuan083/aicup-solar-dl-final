@@ -57,6 +57,21 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:1
 .mosaic img{width:100%;aspect-ratio:96/160;object-fit:cover;display:block;border-radius:2px;background:#000}
 .tile .meta{font-size:11.5px;color:var(--ink2);margin-top:5px}
 .note{font-size:12px;color:var(--ink3)}
+a{color:var(--train);text-underline-offset:3px}a:hover{color:var(--ink)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-offset:4px;border-radius:3px}
+.paper-nav{margin-left:auto;font-size:13px}.cite{font-size:12px;margin-left:6px;font-weight:400}
+#paper-references{margin:0 20px 20px;scroll-margin-top:16px}
+#paper-references>h2{font-size:17px;margin-bottom:6px}
+.paper-intro{color:var(--ink2);max-width:85ch;margin:0 0 16px}
+.paper{border-top:1px solid var(--line);padding:14px 0;scroll-margin-top:16px}
+.paper:last-child{padding-bottom:0}.paper summary{cursor:pointer;font-weight:600;line-height:1.7}
+.paper summary:hover{color:var(--train)}.paper summary:active{opacity:.7}
+.paper .status{display:block;font-size:12px;font-weight:400;color:var(--ink2);margin:3px 0 0 18px}
+.paper[open] summary{margin-bottom:12px}.paper dl{margin:12px 0 0;display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 14px;max-width:110ch}
+.paper dt{font-size:12px;color:var(--ink2);font-weight:600}.paper dd{margin:0;overflow-wrap:anywhere}
+.paper .bibliography{color:var(--ink2);font-size:12.5px;max-width:110ch;margin:0 0 8px}
+.paper-links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+@media(max-width:600px){.paper dl{grid-template-columns:1fr;gap:4px}.paper dd{margin-bottom:8px}.paper-nav{margin-left:0}#paper-references{margin:0 12px 12px}main{padding:12px}}
 @media (max-width:900px){main{grid-template-columns:1fr}#tiles{max-height:none}}
 </style>
 </head>
@@ -69,10 +84,11 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:1
       <button data-v="split" class="on">train / test</button><button data-v="defect">有無瑕疵</button><button data-v="sim">與 train 相似度</button><button data-v="pseudo">偽色</button>
     </div>
   </div>
+  <a class="paper-nav" href="#paper-references">論文與實作對照 · 5 篇</a>
 </header>
 <main>
   <section class="card" id="map">
-    <h2>影像地圖</h2>
+    <h2>影像地圖 <a class="cite" href="#paper-atlas">[1] Embedding Atlas</a></h2>
     <p class="sub">一點＝一張照片；位置＝DINOv2 影像特徵的 UMAP 投影，越近越像。等高線＝train（藍）與 test（橘）的密度。標籤＝密度分群的自動摘要。拖曳框選可在下方列出照片。</p>
     <svg id="mapSvg" viewBox="0 0 760 600" role="img" aria-label="影像特徵投影散點圖"></svg>
     <div class="legend" id="legend"></div>
@@ -82,8 +98,9 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:1
     </div>
   </section>
   <section class="card" id="slices">
-    <h2>外觀切片（Attribution Mosaic 風格）</h2>
+    <h2>外觀切片 <a class="cite" href="#paper-attribution">[2] AttributionScanner</a></h2>
     <p class="sub">面板裁切後拉正，依 DINOv2 特徵分成 24 群。每格＝該群最具代表性的 9 片面板；紅條＝群內瑕疵比例。點一格，左邊地圖會標出這群面板來自哪些照片。</p>
+    <p class="sub">此處借鑑 Mosaic 呈現；分群依據是影像外觀，尚未加入模型歸因或錯誤切片。</p>
     <div class="tools">
       <div class="ctl">排序 <div class="seg" id="sortSeg"><button data-v="rate" class="on">瑕疵比例</button><button data-v="n">面板數</button></div></div>
       <span class="note" id="sampleNote"></span>
@@ -91,6 +108,42 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:1
     <div id="tiles"></div>
   </section>
 </main>
+
+<section class="card" id="paper-references" aria-labelledby="paper-heading">
+  <h2 id="paper-heading">論文依據與實作對照</h2>
+  <p class="paper-intro">依老師指定的 VIS 2025 conference 或 IEEE Xplore 查找。以下 5 篇均有 VIS 2025 官方收錄紀錄；每篇列出設計來源、目前對應視圖與尚未完成的方法。引用論文不代表完整重現。收錄資訊核對：2026-10-20。</p>
+  <details class="paper" id="paper-atlas" open>
+    <summary>[1] Embedding Atlas: Low-Friction, Interactive Embedding Visualization<span class="status">VIS 2025 Short Paper · 已部分借用：影像地圖與連動探索</span></summary>
+    <p class="bibliography">Donghao Ren, Fred Hohman, Halden Lin, Dominik Moritz. 2025. Embedding Atlas: Low-Friction, Interactive Embedding Visualization. IEEE VIS 2025 Short Papers.</p>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_8b2cd3c8-c4e3-483a-a519-bbb3683dc274.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://arxiv.org/abs/2505.06386" target="_blank" rel="noopener noreferrer">作者公開稿 ↗</a><a href="#map">查看影像地圖 ↑</a></div>
+    <dl><dt>借用的方法</dt><dd>以嵌入投影、密度摘要、分群標籤與互動選取探索大量樣本。</dd><dt>本頁的實作</dt><dd>DINOv2 特徵經 UMAP 投影；train / test 密度等高線、DBSCAN 簡化分群摘要、縮圖懸停與框選，並與外觀切片連動。</dd><dt>實作界線</dt><dd>以 D3 自行實作相關互動，未整合原版 Embedding Atlas，也未重現其完整分群、標註與百萬點效能系統。投影距離僅供探索，不等於分類正確率。</dd></dl>
+  </details>
+  <details class="paper" id="paper-attribution">
+    <summary>[2] AttributionScanner: A Visual Analytics System for Model Validation with Metadata-Free Slice Finding<span class="status">VIS 2025 / IEEE TVCG · 已借用呈現：代表影像 Mosaic；歸因流程未完成</span></summary>
+    <p class="bibliography">Xiwei Xuan, Jorge Piazentin Ono, Liang Gou, Kwan-Liu Ma, Liu Ren. 2025. AttributionScanner: A Visual Analytics System for Model Validation with Metadata-Free Slice Finding. IEEE Transactions on Visualization and Computer Graphics 31(10), 7436–7447. DOI: 10.1109/TVCG.2025.3546644.</p>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_87a90010-17cf-4a03-a81f-38b56bb28d64.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://doi.org/10.1109/TVCG.2025.3546644" target="_blank" rel="noopener noreferrer">IEEE 正式出版 DOI ↗</a><a href="#slices">查看外觀切片 ↑</a></div>
+    <dl><dt>借用的方法</dt><dd>以代表影像組成 Mosaic，協助理解切片的共同特徵。原論文進一步利用模型歸因，找出共同模型行為與問題切片。</dd><dt>本頁的實作</dt><dd>拉正面板後依 DINOv2 外觀特徵分群，以 9 張代表面板和群內瑕疵比例呈現，點選後連動來源照片。</dd><dt>實作界線</dt><dd>目前沒有 attribution-weighted embeddings、Grad-CAM、特徵反演或修正後重訓。瑕疵比例是資料標籤統計，不是模型錯誤率；現有外觀分群不能宣稱已重現論文的錯誤切片。</dd></dl>
+  </details>
+  <details class="paper" id="paper-vista">
+    <summary>[3] VISTA: A Visual Analytics Framework to Enhance Foundation Model-Generated Data Labels<span class="status">VIS 2025 / IEEE TVCG · 規劃參考：標註品質診斷；本頁尚未實作</span></summary>
+    <p class="bibliography">Xiwei Xuan, Xiaoqi Wang, Wenbin He, Jorge Piazentin Ono, Liang Gou, Kwan-Liu Ma, Liu Ren. 2025. VISTA: A Visual Analytics Framework to Enhance Foundation Model-Generated Data Labels. IEEE Transactions on Visualization and Computer Graphics 31(10), 6991–7003. DOI: 10.1109/TVCG.2025.3535896.</p>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/info/program/papers_list" target="_blank" rel="noopener noreferrer">VIS 2025 官方收錄清單 ↗</a><a href="https://doi.org/10.1109/TVCG.2025.3535896" target="_blank" rel="noopener noreferrer">IEEE 正式出版 DOI ↗</a></div>
+    <dl><dt>參考的方法</dt><dd>將基礎模型產生的標註，透過探索偵測、解讀驗證、標註解決的互動流程檢查品質。</dd><dt>預計對應</dt><dd>在訓練／驗證案例中並列標註與預測多邊形，協助追查漏標、錯標與定位偏差。</dd><dt>目前狀態</dt><dd>本頁尚無此診斷視圖，也未實作 VISTA 的標籤／對齊分析與人工修正閉環。專案已有的疊圖不能視為完整重現；競賽測試預測不以人工修正取代推論。</dd></dl>
+  </details>
+  <details class="paper" id="paper-vismodal">
+    <summary>[4] VisMoDAl: Visual Analytics for Evaluating and Improving Corruption Robustness of Vision-Language Models<span class="status">VIS 2025 Full Paper · 規劃參考：資料干擾與穩健性分析；本頁尚未實作</span></summary>
+    <p class="bibliography">Huanchen Wang, Wencheng Zhang, Zhiqiang Wang, Zhicong Lu, Yuxin Ma. VisMoDAl: Visual Analytics for Evaluating and Improving Corruption Robustness of Vision-Language Models. IEEE VIS 2025; IEEE Transactions on Visualization and Computer Graphics 32(1), 615–625, 2026. DOI: 10.1109/TVCG.2025.3634257.</p>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_e8ed00a7-2d3b-46b8-9edd-6853dd9c2f8c.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://doi.org/10.1109/TVCG.2025.3634257" target="_blank" rel="noopener noreferrer">IEEE 正式出版 DOI ↗</a></div>
+    <dl><dt>參考的方法</dt><dd>由干擾類型的整體表現下鑽至失敗樣本與資料切片，再用分析結果引導資料增強。原論文對象是視覺語言模型，案例任務為影像描述。</dd><dt>預計對應</dt><dd>比較原圖、偽色／灰階或影像干擾條件下的模型結果，追查哪些場景受影響。</dd><dt>目前狀態</dt><dd>本頁已有 IR 偽色上色與 train / test 分布探索，但沒有成對干擾測試、表現比較或資料增強建議。既有偽色前處理實驗屬離線實驗，不能宣稱已完成 VisMoDAl；TVCG 卷期為 2026，會議收錄為 VIS 2025。</dd></dl>
+  </details>
+  <details class="paper" id="paper-difficulty">
+    <summary>[5] Towards Difficulty-Aware Analysis of Deep Neural Networks<span class="status">VIS 2025 Short Paper · 規劃參考：DifficultyEyes 難度分析；本頁尚未實作</span></summary>
+    <p class="bibliography">Linhao Meng, Stef van den Elzen, Anna Vilanova. 2025. Towards Difficulty-Aware Analysis of Deep Neural Networks. IEEE VIS 2025 Short Papers.</p>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/info/program/papers_list" target="_blank" rel="noopener noreferrer">VIS 2025 官方收錄清單 ↗</a><a href="https://arxiv.org/abs/2507.00881" target="_blank" rel="noopener noreferrer">作者公開稿 ↗</a></div>
+    <dl><dt>參考的方法</dt><dd>透過 DifficultyEyes 連結資料、模型與人的難度觀點，分析不同難度樣本上的模型行為。</dd><dt>預計對應</dt><dd>將面板尺寸、遮擋等資料條件，連結到模型的漏檢／誤檢案例，檢查失敗集中在哪些條件。</dd><dt>目前狀態</dt><dd>本頁尚無難度分析視圖，也沒有人工難度評分或跨模型難度比較。模型信心、瑕疵比例與樣本數均不能直接當作人的判讀難度。</dd></dl>
+  </details>
+</section>
+
 <div class="tip" id="tip"></div>
 <script>
 const DATA = /*__DATA__*/null;
