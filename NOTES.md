@@ -7,6 +7,8 @@
 
 同框完整 530 張 val 的三類 TIoU 本地代理為 0.423744（EO DINO＋train OOF 選出的 IR 融合），全判正常為 0.255880。IR 熱點同框由舊規則 0.077188 升至 0.352152；EO 已配對 9 個 crack，但誤報 89 個，正在跑紋理／視覺融合。沒有新平台提交。
 
+續跑：EO 紋理／視覺融合完成，crack 自動框代理 0.154297，未勝過原 DINO 0.155742，不採用。使用者重新授權 H100，但 API 的租戶 allocation 為空，啟動被拒；新 50GB volume 已 Bound。CNN 微調尚未開始，詳見 [progress.md](progress.md) 與 [CLOUD.md](docs/CLOUD.md)。
+
 定位標註稽核已更正：10/12 原模型已包含異常面板，all-panel 重跑完全重現，不是新提升。後來加入的 normal-only 匯出策略已改為明確選用。
 
 ## 競賽基本資訊

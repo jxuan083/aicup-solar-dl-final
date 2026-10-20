@@ -1,4 +1,27 @@
-# zCLOUD 遠端執行（歷史記錄，已停止採用）
+# zCLOUD 遠端執行
+
+## 2026-10-20 重新啟用請求：目前受 GPU 配額阻擋
+
+使用者已明確重新授權啟用 1 張 H100；10/09 停用決策不再阻止本次操作。目前尚未啟動 H100，也沒有將競賽資料上傳至雲端。
+
+- `zb auth whoami`：登入有效，租戶 `leo83068`，API `https://api.zettabytecloud.com`。
+- `zb gpus -o json`：`quota.allocation={}`、`quota.usage={}`；GPU 型號列出 H100，但這不是租戶配額。
+- `pl-solar-work` 已建立並 Bound，50 GB，storage class `zb-sc`。只是專用命名與資料分開，不代表帳號 ACL 已隔離。
+- 建立 `pl-solar-h100` 被平台拒絕：`insufficient GPU quota to fulfill this request`。
+- `zb status` 確認沒有 workloads；沒有正在運算或等待配額的本次工作。
+- 已向使用者確認購買頁面的租戶／專案是否也是 `leo83068`。若是同租戶，需要平台確認 GPU allocation；未自行更換登入、API key 或 region。
+
+配額恢復後，已準備的啟動方式如下；2 小時 TTL 刪除容器時，volume 資料仍保留：
+
+```bash
+zb box pl-solar-h100 --image pytorch --gpu h100:1 \
+  --volume pl-solar-work:/data \
+  --env HF_HOME=/data/cache/huggingface \
+  --env PIP_CACHE_DIR=/data/cache/pip \
+  --ttl 2h --detach --timeout 60s
+```
+
+啟動成功後仍需實際執行 `nvidia-smi` 與 PyTorch CUDA smoke、準備 `/data` 下的程式和環境，才能算訓練環境可用。下方為歷史紀錄。
 
 停止採用：2026-10-09，使用者明確要求不再使用zCLOUD。本文保留過往操作與失敗記錄，不再依其步驟重試。後續改用Windows RTX5080，見SCORE_PUSH.md。
 

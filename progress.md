@@ -14,14 +14,16 @@
 - 全標註定位重跑與 10/12 原模型張量／預測完全相同，是重現。已修正未來 pilot 預設，避免後來加入的 normal-only 匯出策略排除瑕疵面板。
 - 10/19 原始結果、模型與程式碼均已 commit；未新增平台提交。
 
-## 進行中
+## 2026-10-20 續跑結果與目前狀態
 
-- `AICUP-Solar-EOTexture-20261020`：EO HOG／統計／DINO 融合三組，train-only 場景 OOF 選模型與門檻。
-- 桌機結果：`outputs/eo-texture-fusion-1020/`；檢查 `job-state.json`、`report.json`，不要只因 task 已啟動就當成功。
+- EO HOG／統計／DINO 融合三組已完成並封存至 `artifacts/experiments/eo-texture-fusion-1020/`。train OOF 選出的融合版自動框 crack TIoU 0.154297、99 個 crack 預測，沒有勝過原 DINO 0.155742、98 個預測；不採用。
+- EO 原 DINO 誤報集中於 scene40（42）、scene5（30），其餘 17 個分布在五個場景；案例聯絡圖已保存。目視顯示有同型面板、反光與跨面板候選，不能僅憑此宣稱模型已學到或沒學到裂痕。
+- 下一個實驗為小型 CNN 微調；MobileNetV3-small 官方預訓練權重已下載、雜湊核對並傳至桌機，但尚未開始 CNN 訓練。已讓共用 crop helper 支援 128×224，原 DINO 預設尺寸不變，6 個相關測試通過。
+- 使用者已重新授權啟用 H100。新 volume `pl-solar-work` 50GB 已 Bound，啟動 GPU 被平台回覆 quota 不足；當前 CLI 租戶 `leo83068` 的 allocation 為空。沒有雲端 workload。待確認購買租戶／平台配額，詳細見 [CLOUD.md](docs/CLOUD.md)。
 
 ## 接續順序
 
-1. 讀取 EO 紋理實驗結果，檢查是否減少誤報與保留裂痕，再接回固定 IR 融合，重算 530 張 val。
+1. 確認 H100 配額；成功啟動與驗證 CUDA 後，再準備 CNN 微調。不要把已下載權重或已建立 volume 說成訓練已啟動。
 2. 根據 IR 未有效配對的 61 個熱點，拆解漏框原因，再決定訓練場景／尺度與定位模型的投入。
 3. 新候選先驗證跨場景與偽色分支，再跑競賽 test、官方格式檢查與正式提交；尚未做到。
 
