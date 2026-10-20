@@ -1,7 +1,13 @@
 # AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記（總覽）
 
 > 這份是「目前狀態」。計畫（目標、架構、階段門檻、時程、風險）在 [`docs/PLAN.md`](docs/PLAN.md)，完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
-> 最後更新：2026-10-11
+> 最新入口更新：2026-10-20。下方舊紀錄保留歷史；請先讀 [progress.md](progress.md) 與[追分實驗](reports/追分實驗_2026-10-19.md)。
+
+## 2026-10-20 最新進度
+
+同框完整 530 張 val 的三類 TIoU 本地代理為 0.423744（EO DINO＋train OOF 選出的 IR 融合），全判正常為 0.255880。IR 熱點同框由舊規則 0.077188 升至 0.352152；EO 已配對 9 個 crack，但誤報 89 個，正在跑紋理／視覺融合。沒有新平台提交。
+
+定位標註稽核已更正：10/12 原模型已包含異常面板，all-panel 重跑完全重現，不是新提升。後來加入的 normal-only 匯出策略已改為明確選用。
 
 ## 競賽基本資訊
 - 競賽頁：https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699
