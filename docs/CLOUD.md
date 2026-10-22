@@ -1,5 +1,24 @@
 # zCLOUD 遠端執行
 
+## 2026-10-22：H100 可用，EO CNN 實驗已啟動
+
+- 使用者明確授權「你看看能不能跑，跑吧」，並提醒 ASPIRE 同樣重要。
+- `zb gpus` 恢復 quota 2、used 0、free 2；已建立 `pl-solar-h100`，1 張 H100、10 CPU、200 GB RAM、2 小時 TTL。期限為 2026-10-22 13:39:32（Asia/Taipei），到期會刪除容器；持久磁碟不隨之刪除。
+- 實測 `nvidia-smi`：NVIDIA H100 80GB HBM3；PyTorch CUDA 矩陣運算通過。NGC 環境 torch `2.13.0a0+8145d630e8.nv26.06`、torchvision `0.27.0a0+499ca510.nv26.06`，屬開發版，非先前桌機版本。
+- 本次 volume 清單最初僅見 `zb-sharedata-pvc`；未修改共用磁碟，也未執行任何 volume 刪除。重新建立 `pl-solar-work` 50 GB，已 Bound。舊 volume 為何未列出，尚無證據解釋。
+- `zb volume put` 473.46 MiB 上傳後收到 HTTP 502；`zb push` 未正常結束。改將 EO 資料打包為 20 個約 24 MiB 的 tar，透過 `zb cp` 傳送，遠端逐塊核對 SHA256 後解壓；1,046 張影像、1,046 份標註完整。不得將失敗路徑說成成功。
+- 程式在 `/data/project`，獨立環境 `/data/solar-venv` 沿用 NGC torch，額外安裝 OpenCV headless 4.12.0.88、scikit-learn 1.7.2、Shapely 2.1.2。3 個 CNN 場景隔離／裁切測試通過。
+- 以 `src/eo_cnn_probe.py` 啟動 EO MobileNetV3-small：固定 3-fold train-scene OOF 校正、6 epochs × 150 steps、batch 128、25% 正樣本抽樣，最終全 train 重訓後評估原 265 張 val；不讀競賽 test，不用 val 選門檻或 epoch。狀態及結果路徑 `/data/project/outputs/eo-cnn-1022/`；目前僅確認作業 RUNNING，結果待回收。
+
+### ASPIRE 同步前置檢查
+
+- H100 是 GPU；此次 box 是主機資源的容器分配，並非租用整台 8 GPU 伺服器。
+- x86-64 容器，`NVIDIA_DRIVER_CAPABILITIES=compute,utility,video`；`libEGL.so.1` 缺少，尚未驗證 MuJoCo 渲染。不能將 CUDA 成功等同 ASPIRE 模擬成功。
+- 未帶憑證測試：GitHub repo HTTP 200，Anthropic 根網址 HTTP 404（可收到 HTTP 回應，未驗證模型 API／授權），PyTorch 根網址 HTTP 403（單憑根頁回應不足判定 wheel 網域被封鎖）。舊白名單推斷需以實際下載與 API 測試重新查證。
+- 最新官方 [ASPIRE host setup](https://github.com/NVlabs/ASPIRE/blob/main/docs/host-setup.md) 與 [LIBERO-Pro](https://github.com/NVlabs/ASPIRE/blob/main/docs/libero-pro.md) 仍要求 SAM3 授權權重與 EGL 環境。尚未安裝 ASPIRE 或啟動 benchmark；未搬移任何帳號憑證。
+- NVIDIA [Isaac Sim 硬體需求](https://docs.isaacsim.omniverse.nvidia.com/latest/installation/requirements.html) 明列沒有 RT cores 的 H100 不受支援，因此 BEHAVIOR-1K／Isaac Sim 不走此卡；先評估 LIBERO-Pro／MuJoCo 路線。具體任務與服務配置需依最新版 runbook，不能沿用舊版 8 GPU 拓撲當成已驗證結論。
+
+
 ## 2026-10-20 重新啟用請求：目前受 GPU 配額阻擋
 
 使用者已明確重新授權啟用 1 張 H100；10/09 停用決策不再阻止本次操作。目前尚未啟動 H100，也沒有將競賽資料上傳至雲端。
