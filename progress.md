@@ -55,3 +55,10 @@
 - 下一步：完成定位、將 train OOF 勝出的 IR CNN 與 EO CNN 接回新幾何框，檢查完整 val、偽色 IR 分支，最後才產生 1,392 張 test 候選並驗證格式；尚未上傳平台。
 
 - 定位重跑前 panel labels／scene split／邊界與 label policy 共 7 個測試全部通過；IR 已進入 20 epochs 真正 GPU 訓練，之後依序 EO。
+
+## 2026-10-22 全量 IR 定位結果
+
+- IR 781 train／265 scene-val、20 固定 epochs、960px、batch 8 已完成，訓練 494.5 秒；目前 runner 已進入 EO。
+- 全類合併面板的純幾何 pooled TIoU：相同 foreground_quad 流程 pretrained F1 0.7571560（P 0.8103164、R 0.7105413）→ finetuned last F1 **0.8903501**（P 0.9208391、R 0.8618154）。
+- 相同 quad 流程 pretrained 0.7424494 → finetuned 0.8698248；native 0.7253444 → 0.8884132。三種幾何輸出均完整報告，沒有把 val 上最高者視作獨立測試勝出者。
+- 證據 `artifacts/experiments/full-loc-ir-1022/report.json`。這是固定開發 val 的定位診斷，瑕疵類別全部合併、沒有原因文字，不是三類 macro 0.62775 或平台榜首 0.9053419 的同一指標；新定位尚未接分類。
