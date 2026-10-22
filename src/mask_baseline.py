@@ -42,7 +42,9 @@ def fit_quad(contour):
         t = (pts - p0) @ u; dist = np.abs((pts - p0) @ n)
         sel = pts[(t > 0.1 * L) & (t < 0.9 * L) & (dist < max(2.0, 0.05 * L))]
         if len(sel) >= 3:
-            m = sel.mean(0); _, _, vt = np.linalg.svd(sel - m); u2 = vt[0]
+            # Only the 2-D right singular vectors are needed; a full NxN U
+            # matrix wastes quadratic work for long high-resolution edges.
+            m = sel.mean(0); _, _, vt = np.linalg.svd(sel - m, full_matrices=False); u2 = vt[0]
             lines.append((m, u2))
         else:
             lines.append((p0, u))
