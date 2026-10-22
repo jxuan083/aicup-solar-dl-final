@@ -76,3 +76,12 @@
 - 新增並實際啟動 `scripts/h100_integration_runner.py`，PID 35828，獨立 session。會每 15 秒檢查定位 runner 狀態，成功後以固定 CNN／train OOF threshold 分別跑 quad 與 foreground_quad，再評估全部 530 張 val；失敗／逾時會寫 FAILED，不宣稱成功。
 - 狀態 `/data/solar/project/outputs/integrated-1022/pipeline-state.json`；log 同目錄 `pipeline.log`；目前已驗證 WAITING_FOR_LOCALIZATION。聊天結束不會中止這個雲端程序，但沒有聊天推播或外部訊息通知。
 - `zb ttl` 與 `zb down --help` 已再次查證：目前容器 2026-10-22 21:39 Taipei 自動清理，程序均停止；volume data persists。`zb volume ls` 仍見 pl-aspire-work 100GB、pl-solar-work 50GB Bound。所有成果應寫持久 /data 並取回本地；未儲存記憶體與容器 root 檔案不保留。未更改 TTL 或購買配額。
+
+## 2026-10-22 15:14–15:22 Taipei：容器提前消失與單卡恢復
+
+- 15:14 實測原 `pl-aspire-h100` 為 MISSING；describe 說 backend object gone but name registered，pods 為空；原 TTL 尚未到 21:39，事件無法提供原因。同期 H100 quota 從 2 變為 1、used0；使用者亦回報平台「好像清空」。只記錄關聯，不能斷言因果，未執行原 box 的 down 刪除。
+- `pl-aspire-work`100GB、`pl-solar-work`50GB 與共享 volume 均仍 Bound。依既有使用授權，開新 `pl-solar-recover-h100`、H100×1、掛原 pl-aspire-work:/data；TTL2h，**2026-10-22 17:15 Taipei 到期**。舊雙卡 21:39 不適用於新容器。
+- 新容器已通過實際 CUDA，torch2.13.0a0+8145d630e8.nv26.06／CUDA13.3 與原環境一致。venv／資料都在；補裝容器 root 缺少的 libxcb／OpenGL 等系統庫。
+- EO results.csv 已到 20／20 epochs，last.pt 與 best.pt 均在；原流程中斷於最後模型的定位評估，無需重新訓練。`src/pilot_localization.py --eval-only --reuse-pretrained-eval` 會比對 split、train/val IDs、原公開 checkpoint、推論參數、label policy 與最後權重 hash，重用已完成基準，補最後評估。
+- 新恢復程序 PID1951；狀態 `outputs/full-localization-1022/job-state.json` 已驗證 RUNNING、phase frozen_final_evaluation、training_epochs_completed20。label policy3＋SVD1測試通過。評估成功後會在同一張GPU0自動啟動整合 runner；原 PID35828 已隨舊容器消失，不能拿磁碟殘留 WAITING 狀態當活著的程序。
+- EO／IR 最後定位權重與 IR CNN 已取回本機 ignored outputs 並逐檔 SHA256 核對：EO `a640fd3a53b1d073b6b9dfae63512ccb3663109274a0c5172509b8e1cc552326`、IR `6419dfd2fd58a9efcd7ed1d338d7bbcfb5cd0de8c2844f2ccdb2869d2ef40d80`、IR CNN `1adab554b9854cfcd368665e7b750980b3d23c9a5afbc02f9d14299beb94a19b`。

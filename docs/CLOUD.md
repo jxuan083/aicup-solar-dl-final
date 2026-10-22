@@ -1,3 +1,7 @@
+## 目前運算狀態（2026-10-22 15:22 Taipei，優先於下方歷史紀錄）
+
+原雙卡 `pl-aspire-h100` 在 TTL 前變成 MISSING，原因尚無平台事件證據；quota 實測剩一張。持久磁碟完整，已開單卡 `pl-solar-recover-h100` 掛回 `pl-aspire-work:/data`，**17:15 Taipei 到期**。EO／IR 20 epochs 權重均保留且已備份本機，現在補 EO 最終評估，再自動接 CNN 整合。ASPIRE provider 服務隨原容器消失，尚未在新容器重啟；先前成功影片與 trace 已取回本地。詳見根目錄 progress.md。
+
 # zCLOUD 遠端執行
 
 ## 2026-10-22 最新：ASPIRE 雙卡環境已完成安裝與前置驗證
