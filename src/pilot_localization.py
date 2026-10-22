@@ -1,4 +1,4 @@
-"""Bounded IR-only transfer-learning pilot; no competition test data used.
+"""Scene-grouped EO/IR panel-localization transfer learning; no test data used.
 
 Validation examples span held-out scene groups. Last epoch is predeclared;
 results are diagnostic, not an unbiased final estimate or official score.
@@ -58,6 +58,9 @@ def sample_scenes(split, partition, count, seed):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--modality", choices=("EO", "IR"), default="IR")
+    parser.add_argument("--imgsz", type=int, default=640)
+    parser.add_argument("--batch", type=int, default=4)
     parser.add_argument("--gpu-check", action="store_true")
     parser.add_argument("--train-count", type=int, default=30)
     parser.add_argument("--val-count", type=int, default=20)
@@ -104,7 +107,7 @@ def main():
     from mask_baseline import FG_THR, fit_quad, predict_image
     cv2.setNumThreads(1)
     settings.update({k: False for k in ("sync", "wandb", "mlflow") if k in settings})
-    source = Path("9_16_train_set/train/IR")
+    source = Path("9_16_train_set/train") / args.modality
     split = read("data/split.json")
     train_ids = sample_scenes(split, "train", args.train_count, 20261012)
     val_ids = sample_scenes(split, "val", args.val_count, 20261013)
@@ -114,7 +117,7 @@ def main():
                   else args.out / "models/YOLOv8n_pv_module_thermo.pt")
     if not checkpoint.is_file():
         raise FileNotFoundError(checkpoint)
-    manifest = {"scope": "IR-only pilot; no competition test; all GT classes collapsed to panel",
+    manifest = {"scope": f"{args.modality} scene-grouped training; no test; all panel classes collapsed",
                 "sampling": "seeded scene-round-robin, not IID random sample",
                 "train_ids": train_ids, "val_ids": val_ids,
                 "train_scenes": len({split["groups"][i] for i in train_ids}),
@@ -122,7 +125,7 @@ def main():
                 "split_sha256": hashlib.sha256(Path("data/split.json").read_bytes()).hexdigest(),
                 "source_checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 "source": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
-                "epochs": args.epochs, "imgsz": 640, "batch": 4,
+                "epochs": args.epochs, "imgsz": args.imgsz, "batch": args.batch,
                 "label_policy": "all panel classes collapsed" if args.include_defects else "historical normal-only",
                 "evaluation_only": args.eval_only,
                 "inference_conf": .25, "nms_iou": .7, "epoch_selection": "last, predeclared",
@@ -153,7 +156,7 @@ def main():
                 lines.append("0 " + " ".join(f"{v:.8f}" for v in points.ravel()))
             (labels / f"{file_id}.txt").write_text("\n".join(lines)+"\n", encoding="utf-8")
             if side == "val":
-                gt[f"train/IR/image/{file_id}.jpg"] = [{"label": "solar_panel", "points": s["points"]}
+                gt[f"train/{args.modality}/image/{file_id}.jpg"] = [{"label": "solar_panel", "points": s["points"]}
                                                           for s in localization_shapes(annotation["shapes"], args.include_defects)]
     yaml = dataset / "data.yaml"
     yaml.write_text("path: " + json.dumps(dataset.as_posix()) + "\ntrain: images/train\nval: images/val\nnames:\n  0: panel\n", encoding="utf-8")
@@ -176,7 +179,7 @@ def main():
         for key in gt:
             image_path = source / "image" / f"{Path(key).stem}.jpg"
             image = cv2.imread(str(image_path))
-            result = model.predict(str(image_path), device=0, imgsz=640, conf=.25, iou=.7,
+            result = model.predict(str(image_path), device=0, imgsz=args.imgsz, conf=.25, iou=.7,
                                    max_det=500, retina_masks=True, verbose=False)[0]
             contours = result.masks.xy if result.masks is not None else []
             height, width = image.shape[:2]
@@ -221,10 +224,10 @@ def main():
         return
     model = YOLO(str(checkpoint))
     start = time.perf_counter()
-    model.train(data=str(yaml), epochs=args.epochs, imgsz=640, batch=4, device=0,
+    model.train(data=str(yaml), epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=0,
                 workers=0, cache=False, amp=False, val=False, plots=False, seed=20261012,
                 deterministic=True, mosaic=0, close_mosaic=0, patience=0,
-                project=str(args.out / "runs"), name="ir_30_5ep", exist_ok=False)
+                project=str(args.out / "runs"), name=f"{args.modality.lower()}_{args.train_count}_{args.epochs}ep", exist_ok=False)
     report["latency_seconds"]["training"] = time.perf_counter()-start
     last = Path(model.trainer.last)
     report["trained_checkpoint_sha256"] = hashlib.sha256(last.read_bytes()).hexdigest()
