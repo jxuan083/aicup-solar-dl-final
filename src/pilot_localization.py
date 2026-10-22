@@ -82,11 +82,15 @@ def main():
     label_options.add_argument("--normal-only", dest="include_defects", action="store_false",
                                help="Explicit ablation: exclude defective panels from training targets")
     parser.add_argument("--eval-only", action="store_true")
+    parser.add_argument("--reuse-pretrained-eval", action="store_true",
+                        help="Recover interrupted final evaluation using a matching saved baseline report")
     parser.add_argument("--eval-weight", type=Path)
     parser.add_argument("--source-checkpoint", type=Path)
     args = parser.parse_args()
     if args.eval_only and args.eval_weight is None:
         parser.error("--eval-only requires a frozen --eval-weight")
+    if args.reuse_pretrained_eval and not args.eval_only:
+        parser.error("--reuse-pretrained-eval requires --eval-only")
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     import torch
@@ -167,12 +171,24 @@ def main():
                                                           for s in localization_shapes(annotation["shapes"], args.include_defects)]
     yaml = dataset / "data.yaml"
     yaml.write_text("path: " + json.dumps(dataset.as_posix()) + "\ntrain: images/train\nval: images/val\nnames:\n  0: panel\n", encoding="utf-8")
-    (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    baseline = {k: predict_image(str(source / "image" / f"{Path(k).stem}.jpg")) for k in gt}
-    report = {"metric": f"Approximate geometry-only TIoU; not official score; same {len(gt)} keys in every arm",
-              "manifest": manifest, "gpu": gpu, "versions": {p: importlib.metadata.version(p) for p in ("ultralytics", "numpy", "opencv-python", "shapely")},
-              "arms": {"mask_baseline": evaluate(gt, baseline, list(gt))}, "latency_seconds": {}}
-    (args.out / "mask_baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
+    if args.reuse_pretrained_eval:
+        report = read(args.out / "report.json")
+        for key in ("train_ids", "val_ids", "split_sha256", "source_checkpoint_sha256",
+                    "imgsz", "label_policy", "inference_conf", "nms_iou"):
+            if report["manifest"].get(key) != manifest[key]:
+                raise ValueError(f"Saved baseline identity mismatch: {key}")
+        if report.get("trained_checkpoint_sha256") != hashlib.sha256(args.eval_weight.read_bytes()).hexdigest():
+            raise ValueError("Recovery requires the original trained checkpoint")
+        if not {"mask_baseline", "pretrained_native", "pretrained_quad", "pretrained_foreground_quad"} <= set(report["arms"]):
+            raise ValueError("Saved pretrained evaluation is incomplete")
+        report["recovery"] = {"gpu": gpu, "scope": "Final frozen-model evaluation resumed; no retraining"}
+    else:
+        (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        baseline = {k: predict_image(str(source / "image" / f"{Path(k).stem}.jpg")) for k in gt}
+        report = {"metric": f"Approximate geometry-only TIoU; not official score; same {len(gt)} keys in every arm",
+                  "manifest": manifest, "gpu": gpu, "versions": {p: importlib.metadata.version(p) for p in ("ultralytics", "numpy", "opencv-python", "shapely")},
+                  "arms": {"mask_baseline": evaluate(gt, baseline, list(gt))}, "latency_seconds": {}}
+        (args.out / "mask_baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
 
     def save_report():
         (args.out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
@@ -221,7 +237,8 @@ def main():
         torch.cuda.empty_cache()
         save_report()
 
-    score_model(checkpoint, "pretrained")
+    if not args.reuse_pretrained_eval:
+        score_model(checkpoint, "pretrained")
     if args.eval_only:
         report["trained_checkpoint_sha256"] = hashlib.sha256(args.eval_weight.read_bytes()).hexdigest()
         score_model(args.eval_weight, "finetuned_last")
