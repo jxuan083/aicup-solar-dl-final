@@ -1,6 +1,6 @@
 # zCLOUD 遠端執行
 
-## 2026-10-22：H100 可用，EO CNN 實驗已啟動
+## 2026-10-22：H100 可用，EO CNN 首輪已完成
 
 - 使用者明確授權「你看看能不能跑，跑吧」，並提醒 ASPIRE 同樣重要。
 - `zb gpus` 恢復 quota 2、used 0、free 2；已建立 `pl-solar-h100`，1 張 H100、10 CPU、200 GB RAM、2 小時 TTL。期限為 2026-10-22 13:39:32（Asia/Taipei），到期會刪除容器；持久磁碟不隨之刪除。
@@ -8,7 +8,7 @@
 - 本次 volume 清單最初僅見 `zb-sharedata-pvc`；未修改共用磁碟，也未執行任何 volume 刪除。重新建立 `pl-solar-work` 50 GB，已 Bound。舊 volume 為何未列出，尚無證據解釋。
 - `zb volume put` 473.46 MiB 上傳後收到 HTTP 502；`zb push` 未正常結束。改將 EO 資料打包為 20 個約 24 MiB 的 tar，透過 `zb cp` 傳送，遠端逐塊核對 SHA256 後解壓；1,046 張影像、1,046 份標註完整。不得將失敗路徑說成成功。
 - 程式在 `/data/project`，獨立環境 `/data/solar-venv` 沿用 NGC torch，額外安裝 OpenCV headless 4.12.0.88、scikit-learn 1.7.2、Shapely 2.1.2。3 個 CNN 場景隔離／裁切測試通過。
-- 以 `src/eo_cnn_probe.py` 啟動 EO MobileNetV3-small：固定 3-fold train-scene OOF 校正、6 epochs × 150 steps、batch 128、25% 正樣本抽樣，最終全 train 重訓後評估原 265 張 val；不讀競賽 test，不用 val 選門檻或 epoch。狀態及結果路徑 `/data/project/outputs/eo-cnn-1022/`；目前僅確認作業 RUNNING，結果待回收。
+- 以 `src/eo_cnn_probe.py` 啟動 EO MobileNetV3-small：固定 3-fold train-scene OOF 校正、6 epochs × 150 steps、batch 128、25% 正樣本抽樣，最終全 train 重訓後評估原 265 張 val；不讀競賽 test，不用 val 選門檻或 epoch。狀態及結果路徑 `/data/project/outputs/eo-cnn-1022/`；作業已 SUCCEEDED，207 秒完成；同框 EO crack TIoU 0.155742 → 0.721242、預測 crack 98 → 13 個。完整結果已回收至 `artifacts/experiments/eo-cnn-1022/`，權重已另行取回並核對本機雜湊；val 僅 9 個 crack／兩個場景，非平台分數。
 
 ### ASPIRE 同步前置檢查
 

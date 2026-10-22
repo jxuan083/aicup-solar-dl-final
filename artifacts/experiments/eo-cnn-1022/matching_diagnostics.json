@@ -1,0 +1,8 @@
+{
+  "automatic_crack_matching": {
+    "tp": 8,
+    "fp": 5,
+    "fn": 1
+  },
+  "metric": "Same-label greedy IoU>=0.5 matching from the local TIoU scorer"
+}

@@ -32,12 +32,12 @@
 
 - H100 已實際啟動並通過 CUDA 矩陣運算，配額不再阻擋。`pl-solar-h100` 使用 1 張 H100、2 小時 TTL（台灣時間 13:39:32 到期），結果保存在 `pl-solar-work` 持久 volume。
 - EO 1,046 張影像／標註完整上傳且分塊 SHA256 通過；CNN 程式新增場景 OOF 隔離與裁切對齊 3 個測試，H100 上全部通過。
-- EO MobileNetV3-small 實驗已啟動，作業狀態 RUNNING；目前正在準備裁切資料，尚未取得訓練完成或分數證據。遠端 `/data/project/outputs/eo-cnn-1022/`。
+- EO MobileNetV3-small 已在 H100 完成訓練與 265 張 val 評估（約 207 秒）。同框 crack TIoU 0.155742 → 0.721242，crack 預測 98 → 13 個（自動框 TP8／FP5／FN1，舊版 TP9／FP89／FN0）；GT-crop TP9／FP5／FN0、F1 0.782609。門檻只以 train-scene OOF 選出，OOF F1 0.170667；與 val 差異大，且 val 僅 9 個 crack／兩個場景，仍屬開發候選，非平台分數。結果已取回 `artifacts/experiments/eo-cnn-1022/`，權重另存 `outputs/eo-cnn-1022/model.pt` 與持久 volume；未推論競賽 test。
 - 使用者再次強調 ASPIRE 很重要，列為同等重要的後續工作。已完成 GPU／連外／EGL 前置檢查；現有容器缺 EGL，ASPIRE 尚未安裝／跑 benchmark。H100 不支援 Isaac Sim，優先核對最新版 LIBERO-Pro／MuJoCo 的需求；不能直接承諾完整復現。細節見 `docs/CLOUD.md`。
 
 ## 接續順序
 
-1. 回收 H100 的 EO CNN 訓練／固定 val 結果，和原 DINO 同框比較；另推進 ASPIRE 的 EGL、授權權重與最新任務配置檢查。
+1. EO CNN 同框比較已完成並改善；下一步用獨立場景檢查誤報與穩健性，不依既有 val 微調門檻。ASPIRE 仍是同等重要項目，先補 EGL／圖形驅動檢查、確認 SAM3 授權與最新版任務配置。
 2. 根據 IR 未有效配對的 61 個熱點，拆解漏框原因，再決定訓練場景／尺度與定位模型的投入。
 3. 新候選先驗證跨場景與偽色分支，再跑競賽 test、官方格式檢查與正式提交；尚未做到。
 

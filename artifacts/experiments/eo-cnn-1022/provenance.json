@@ -1,0 +1,12 @@
+{
+  "source_commit": "1722e99",
+  "workload": "pl-solar-h100",
+  "volume": "pl-solar-work",
+  "remote_output": "/data/project/outputs/eo-cnn-1022",
+  "local_model": "outputs/eo-cnn-1022/model.pt",
+  "model_sha256": "a88173abc0bdbccab2c7119e0e836024ce65077c759de088cb5668e7f0512760",
+  "geometry_comparison": "All 265 keys and ordered polygon coordinates match the DINO EO baseline exactly.",
+  "baseline_crack_tiou": 0.1557418938431909,
+  "cnn_crack_tiou": 0.7212423683850049,
+  "status": "Development-validation candidate only; not a platform submission."
+}
