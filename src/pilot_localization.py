@@ -55,6 +55,17 @@ def sample_scenes(split, partition, count, seed):
     return result
 
 
+def normalize_polygon(points, width, height):
+    """Tolerate floating-point boundary noise, while rejecting real overruns."""
+    import numpy as np
+    points = np.asarray(points, dtype=float)
+    bounds = np.asarray([width, height], dtype=float)
+    if (not np.isfinite(points).all() or (points < -1e-9).any()
+            or (points > bounds + 1e-9).any()):
+        raise ValueError("Invalid GT polygon bounds")
+    return np.clip(points, 0, bounds) / bounds
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
@@ -148,11 +159,7 @@ def main():
             shutil.copy2(image_path, images / image_path.name)
             lines = []
             for shape in localization_shapes(annotation["shapes"], args.include_defects):
-                points = np.asarray(shape["points"], dtype=float)
-                points[:, 0] /= width
-                points[:, 1] /= height
-                if not np.isfinite(points).all() or (points < 0).any() or (points > 1).any():
-                    raise ValueError(f"Invalid normalized GT polygon: {file_id}")
+                points = normalize_polygon(shape["points"], width, height)
                 lines.append("0 " + " ".join(f"{v:.8f}" for v in points.ravel()))
             (labels / f"{file_id}.txt").write_text("\n".join(lines)+"\n", encoding="utf-8")
             if side == "val":
