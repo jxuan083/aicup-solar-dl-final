@@ -33,7 +33,7 @@
 - H100 已實際啟動並通過 CUDA 矩陣運算，配額不再阻擋。太陽能首輪的 `pl-solar-h100` 單卡容器已在結果與權重取回後結束，`pl-solar-work` 持久 volume 保留；目前改為 ASPIRE 雙卡容器。
 - EO 1,046 張影像／標註完整上傳且分塊 SHA256 通過；CNN 程式新增場景 OOF 隔離與裁切對齊 3 個測試，H100 上全部通過。
 - EO MobileNetV3-small 已在 H100 完成訓練與 265 張 val 評估（約 207 秒）。同框 crack TIoU 0.155742 → 0.721242，crack 預測 98 → 13 個（自動框 TP8／FP5／FN1，舊版 TP9／FP89／FN0）；GT-crop TP9／FP5／FN0、F1 0.782609。門檻只以 train-scene OOF 選出，OOF F1 0.170667；與 val 差異大，且 val 僅 9 個 crack／兩個場景，仍屬開發候選，非平台分數。結果已取回 `artifacts/experiments/eo-cnn-1022/`，權重另存 `outputs/eo-cnn-1022/model.pt` 與持久 volume；未推論競賽 test。
-- 使用者授權直接安裝 ASPIRE 並使用兩卡。`pl-aspire-h100` 已運行 2 張 H100，專用 `pl-aspire-work` 100 GB，期限至 2026-10-22 21:39。LIBERO、SAM3 程式、PyRoki、GraspNet、cuRobo 已裝好；雙卡 CUDA、NVIDIA EGL RGB-D／動作、真實 IK、抓取候選推論與官方 doctor 通過。尚未跑完整 ASPIRE 任務，唯一已知前置阻擋是帳號 `jxuan083` 的 SAM3 權重授權待作者審核。原「缺 EGL／必須 8 卡／cu126」結論已過時。最新版進度與可重現證據在 `/Users/pl/work/aspire/progress.md`，配置與證據均已 commit。
+- 使用者授權直接安裝 ASPIRE 並使用兩卡。`pl-aspire-h100` 已運行 2 張 H100，專用 `pl-aspire-work` 100 GB，期限至 2026-10-22 21:39。LIBERO、SAM3 程式、PyRoki、GraspNet、cuRobo 已裝好；雙卡 CUDA、NVIDIA EGL RGB-D／動作、真實 IK、抓取候選推論與官方 doctor 通過。尚未跑完整 ASPIRE 任務，SAM3 作者核准與 token 權限均已驗證，3.45 GB 權重下載及 SHA256 核對完成，服務啟動中。原「缺 EGL／必須 8 卡／cu126」結論已過時。最新版進度與可重現證據在 `/Users/pl/work/aspire/progress.md`，配置與證據均已 commit。
 
 ## 接續順序
 
@@ -42,3 +42,14 @@
 3. 新候選先驗證跨場景與偽色分支，再跑競賽 test、官方格式檢查與正式提交；尚未做到。
 
 共用記憶倉庫目前有其他未提交變更，依同步規則未修改其 memory；專案最新狀態以本檔與實驗報告為準。
+
+## 2026-10-22 完整管線續跑（14:25 Taipei）
+
+- 使用者回報目前榜首為 **0.9053419**；來源是本次對話，尚未獨立查證排行榜。此數字是平台綜合分數，不與本地 geometry TIoU 直接相比。
+- 完整 530 張固定 val：EO CNN + 原 IR 融合，同框 macro TIoU **0.6128036742**（原 0.423743974）；三類 F1 為 normal 0.7650171、crack 0.7212424、hotspot 0.3521516，證據 `artifacts/experiments/full-pipeline-1022/current_combined.json`。
+- IR CNN 已在 H100 完成：train-scene 3-fold OOF F1 **0.8860294**，優於舊融合 OOF 0.440501，可依預先規則換入；threshold **0.9984987974** 僅用 train OOF 選定。GT-crop val F1 0.7848101；自動框 hotspot TIoU F1 **0.3937152**、40 個熱點預測，定位漏框與裁切分布差異仍明顯。報告 `artifacts/experiments/ir-cnn-1022/report.json`，雲端權重在 `outputs/ir-cnn-1022/model.pt`。尚未完成換入後三類整合評估。
+- EO threshold **0.9899863601**；IR 融合舊 threshold **0.01121986**。不同模型輸出尺度不同，不能只看 threshold 高低比較能力。
+- 全部 796 筆異常原因文字已完成兩種 BERT encoder 評估；模板只從 train 選。`artifacts/experiments/text-full-1022/report.json` 是已知正確異常類別下的條件文字評估，不含漏框／誤分類，不能當綜合競賽分數。
+- EO／IR 各 1,046 train 圖、各 696 test 圖全部到 H100，資料分塊與模型檔雜湊已核對；尚未做 test 推論。
+- 已啟動全量 EO／IR 定位：每模態 781 train／265 val，20 固定 epochs，960px、batch 8，GPU 1 循序執行；以最後 epoch 評估，不依 val 選 epoch。首輪因 GT 邊界浮點誤差停止：完整稽核 EO 54 個／IR 1 個 polygon，最大越界僅 4.55e-13 像素。加入 1e-9 像素容差、真越界與 NaN 拒絕測試後重跑。即時狀態 `/data/solar/project/outputs/full-localization-1022/job-state.json`，目前不得宣稱訓練完成。
+- 下一步：完成定位、將 train OOF 勝出的 IR CNN 與 EO CNN 接回新幾何框，檢查完整 val、偽色 IR 分支，最後才產生 1,392 張 test 候選並驗證格式；尚未上傳平台。
