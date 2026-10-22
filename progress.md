@@ -70,3 +70,9 @@
 - 同時報告 foreground_quad 診斷分支：macro 0.8112681、hotspot 0.8597644、129 個 hotspot 預測。這是同一開發 val 上的幾何分支對照，不能只報最高分或稱為獨立測試勝出。
 - EO 高解析度四邊形擬合仍用完整 NxN SVD，未需要的 U 矩陣造成不必要計算。改 compact SVD；兩種斜四邊形角點與舊實作 atol 1e-10 一致，1 個測試通過。只停止尚未開始訓練的 EO PID 27987；IR 完成結果保留。EO 已單獨重啟並限制 BLAS／OMP 執行緒。
 - ASPIRE 另在 GPU 0 跑第一個上游完整範例（Object Swap task0、development seed51、seeded、有錄影）；不是論文成功率重現。太陽能 EO 留在 GPU 1。
+
+## 2026-10-22 背景接續與期限
+
+- 新增並實際啟動 `scripts/h100_integration_runner.py`，PID 35828，獨立 session。會每 15 秒檢查定位 runner 狀態，成功後以固定 CNN／train OOF threshold 分別跑 quad 與 foreground_quad，再評估全部 530 張 val；失敗／逾時會寫 FAILED，不宣稱成功。
+- 狀態 `/data/solar/project/outputs/integrated-1022/pipeline-state.json`；log 同目錄 `pipeline.log`；目前已驗證 WAITING_FOR_LOCALIZATION。聊天結束不會中止這個雲端程序，但沒有聊天推播或外部訊息通知。
+- `zb ttl` 與 `zb down --help` 已再次查證：目前容器 2026-10-22 21:39 Taipei 自動清理，程序均停止；volume data persists。`zb volume ls` 仍見 pl-aspire-work 100GB、pl-solar-work 50GB Bound。所有成果應寫持久 /data 並取回本地；未儲存記憶體與容器 root 檔案不保留。未更改 TTL 或購買配額。
