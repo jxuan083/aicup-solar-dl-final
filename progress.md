@@ -62,3 +62,11 @@
 - 全類合併面板的純幾何 pooled TIoU：相同 foreground_quad 流程 pretrained F1 0.7571560（P 0.8103164、R 0.7105413）→ finetuned last F1 **0.8903501**（P 0.9208391、R 0.8618154）。
 - 相同 quad 流程 pretrained 0.7424494 → finetuned 0.8698248；native 0.7253444 → 0.8884132。三種幾何輸出均完整報告，沒有把 val 上最高者視作獨立測試勝出者。
 - 證據 `artifacts/experiments/full-loc-ir-1022/report.json`。這是固定開發 val 的定位診斷，瑕疵類別全部合併、沒有原因文字，不是三類 macro 0.62775 或平台榜首 0.9053419 的同一指標；新定位尚未接分類。
+
+## 2026-10-22 新定位接回凍結 CNN
+
+- 固定 EO／IR 權重與 train OOF threshold；新增 `src/apply_panel_cnn.py`，不讀 GT 標籤、不保留輸入候選類別。裁切索引／幾何順序、空圖保留與無效分數測試 2 個通過。
+- 新 IR quad + 原 EO CNN 框：完整 530 張 macro TIoU **0.7915947**（原雙 CNN 0.6277516）；normal 0.8430585、crack 0.7212424、hotspot **0.8104833**。IR 預測 123 個 hotspot；GT 輔助純幾何診斷可配對熱點從 83／144 → **143／144**，診斷結果不進入推論。
+- 同時報告 foreground_quad 診斷分支：macro 0.8112681、hotspot 0.8597644、129 個 hotspot 預測。這是同一開發 val 上的幾何分支對照，不能只報最高分或稱為獨立測試勝出。
+- EO 高解析度四邊形擬合仍用完整 NxN SVD，未需要的 U 矩陣造成不必要計算。改 compact SVD；兩種斜四邊形角點與舊實作 atol 1e-10 一致，1 個測試通過。只停止尚未開始訓練的 EO PID 27987；IR 完成結果保留。EO 已單獨重啟並限制 BLAS／OMP 執行緒。
+- ASPIRE 另在 GPU 0 跑第一個上游完整範例（Object Swap task0、development seed51、seeded、有錄影）；不是論文成功率重現。太陽能 EO 留在 GPU 1。
