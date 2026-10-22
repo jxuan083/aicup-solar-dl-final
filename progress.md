@@ -30,10 +30,10 @@
 
 ## 2026-10-22 H100 與 ASPIRE
 
-- H100 已實際啟動並通過 CUDA 矩陣運算，配額不再阻擋。`pl-solar-h100` 使用 1 張 H100、2 小時 TTL（台灣時間 13:39:32 到期），結果保存在 `pl-solar-work` 持久 volume。
+- H100 已實際啟動並通過 CUDA 矩陣運算，配額不再阻擋。太陽能首輪的 `pl-solar-h100` 單卡容器已在結果與權重取回後結束，`pl-solar-work` 持久 volume 保留；目前改為 ASPIRE 雙卡容器。
 - EO 1,046 張影像／標註完整上傳且分塊 SHA256 通過；CNN 程式新增場景 OOF 隔離與裁切對齊 3 個測試，H100 上全部通過。
 - EO MobileNetV3-small 已在 H100 完成訓練與 265 張 val 評估（約 207 秒）。同框 crack TIoU 0.155742 → 0.721242，crack 預測 98 → 13 個（自動框 TP8／FP5／FN1，舊版 TP9／FP89／FN0）；GT-crop TP9／FP5／FN0、F1 0.782609。門檻只以 train-scene OOF 選出，OOF F1 0.170667；與 val 差異大，且 val 僅 9 個 crack／兩個場景，仍屬開發候選，非平台分數。結果已取回 `artifacts/experiments/eo-cnn-1022/`，權重另存 `outputs/eo-cnn-1022/model.pt` 與持久 volume；未推論競賽 test。
-- 使用者再次強調 ASPIRE 很重要，列為同等重要的後續工作。已完成 GPU／連外／EGL 前置檢查；現有容器缺 EGL，ASPIRE 尚未安裝／跑 benchmark。H100 不支援 Isaac Sim，優先核對最新版 LIBERO-Pro／MuJoCo 的需求；不能直接承諾完整復現。細節見 `docs/CLOUD.md`。
+- 使用者授權直接安裝 ASPIRE 並使用兩卡。`pl-aspire-h100` 已運行 2 張 H100，專用 `pl-aspire-work` 100 GB，期限至 2026-10-22 21:39。LIBERO、SAM3 程式、PyRoki、GraspNet、cuRobo 已裝好；雙卡 CUDA、NVIDIA EGL RGB-D／動作、真實 IK、抓取候選推論與官方 doctor 通過。尚未跑完整 ASPIRE 任務，唯一已知前置阻擋是帳號 `jxuan083` 的 SAM3 權重授權待作者審核。原「缺 EGL／必須 8 卡／cu126」結論已過時。最新版進度與可重現證據在 `/Users/pl/work/aspire/progress.md`，配置與證據均已 commit。
 
 ## 接續順序
 

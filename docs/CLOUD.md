@@ -1,5 +1,13 @@
 # zCLOUD 遠端執行
 
+## 2026-10-22 最新：ASPIRE 雙卡環境已完成安裝與前置驗證
+
+使用者授權使用兩卡安裝 ASPIRE。太陽能結果／權重保存後，已結束其單卡 box，保留 `pl-solar-work`。現在 `pl-aspire-h100` 使用 2 張 H100、20 CPU、400 GB RAM，掛載專用 `pl-aspire-work` 100 GB；TTL 延長為 8 小時，2026-10-22 21:39（台灣）到期。不是取消或重買 GPU 配額。
+
+最新版固定 NVIDIA ASPIRE `fa00f0e`，套件與配置在 `/Users/pl/work/aspire`／雲端 `/data/aspire`。Hopper sm_90 雙卡配置、torch 2.9.1+cu128、LIBERO、SAM3 程式、PyRoki、Contact-GraspNet、cuRobo 已安裝。15 個配置測試、雙卡 CUDA、GPU 1 NVIDIA EGL 真實 RGB-D／動作、兩個規劃器 IK、10 個抓取候選與排除未核准 SAM3 的官方 doctor 均通過。H100 原 EGL 缺口已解決，不必改平台。
+
+SAM3 `facebook/sam3` 權重需要作者核准；使用者已申請，帳號 `jxuan083` 實測仍為 awaiting review。尚未啟動 SAM3 模型或完整 ASPIRE 任務。未搬移任何本機 token／憑證，也未繞過 gated 權重。詳見 `/Users/pl/work/aspire/progress.md` 與 `validation-artifacts/h100-setup/acceptance.json`。下方太陽能單卡與初始 EGL 缺口是本日較早紀錄，不能當作目前狀態。
+
 ## 2026-10-22：H100 可用，EO CNN 首輪已完成
 
 - 使用者明確授權「你看看能不能跑，跑吧」，並提醒 ASPIRE 同樣重要。
