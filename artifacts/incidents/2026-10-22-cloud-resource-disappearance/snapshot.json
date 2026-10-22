@@ -1,0 +1,301 @@
+{
+  "captured_utc": "2026-10-22T08:12:45.983514+00:00",
+  "scope": "Read-only CLI evidence; empty listings do not prove permanent backend deletion",
+  "commands": {
+    "identity": {
+      "argv": [
+        "zb",
+        "auth",
+        "whoami"
+      ],
+      "exit_code": 0,
+      "output": "Base URL    https://api.zettabytecloud.com\nTenant      leo83068\nTenant ref  g-01a03d5c-f4e2-7b5c-9c09-88a389f03b6a\nStatus      ok\n",
+      "stderr": ""
+    },
+    "quota": {
+      "argv": [
+        "zb",
+        "gpus",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "output": {
+        "quota": {
+          "usage_scene": "card",
+          "allocation": {},
+          "usage": {}
+        },
+        "types": {
+          "gpuTypes": {
+            "nvidia": [
+              "nvidia.com/h100"
+            ]
+          },
+          "gpu_num": {
+            "nvidia.com/h100": 8
+          },
+          "mig_instance": null
+        }
+      },
+      "stderr": ""
+    },
+    "volumes": {
+      "argv": [
+        "zb",
+        "volume",
+        "ls",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "output": {
+        "quota": {
+          "volume_count": 0,
+          "allocated_gb": 0
+        },
+        "volumes": {
+          "total": 0,
+          "list": [],
+          "page": 1,
+          "page_size": 20
+        }
+      },
+      "stderr": ""
+    },
+    "workloads": {
+      "argv": [
+        "zb",
+        "status",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "output": {
+        "items": [
+          {
+            "kind": "box",
+            "id": "job-b3ad7016ec2e-20261022080937",
+            "name": "pl-solar-results",
+            "status": "PENDING",
+            "status_raw": "Pending",
+            "gpu": "",
+            "note": "ttl 26m",
+            "created_at": "2026-10-22T08:09:37Z",
+            "raw": {
+              "workload_id": "wl_01m5hah4kx8tzs36eb9xv0vcfm",
+              "name": "pl-solar-results",
+              "kind": "box",
+              "backend_id": "job-b3ad7016ec2e-20261022080937",
+              "status": "PENDING",
+              "status_raw": "Pending",
+              "status_unverified": false,
+              "ready_status": "",
+              "managed": true,
+              "gpu": "",
+              "note": "",
+              "endpoint": "",
+              "created_by": "leo83068",
+              "created_at": "2026-10-22T08:09:37Z",
+              "ttl_seconds": 1800,
+              "ttl_expires_at": "2026-10-22T08:39:37.29Z",
+              "stopped_by": "",
+              "bundle_id": "",
+              "outputs_id": "",
+              "queue_position": 0,
+              "queue_expires_at": null,
+              "priority": 0
+            }
+          },
+          {
+            "kind": "box",
+            "id": "job-fe305bd38e5d-20261022071514",
+            "name": "pl-solar-recover-h100",
+            "status": "STOPPED",
+            "status_raw": "Stopped",
+            "gpu": "nvidia.com/h100:1",
+            "note": "ttl 62m",
+            "created_at": "2026-10-22T07:15:14Z",
+            "raw": {
+              "workload_id": "wl_01m5h7dj89e4yd9z3gqkt2es1d",
+              "name": "pl-solar-recover-h100",
+              "kind": "box",
+              "backend_id": "job-fe305bd38e5d-20261022071514",
+              "status": "STOPPED",
+              "status_raw": "Stopped",
+              "status_unverified": false,
+              "ready_status": "",
+              "managed": true,
+              "gpu": "nvidia.com/h100:1",
+              "note": "",
+              "endpoint": "",
+              "created_by": "leo83068",
+              "created_at": "2026-10-22T07:15:14Z",
+              "ttl_seconds": 7200,
+              "ttl_expires_at": "2026-10-22T09:15:14.427Z",
+              "stopped_by": "",
+              "bundle_id": "",
+              "outputs_id": "",
+              "queue_position": 0,
+              "queue_expires_at": null,
+              "priority": 0
+            }
+          },
+          {
+            "kind": "box",
+            "id": "job-276a91ca337c-20261022053938",
+            "name": "pl-aspire-h100",
+            "status": "MISSING",
+            "status_raw": "live",
+            "gpu": "",
+            "note": "ttl 5h",
+            "created_at": "2026-10-22T05:39:38Z",
+            "raw": {
+              "workload_id": "wl_01m5h1yggtrak1ss7vngz9vy2a",
+              "name": "pl-aspire-h100",
+              "kind": "box",
+              "backend_id": "job-276a91ca337c-20261022053938",
+              "status": "MISSING",
+              "status_raw": "live",
+              "status_unverified": false,
+              "ready_status": "",
+              "managed": true,
+              "gpu": "",
+              "note": "",
+              "endpoint": "",
+              "created_by": "leo83068",
+              "created_at": "2026-10-22T05:39:38Z",
+              "ttl_seconds": 28800,
+              "ttl_expires_at": "2026-10-22T13:39:38.251Z",
+              "stopped_by": "",
+              "bundle_id": "",
+              "outputs_id": "",
+              "queue_position": 0,
+              "queue_expires_at": null,
+              "priority": 0
+            }
+          }
+        ],
+        "warnings": null
+      },
+      "stderr": ""
+    },
+    "volume_mount_events": {
+      "argv": [
+        "zb",
+        "events",
+        "pl-solar-results",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "output": {
+        "name": "pl-solar-results",
+        "kind": "box",
+        "events": [
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "(combined from similar events): nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu04,gpu12,gpu11,gpu07,gpu10,gpu09,gpu16,gpu01,gpu05,gpu06,gpu02,gpu15,gpu08,gpu03,gpu14,gpu13>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master02,master03,master>.",
+            "count": 16,
+            "first_seen": "2026-10-22T08:10:27Z",
+            "last_seen": "2026-10-22T08:11:44Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu09,gpu06,gpu03,gpu10,gpu15,gpu02,gpu13,gpu11,gpu12,gpu16,gpu14,gpu01,gpu05,gpu08,gpu04,gpu07>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master03,master02,master>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:10:22Z",
+            "last_seen": "2026-10-22T08:10:22Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu09,gpu04,gpu07,gpu03,gpu14,gpu10,gpu12,gpu02,gpu15,gpu16,gpu05,gpu06,gpu08,gpu01,gpu13,gpu11>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master,master03,master02>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:10:17Z",
+            "last_seen": "2026-10-22T08:10:17Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu06,gpu08,gpu02,gpu11,gpu01,gpu05,gpu09,gpu15,gpu12,gpu16,gpu10,gpu04,gpu07,gpu03,gpu13,gpu14>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master02,master,master03>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:10:12Z",
+            "last_seen": "2026-10-22T08:10:12Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu04,gpu08,gpu12,gpu09,gpu03,gpu01,gpu02,gpu06,gpu07,gpu10,gpu16,gpu11,gpu13,gpu15,gpu05,gpu14>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master03,master,master02>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:10:07Z",
+            "last_seen": "2026-10-22T08:10:07Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu09,gpu02,gpu06,gpu11,gpu07,gpu01,gpu03,gpu08,gpu13,gpu10,gpu15,gpu16,gpu14,gpu04,gpu05,gpu12>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master03,master02,master>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:10:02Z",
+            "last_seen": "2026-10-22T08:10:02Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu07,gpu02,gpu15,gpu12,gpu14,gpu05,gpu11,gpu06,gpu16,gpu13,gpu01,gpu04,gpu08,gpu09,gpu10,gpu03>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master,master02,master03>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:09:56Z",
+            "last_seen": "2026-10-22T08:09:56Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu05,gpu13,gpu16,gpu06,gpu12,gpu11,gpu04,gpu07,gpu09,gpu08,gpu14,gpu01,gpu03,gpu10,gpu02,gpu15>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master03,master,master02>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:09:51Z",
+            "last_seen": "2026-10-22T08:09:51Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu04,gpu09,gpu11,gpu16,gpu02,gpu15,gpu10,gpu14,gpu13,gpu01,gpu08,gpu12,gpu07,gpu06,gpu05,gpu03>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master02,master,master03>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:09:46Z",
+            "last_seen": "2026-10-22T08:09:46Z",
+            "translated": "waiting to be scheduled"
+          },
+          {
+            "pod": "job-b3ad7016ec2e-20261022080937-6f5dd6ffb7-n4qwv",
+            "type": "Warning",
+            "reason": "FailedScheduling",
+            "message": "nodes are unavailable: 16 plugin VolumeZone predicates failed persistentvolumeclaim \"<volume>\" not found node(s) <gpu08,gpu07,gpu06,gpu13,gpu15,gpu14,gpu16,gpu01,gpu04,gpu03,gpu11,gpu12,gpu05,gpu02,gpu10,gpu09>, 3 plugin NodeAffinity predicates failed node(s) didn't match Pod's node affinity/selector node(s) <master03,master,master02>.",
+            "count": 1,
+            "first_seen": "2026-10-22T08:09:41Z",
+            "last_seen": "2026-10-22T08:09:41Z",
+            "translated": "waiting to be scheduled"
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  }
+}

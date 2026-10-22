@@ -85,3 +85,12 @@
 - EO results.csv 已到 20／20 epochs，last.pt 與 best.pt 均在；原流程中斷於最後模型的定位評估，無需重新訓練。`src/pilot_localization.py --eval-only --reuse-pretrained-eval` 會比對 split、train/val IDs、原公開 checkpoint、推論參數、label policy 與最後權重 hash，重用已完成基準，補最後評估。
 - 新恢復程序 PID1951；狀態 `outputs/full-localization-1022/job-state.json` 已驗證 RUNNING、phase frozen_final_evaluation、training_epochs_completed20。label policy3＋SVD1測試通過。評估成功後會在同一張GPU0自動啟動整合 runner；原 PID35828 已隨舊容器消失，不能拿磁碟殘留 WAITING 狀態當活著的程序。
 - EO／IR 最後定位權重與 IR CNN 已取回本機 ignored outputs 並逐檔 SHA256 核對：EO `a640fd3a53b1d073b6b9dfae63512ccb3663109274a0c5172509b8e1cc552326`、IR `6419dfd2fd58a9efcd7ed1d338d7bbcfb5cd0de8c2844f2ccdb2869d2ef40d80`、IR CNN `1adab554b9854cfcd368665e7b750980b3d23c9a5afbc02f9d14299beb94a19b`。
+
+## 2026-10-22 16:09 Taipei 後：第二次中斷與平台資源清單消失
+
+- 新 `pl-solar-recover-h100` 在17:15 TTL前變為STOPPED，無法exec。CLI status建議start，但實際 `zb start --kind box` 回覆box不支援stop/suspend；已保存矛盾回覆，未擅自刪除原box。
+- 同一 API／同一租戶 leo83068（whoami status ok）下，`zb gpus -o json` allocation與usage皆空；`zb volume ls -o json` volume_count0、list[]，包含先前兩個專案與共享磁碟均不再列出。只能確認清單與PVC異常，不能確定永久刪除或推斷操作者。
+- 為讀回結果建立CPU-only `pl-solar-results`（2CPU／8GB／30min TTL、掛原volume）；scheduler明確報PVC not found，仍PENDING，無法取回最新結果。未新建同名磁碟、未執行volume rm、未取消配額。讀取證據 `artifacts/incidents/2026-10-22-cloud-resource-disappearance/snapshot.json`。
+- 使用者回報已再租一個，並觀察資源約一小時就清空。這可能另有租用／配額有效期，與container TTL分開；目前CLI新配額尚未出現，實際租約條款／是否自動續租／磁碟保留政策未查證，不能把一小時觀察直接當已確認原因。官方CLI文件URL存取403，不能補造平台政策。
+- 目前沒有可驗證的GPU作業在跑，EO最後評估／新EO三類整合沒有已取回結果；最新已確認三類主分支仍0.7915947（新IR＋舊EO），foreground診斷0.8112681。四份模型權重本機hash已再次核對，原始資料、來源程式、報告與ASPIRE影片仍有本機副本。
+- 已糾正先前「資料會保留／可跑到TTL時間」說法：只適用正常容器清理，不能保證跨租約或目前平台異常；後續採分段執行與每段本機備份。開始檢查原Windows5080遠端是否可續最後評估，不在Mac跑模型。
