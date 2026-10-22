@@ -1,4 +1,4 @@
-"""EO MobileNetV3 fine-tuning with train-scene OOF threshold calibration.
+"""EO crack / IR hotspot MobileNetV3 with train-scene OOF calibration.
 
 Fixed epochs and sampling are chosen before opening validation results. This
 experiment changes classification only; supplied automatic polygons stay fixed.
@@ -139,6 +139,7 @@ def main():
     import torch
     from evaluate import evaluate
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--modality', choices=['EO', 'IR'], default='EO')
     parser.add_argument('--weights', type=Path, required=True)
     parser.add_argument('--candidates', type=Path, required=True)
     parser.add_argument('--split', type=Path, default=Path('data/split.json'))
@@ -148,6 +149,8 @@ def main():
     parser.add_argument('--steps-per-epoch', type=int, default=150)
     parser.add_argument('--batch-size', type=int, default=128)
     args = parser.parse_args()
+    modality = args.modality
+    defect = {'EO': 'crack', 'IR': 'hotspot'}[modality]
     if min(args.epochs, args.steps_per_epoch, args.batch_size) < 1:
         parser.error('Training settings must be positive')
     if not torch.cuda.is_available():
@@ -159,8 +162,8 @@ def main():
     try:
         cv2.setNumThreads(1); torch.set_num_threads(4)
         split = read(args.split); train_ids, val_ids = validate_split(split)
-        candidates = read(args.candidates); validate_candidates(candidates, val_ids, 'EO')
-        source = args.train_dir/'EO'
+        candidates = read(args.candidates); validate_candidates(candidates, val_ids, modality)
+        source = args.train_dir/modality
         annotations = {f: read(source/'label'/f'{f}.json')['shapes'] for f in train_ids+val_ids}
         identity = {'split_sha256': sha(args.split), 'candidates_sha256': sha(args.candidates),
                     'weights_sha256': sha(args.weights), 'source_sha256': sha(__file__)}
@@ -169,7 +172,7 @@ def main():
         # Build the training cache without opening held-out annotations for selection.
         train_objects = {f: annotations[f] for f in train_ids}
         crops, rows = build_crops(train_objects, source/'image', args.out/'train_crops.npy')
-        y = np.asarray([int(train_objects[f][i]['label'] == 'crack') for f, i in rows])
+        y = np.asarray([int(train_objects[f][i]['label'] == defect) for f, i in rows])
         groups = np.asarray([str(split['groups'][f]) for f, _ in rows])
         oof = np.full(len(y), np.nan); folds = []
         for n, (fit_ids, hold_ids) in enumerate(scene_folds(y, groups)):
@@ -194,7 +197,7 @@ def main():
         model.cuda()
         val_objects = {f: annotations[f] for f in val_ids}
         val_crops, val_rows = build_crops(val_objects, source/'image', args.out/'val_crops.npy')
-        val_y = np.asarray([int(val_objects[f][i]['label'] == 'crack') for f, i in val_rows])
+        val_y = np.asarray([int(val_objects[f][i]['label'] == defect) for f, i in val_rows])
         val_groups = np.asarray([str(split['groups'][f]) for f, _ in val_rows])
         val_scores = predict(model, val_crops, np.arange(len(val_rows)), args.batch_size)
         auto_objects = {Path(k).stem: v for k, v in candidates.items()}
@@ -202,26 +205,27 @@ def main():
         auto_scores = predict(model, auto_crops, np.arange(len(auto_rows)), args.batch_size)
         # Only training reasons are consulted. Geometry and candidate ordering remain fixed.
         reasons = Counter(obj.get('reason', '') for objects in train_objects.values() for obj in objects
-                          if obj['label'] == 'crack' and obj.get('reason'))
-        reason = reasons.most_common(1)[0][0] if reasons else '太陽能板表面有裂痕。'
+                          if obj['label'] == defect and obj.get('reason'))
+        reason = reasons.most_common(1)[0][0] if reasons else ('太陽能板表面有裂痕。' if modality == 'EO' else '太陽能板出現局部熱點。')
         predictions = {k: [] for k in candidates}
         for (f, i), score in zip(auto_rows, auto_scores):
-            key = f'train/EO/image/{f}.jpg'
-            obj = {'label': 'crack' if score >= threshold else 'solar_panel', 'points': candidates[key][i]['points']}
-            if obj['label'] == 'crack':
+            key = f'train/{modality}/image/{f}.jpg'
+            obj = {'label': defect if score >= threshold else 'solar_panel', 'points': candidates[key][i]['points']}
+            if obj['label'] == defect:
                 obj['reason'] = reason
             predictions[key].append(obj)
-        gt = {f'train/EO/image/{f}.jpg': val_objects[f] for f in val_ids}
-        write(args.out/'EO_val_predictions.json', predictions)
+        gt = {f'train/{modality}/image/{f}.jpg': val_objects[f] for f in val_ids}
+        write(args.out/f'{modality}_val_predictions.json', predictions)
         np.savez_compressed(args.out/'val_scores.npz', gt_scores=val_scores, auto_scores=auto_scores,
                             auto_file_ids=np.asarray([f for f, _ in auto_rows]), auto_indices=np.asarray([i for _, i in auto_rows]))
         write(args.out/'report.json', {'date': time.strftime('%Y-%m-%d', time.gmtime()), 'identity': identity,
               'gpu': torch.cuda.get_device_name(0), 'torch': torch.__version__, 'selection': selection,
               'gt_crop_val': classification_metrics(val_y, val_scores, threshold, val_groups),
               'automatic_geometry': evaluate(gt, predictions, list(gt))['all'],
-              'n_val_images': len(val_ids), 'n_val_cracks': int(val_y.sum()), 'final_history': history,
+              'n_val_images': len(val_ids), 'modality': modality, 'defect_label': defect,
+              'n_val_defects': int(val_y.sum()), 'final_history': history,
               'elapsed_seconds': time.perf_counter()-started,
-              'warnings': ['Local proxy only, not competition score.', 'Development val already inspected historically; 9 cracks in 2 scenes.',
+              'warnings': ['Local proxy only, not competition score.', 'Development val has been inspected historically; report class and scene counts explicitly.',
                            'No val-based model/epoch/threshold selection; no competition test inference.',
                            'OOF calibration uses GT crops, so automatic-crop distribution shift remains possible.']})
         write(state_path, {'status': 'SUCCEEDED', 'elapsed_seconds': time.perf_counter()-started})
