@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-27",
+  "timezone": "Asia/Taipei",
+  "question": "那你自己設定一個deep research 的東西 讓你完整的紀錄好你要怎麼拿到最高分 不用擔心資源",
+  "objective": "持續爭取AI CUP2026 solar panel geometry+classification+reason最高官方綜合分；不保證排名。",
+  "scope": [
+    "official scoring audit",
+    "recovered EO final weights evaluation",
+    "per-scene counterfactuals and geometry/representation diagnosis",
+    "strong foundation/native MIL/normal-only anomaly",
+    "palette invariance/neighbor context/safe EO-IR fusion",
+    "official encoder/MBR/evidence-VLM/end-to-end text",
+    "nested scene OOF feasibility/ensemble/final reproduction",
+    "TTL/lease/checkpoint/archive/research-update discipline"
+  ],
+  "status": "research_complete_execution_pending",
+  "researchcoverage": {
+    "new_research_notes": 3,
+    "families": {
+      "GE": 11,
+      "TX": 7,
+      "EV": 8,
+      "CL": 11,
+      "IR": 7,
+      "FU": 7,
+      "QUEUE": 28
+    },
+    "experiment_count": 79,
+    "source_count": 110,
+    "method": "原研究者web MCP unavailable後以直接HTTP讀official/arXiv/CVF/GitHub/Crossref與本地程式/JSON；綜合寫作者不再啟動新研究輪。",
+    "background": "指定既有reports與對應research_notes；最新新筆記有衝突時優先，保留舊歷史。"
+  },
+  "limitations": [
+    "evaluation kit不可得不等於不存在；matching/aggregation/BERT encoder仍未知",
+    "leader TEAM_11222 .9052369 user-reported unverified；官方leaderboard HTTP500",
+    "cross-positive-scene nested fit可行性未建立，不能把scene groups當已知不同physical plants",
+    "synthetic LUT stress不證明真實偽色domain accuracy",
+    "EL cell／radiometric video／aerial bbox benchmark與本賽whole-panel single EO/IR polygon/中文reason有型態差異",
+    "CVUT pretraining source overlap/license未知；metadata-only PV papers不作效能依據",
+    "runtime硬體／時間／API重現細則待官方",
+    "所有新方案無新訓練／分數，resources為pilot前規劃區間"
+  ],
+  "localbaseline_anchors": {
+    "split": "data/split.json",
+    "split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+    "train_val_pairs": [
+      781,
+      265
+    ],
+    "train_val_scene_groups": [
+      66,
+      15
+    ],
+    "main_macro_TIoU_proxy": 0.7915947,
+    "foreground_macro_diagnostic": 0.8112681,
+    "IR_native_classagnostic_pooled": 0.8884132,
+    "IR_quad_classagnostic_pooled": 0.8698248,
+    "IR_GT_geometry_matches": [
+      143,
+      144
+    ],
+    "EO_scene41_42_train_positive": [
+      308,
+      343
+    ],
+    "EO_original_fold_positives": [
+      27,
+      5,
+      311
+    ],
+    "EO_val_scene40_positive": [
+      8,
+      9
+    ],
+    "EO_final_eval": "missing_result_existing_last_weights",
+    "EO_last_sha256": "a640fd3a53b1d073b6b9dfae63512ccb3663109274a0c5172509b8e1cc552326",
+    "IR_last_sha256": "6419dfd2fd58a9efcd7ed1d338d7bbcfb5cd0de8c2844f2ccdb2869d2ef40d80",
+    "text": "fixed-holdout medoid/train-only candidates/cache no-direct-leak; separate full1046 fivefold diagnostic not781train-only",
+    "files": [
+      "progress.md",
+      "artifacts/experiments/full-loc-ir-1022/report.json",
+      "artifacts/experiments/eo-cnn-1022/report.json",
+      "artifacts/experiments/ir-cnn-1022/report.json",
+      "artifacts/experiments/text-full-1022/report.json",
+      "artifacts/experiments/integrated-1022/new_IR_old_EO.json"
+    ],
+    "main_macro_TIoU_proxy_exact": 0.7915947381565437,
+    "main_baseline_source_id": "S110",
+    "main_baseline_JSON_pointer": "/arms/EO_and_IR_classifiers/all",
+    "main_baseline_artifact": "artifacts/experiments/integrated-1022/new_IR_old_EO.json",
+    "main_baseline_per_class_F1": {
+      "solar_panel": 0.8430585292855945,
+      "crack": 0.7212423683850049,
+      "hotspot": 0.8104833167990316
+    }
+  },
+  "runstatus": {
+    "status_counts": {
+      "proposed": 46,
+      "blocked_kit": 4,
+      "blocked_rule": 1,
+      "implemented_queued": 28
+    },
+    "new_results": null,
+    "GPU_training_started_this_research": false,
+    "local_real_image_model_run_this_research": false,
+    "new_public_submission": false,
+    "solar_jobs": "none_verified_running_as_of_latest_2026-10-27_incident",
+    "unrelated_job": "pl-aspire-prep not operated",
+    "H100_quota_latest": 1,
+    "platform_blocker": "node19 egress timeout and S3/workdir FailedMount",
+    "queued_arms": 28,
+    "queued_EO_IR": [
+      12,
+      16
+    ],
+    "unit_tests_passed": 16,
+    "offline_package": "outputs/panel-batch-1027-offline/",
+    "epoch_resume": "existing batch interrupted arm restarts from beginning; proposed large-model epoch recovery not implemented"
+  },
+  "resourcepolicy": {
+    "research_selection": "不以GPU成本剪去有高價值證據與可驗證機制的候選；大backbone/MIL/anomaly/VLM/ensemble保留。",
+    "execution": "具體allocation/access/dependency/rule/license/CUDA/runtime gate必須驗證；未承諾精確時程。",
+    "research_only": "no GPU launch/local training/purchases/external messages/credential changes/public submission",
+    "safeguards": "每段checkpoint/report/hash/archive立即本地取回；TTL與租約不同，不保證持久volume；未驗證epoch resume不稱已有。"
+  },
+  "unknowns": [
+    "official kit URL/version/hash/schema/matching/zero-class/aggregation",
+    "official BERT encoder/layer/revision/tokenizer/IDF/rescale/clip/multi-reference",
+    "EO last final eval and dual-new-geometry integrated results",
+    "native arbitrary polygon submission acceptance",
+    "inner folds positive-scene/cause feasibility",
+    "scene independence and CVUT pretrain overlap",
+    "actual test palettes/polarity/AGC/radiometric metadata",
+    "precise EO-IR physical-panel matching",
+    "specific new DINOv3/SAM3.1 checkpoint access/license/redistribution",
+    "test transduction/pseudo-label rule permission",
+    "reproduction hardware/time/API details",
+    "new model pilot VRAM/IO/runtime"
+  ],
+  "artifacts": {
+    "full_report": "reports/太陽能板 競賽 最高分 研究路線.md",
+    "living_plan": "HIGH_SCORE_PLAN.md",
+    "manifest": "research_notes/太陽能板 競賽 最高分 研究路線/research_manifest.json",
+    "experiments": "research_notes/太陽能板 競賽 最高分 研究路線/experiment_registry.json",
+    "sources": "research_notes/太陽能板 競賽 最高分 研究路線/sources.json",
+    "notes": [
+      "research_notes/太陽能板 競賽 最高分 研究路線/geometry.md",
+      "research_notes/太陽能板 競賽 最高分 研究路線/score_and_text.md",
+      "research_notes/太陽能板 競賽 最高分 研究路線/classification_shift.md"
+    ],
+    "queue_config": "configs/panel_batch_1027.json",
+    "queue_plan": "artifacts/experiments/panel-batch-1027/queue-plan.json",
+    "offline_package": "outputs/panel-batch-1027-offline/",
+    "progress": "progress.md"
+  },
+  "next_priority": [
+    "EV-01/02/03 kit+baseline audit",
+    "GE00 existing EO eval without retrain",
+    "CL-D01/02/03 positive-domain/native/background audit",
+    "IR-D01 palette identifiability and FU-D01 crop gap",
+    "TX-01 train-only rebuild with positive-scene feasibility",
+    "platform recovered: original28 controls then evidence-triggered strong models"
+  ],
+  "update_policy": "結果回收/官方kit-rules-data變更立即更新registry/sources/manifest，living plan決策與next actions，再append progress。新variant新id/parent_id，保留old results與negative evidence；每週source與gap review。",
+  "snapshot_policy": "本次report/notes/manifest/sources/registry為2026-10-27不可覆寫研究快照；新研究與run tracker另存版本化artifact，以HIGH_SCORE_PLAN live入口索引。"
+}

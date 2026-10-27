@@ -117,3 +117,12 @@
 - 新 runner 支援每段最多8組／80分鐘、同版本完成組跳過、失敗需明確重試、source／data／config／model 雜湊稽核、模型與報告 archive。背景啟動不依賴聊天，但不保證跨租約保存。
 - 16 個合成資料／編排單元測試通過，語法／dry-run／bootstrap與bundle項目查驗通過；沒有 Mac CNN 訓練或真實影像推論。新版模型仍待 H100 端實測。
 - 更新的完整離線包已保存在專案 ignored outputs/panel-batch-1027-offline/，不只留在 /tmp；設定／程式／預備佇列已逐項 commit。細節與啟動指令見 [28組實驗佇列](reports/批次實驗佇列_2026-10-27.md)。
+
+
+## 2026-10-27 最高官方分數持續研究建檔完成
+
+- 最新任務入口改為 [HIGH_SCORE_PLAN.md](HIGH_SCORE_PLAN.md)；完整 [最高分研究報告](reports/太陽能板%20競賽%20最高分%20研究路線.md) 已保存。研究資源不作方向選擇限制；不承諾第一名。
+- 建立79項完整實驗登記：51新提案（EV8／TX7／GE11／CL11／IR7／FU7）與原28已實作未訓練queue（EO12／IR16）。110去重來源、scope manifest、fit/selection/eval邊界、adopt/stop、dependencies/licensing/rule/runtime gates與next actions均已持久化於 `research_notes/太陽能板 競賽 最高分 研究路線/`。
+- 第一優先為官方kit與完整baseline評分合約，並補已20epochs EO最後權重eval；其次EO scene群41/42正域全漏、native/background反事實、IR palette/peer context、auto-crop與train-only文字。nested scene OOF先核positive域可行性，不重切781/265外層split；scene群不等於已證明物理電廠。
+- 本輪僅研究／文件／靜態稽核，沒有GPU launch、本機模型訓練、購買、外部訊息、憑證修改、test人工標註或新提交。所有新結果null；28queue仍未訓練。H100最新quota1、node19network/S3掛載故障，沒有可驗證solar job在跑；非本次pl-aspire-prep未操作。
+- 最新已確認主分支仍本地三類macro TIoU0.7915947，foreground0.8112681僅診斷；IR native0.8884132是class-agnostic pooled。官方0.7/0.3確認但kit細節未知；TEAM_11222/0.9052369是使用者回報未查榜。原fixed-holdout文字train-only選句與cache無直接洩漏；另full1046 fivefold只探索，不能當781train-only。所有舊段保留歷史，當前scope以本段與HIGH_SCORE_PLAN為準。

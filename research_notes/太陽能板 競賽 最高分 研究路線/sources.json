@@ -1,0 +1,2330 @@
+{
+  "schema_version": 1,
+  "study_date": "2026-10-27",
+  "source_count": 110,
+  "deduplication": "同arXiv identity與明顯同DOI去重；code/model/license各為不同可稽核source，alternate_urls保留。",
+  "verification_policy": "verified_in_research_notes代表原研究者直接HTTP或原始碼查證；不代表寫作者重新開頁。publication_date未能確定精確日者null，full_reference保留原引用段落完整作者/題名/venue/date語境。local_anchor_cited代表本地claim可追溯，不冒稱外部獨立驗證。",
+  "sources": [
+    {
+      "id": "S001",
+      "url": null,
+      "path": "research_notes/太陽能板 競賽 最高分 研究路線/geometry.md",
+      "type": "local",
+      "reference_title": "geometry.md",
+      "full_reference": "2026-10-27 原始研究筆記：geometry.md",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "2026-10-27 原始研究筆記：geometry.md"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "c0c678f423059a026fbfc21d3c6d7a7f4b8a9df94b989744bcca7720a1f8c422",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S002",
+      "url": null,
+      "path": "progress.md",
+      "type": "local",
+      "reference_title": "本地進度",
+      "full_reference": "- 最新已確認完整固定 530 val 主分支為新 IR quad＋舊 EO 幾何＋凍結雙 CNN：三類 macro TIoU **0.7915947**，hotspot 0.8104833；foreground_quad 敏感度分支 0.8112681、hotspot 0.8597644。143/144 hotspot 可幾何配對是 **GT 輔助離線診斷**，不能進部署。新 EO 最後評估／雙新幾何整合未取回，不能宣稱它已提升。— [本地進度](../../progress.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md",
+        "score_and_text.md",
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 最新已確認完整固定 530 val 主分支為新 IR quad＋舊 EO 幾何＋凍結雙 CNN：三類 macro TIoU **0.7915947**，hotspot 0.8104833；foreground_quad 敏感度分支 0.8112681、hotspot 0.8597644。143/144 hotspot 可幾何配對是 **GT 輔助離線診斷**，不能進部署。新 EO 最後評估／雙新幾何整合未取回，不能宣稱它已提升。— [本地進度](../../progress.md)",
+        "- 本地最後權重存在且本輪重新 SHA256：EO `outputs/full-loc-eo-1022/last.pt` 6,791,028 bytes，`a640fd3a53b1d073b6b9dfae63512ccb3663109274a0c5172509b8e1cc552326`；IR `outputs/full-loc-ir-1022/last.pt` 6,818,356 bytes，`6419dfd2fd58a9efcd7ed1d338d7bbcfb5cd0de8c2844f2ccdb2869d2ef40d80`。僅檔案雜湊，不在 Mac load／run 模型。— [現有取回紀錄](../../progress.md)、[IR訓練hash](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+        "- 本輪靜態逐檔讀取1046×2 LabelMe JSON：EO normal29553、crack352，IR normal26257、hotspot444；EO polygon頂點分布4:29647、5:224、6:15、3:18、7:1，IR4:26492、5:187、6:13、3:6、7:1、8:2。四點不是全部 GT；零非二維點、在1e-9容差下零真正越界。標註來源位置：`9_16_train_set/train/{EO,IR}/label/*.json`。因此 all-panel 定位訓練可合併三類 **whole-panel** 目標；舊報告「crack/hotspot當panel污染，應normal-only」不適用此label語意。— [匯出政策及容差](../../src/pilot_localization.py)、[已修正歷史結論](../../progress.md)",
+        "- 本地 Final 最新 progress 已記載 ASPIRE 在2026-10-22取得 SAM3 作者核准、下載3.45GB權重並SHA核對、真實分割服務成功；早期awaiting review狀態已過時。因此不能說目前仍未授權。這是先前可用證據，太陽能pipeline／新SAM3.1 checkpoint及競賽redistribution仍未驗證；本輪不存取credentials、下載gatedweights或啟GPU。既有授權可覆蓋時直接沿用，不重問權限；確有缺口才保留SAM2與公開seg分支，SAM3列依賴gate。— [最新既有授權紀錄](../../progress.md)",
+        "- 場景隔離、OOF門檻、whole-panel類別合併、最後epoch、目前權重與候選的具體實作已在runner／CNNscript；原fixedval反覆開發，因此不能稱未碰過獨立測試。— [固定split](../../data/split.json)、[runner](../../src/pilot_localization.py)、[進度](../../progress.md)、[凍結分類](../../src/apply_panel_cnn.py)",
+        "- 【本地證據】最新已取回完整 530 張固定 val 主分支 macro TIoU 0.7915947，foreground 分支 0.8112681 是同一開發 val 診斷；train 781／val265、66／15 scenes。EO val 9 cracks 分佈兩場景；IR144 hotspots。新 IR 框純幾何配對143/144，沒有證據支援尚未完成的新 EO 整合。證據：[progress.md](../../progress.md)，[text-full-1022/report.json](../../artifacts/experiments/text-full-1022/report.json)。這些是本地檔案事實，沒有外部可獨立驗證 URL。",
+        "來源：[report.json](../../artifacts/experiments/text-full-1022/report.json)、[text_baseline.py](../../src/text_baseline.py)、[progress.md](../../progress.md)。均是已知正確異常類別下的條件文字分；沒有匹配、漏檢與FP處理。",
+        "- 固定外層資料為781 train／265 val、66／15 scenes；EO全量 normal29553／crack352，val只有9 cracks。因此train有343 cracks、15082 normals。EO CNN原始OOF TP32／FP0／FN311，F1=0.1706666667、recall=0.09329446、AP=0.11003417、AUROC=0.42638184。val GT-crop F1=0.7826087、crack TIoU=0.7212424；這些是不同分布與不同指標，不是兩個可直接相減的官方分數。[本地原始報告](../../artifacts/experiments/eo-cnn-1022/report.json)、[進度](../../progress.md)。",
+        "- DINOv2-small原為CLS+mean patch frozen feature、balanced logistic；EO自動框TP9、FP89；加入HOG/統計融合後crack TIoU0.154297，未勝0.155742而未採用。這排除的是既有特定特徵/線性融合配方。[追分報告](../../reports/追分實驗_2026-10-19.md)、[進度](../../progress.md)。",
+        "- IR全資料normal26257/hotspot444；固定val144hotspots；原IR CNN OOF F1=.8860294、threshold=.9984987974（train-only），GTcrop valF1=.7848101，舊auto框TIoU=.3937152；新IR定位候選配合凍結CNN使hotspotTIoU=.8104833。classification vsgeometry缺口已部分修復，不能重複宣稱舊漏61個仍是現況。[進度](../../progress.md)、[IR模型報告](../../artifacts/experiments/ir-cnn-1022/report.json)。",
+        "- 既有train OOF CNN threshold基於GTcrop，warning明列auto-crop分布shift；新IR定位接回凍結CNN主分支macroTIoU=.7915947，foreground診斷=.8112681，不選val最高當獨立test。[EOreport](../../artifacts/experiments/eo-cnn-1022/report.json)、[進度](../../progress.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": null,
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S003",
+      "url": null,
+      "path": "artifacts/experiments/full-loc-ir-1022/report.json",
+      "type": "local",
+      "reference_title": "IR完整原始報告",
+      "full_reference": "- 純 IR 定位、265 同鍵、所有正常／瑕疵 panel 類別合併的 **pooled micro TIoU F1**：舊公開 pretrained native 0.7253444、quad 0.7424494、foreground_quad 0.7571560；同源 781 train／66 scenes、20 固定 epochs、960px、batch8 的 finetuned_last native **0.8884132**、quad **0.8698248**、foreground_quad **0.8903501**。native−quad=+0.0185885 是同開發 val 的對照，尚非採用結果。純聯集 mask_baseline 只有 **0.2765572**，證明這支聯集解碼不是精確逐片定位的現成答案。這些值都不能與三類 macro0.7915947 或官分0.9052369直接相減。— [IR完整原始報告](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 純 IR 定位、265 同鍵、所有正常／瑕疵 panel 類別合併的 **pooled micro TIoU F1**：舊公開 pretrained native 0.7253444、quad 0.7424494、foreground_quad 0.7571560；同源 781 train／66 scenes、20 固定 epochs、960px、batch8 的 finetuned_last native **0.8884132**、quad **0.8698248**、foreground_quad **0.8903501**。native−quad=+0.0185885 是同開發 val 的對照，尚非採用結果。純聯集 mask_baseline 只有 **0.2765572**，證明這支聯集解碼不是精確逐片定位的現成答案。這些值都不能與三類 macro0.7915947 或官分0.9052369直接相減。— [IR完整原始報告](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+        "- 定位模型是既有 CVUT 公開 **YOLOv8n_pv_module_thermo.pt instance-seg** 來源；訓練 split SHA256 `464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa`、conf0.25、NMS IoU0.7、retina_masks=True、max_det500、固定最後 epoch，mosaic0／ampFalse／valFalse。native 直接取 masks.xy，quad 用 fitter，foreground_quad 先將 instance mask 與 image.max(2)>FG_THR 相交再逐 component 擬合。— [runner](../../src/pilot_localization.py)、[原來源 URL](https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip)、[本地manifest](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+        "- 本地最後權重存在且本輪重新 SHA256：EO `outputs/full-loc-eo-1022/last.pt` 6,791,028 bytes，`a640fd3a53b1d073b6b9dfae63512ccb3663109274a0c5172509b8e1cc552326`；IR `outputs/full-loc-ir-1022/last.pt` 6,818,356 bytes，`6419dfd2fd58a9efcd7ed1d338d7bbcfb5cd0de8c2844f2ccdb2869d2ef40d80`。僅檔案雜湊，不在 Mac load／run 模型。— [現有取回紀錄](../../progress.md)、[IR訓練hash](../../artifacts/experiments/full-loc-ir-1022/report.json)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "8839a386f9974a7eaf455feb230fdeed7a343079e1fd8552e33b4c22ea6e2174",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S004",
+      "url": null,
+      "path": "src/pilot_localization.py",
+      "type": "local",
+      "reference_title": "runner",
+      "full_reference": "- 定位模型是既有 CVUT 公開 **YOLOv8n_pv_module_thermo.pt instance-seg** 來源；訓練 split SHA256 `464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa`、conf0.25、NMS IoU0.7、retina_masks=True、max_det500、固定最後 epoch，mosaic0／ampFalse／valFalse。native 直接取 masks.xy，quad 用 fitter，foreground_quad 先將 instance mask 與 image.max(2)>FG_THR 相交再逐 component 擬合。— [runner](../../src/pilot_localization.py)、[原來源 URL](https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip)、[本地manifest](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 定位模型是既有 CVUT 公開 **YOLOv8n_pv_module_thermo.pt instance-seg** 來源；訓練 split SHA256 `464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa`、conf0.25、NMS IoU0.7、retina_masks=True、max_det500、固定最後 epoch，mosaic0／ampFalse／valFalse。native 直接取 masks.xy，quad 用 fitter，foreground_quad 先將 instance mask 與 image.max(2)>FG_THR 相交再逐 component 擬合。— [runner](../../src/pilot_localization.py)、[原來源 URL](https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip)、[本地manifest](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+        "- 本輪靜態逐檔讀取1046×2 LabelMe JSON：EO normal29553、crack352，IR normal26257、hotspot444；EO polygon頂點分布4:29647、5:224、6:15、3:18、7:1，IR4:26492、5:187、6:13、3:6、7:1、8:2。四點不是全部 GT；零非二維點、在1e-9容差下零真正越界。標註來源位置：`9_16_train_set/train/{EO,IR}/label/*.json`。因此 all-panel 定位訓練可合併三類 **whole-panel** 目標；舊報告「crack/hotspot當panel污染，應normal-only」不適用此label語意。— [匯出政策及容差](../../src/pilot_localization.py)、[已修正歷史結論](../../progress.md)",
+        "- 場景隔離、OOF門檻、whole-panel類別合併、最後epoch、目前權重與候選的具體實作已在runner／CNNscript；原fixedval反覆開發，因此不能稱未碰過獨立測試。— [固定split](../../data/split.json)、[runner](../../src/pilot_localization.py)、[進度](../../progress.md)、[凍結分類](../../src/apply_panel_cnn.py)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "8e8f29a1cf88b5ad7fa5a0959299c9819e5d362708b253e1198cc386e4c9423c",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S005",
+      "url": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原來源 URL",
+      "full_reference": "- 定位模型是既有 CVUT 公開 **YOLOv8n_pv_module_thermo.pt instance-seg** 來源；訓練 split SHA256 `464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa`、conf0.25、NMS IoU0.7、retina_masks=True、max_det500、固定最後 epoch，mosaic0／ampFalse／valFalse。native 直接取 masks.xy，quad 用 fitter，foreground_quad 先將 instance mask 與 image.max(2)>FG_THR 相交再逐 component 擬合。— [runner](../../src/pilot_localization.py)、[原來源 URL](https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip)、[本地manifest](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "metadata_or_local_manifest_only",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 定位模型是既有 CVUT 公開 **YOLOv8n_pv_module_thermo.pt instance-seg** 來源；訓練 split SHA256 `464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa`、conf0.25、NMS IoU0.7、retina_masks=True、max_det500、固定最後 epoch，mosaic0／ampFalse／valFalse。native 直接取 masks.xy，quad 用 fitter，foreground_quad 先將 instance mask 與 image.max(2)>FG_THR 相交再逐 component 擬合。— [runner](../../src/pilot_localization.py)、[原來源 URL](https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip)、[本地manifest](../../artifacts/experiments/full-loc-ir-1022/report.json)",
+        "14. CVUTIMR作者單位. **PV_YOLOv8_models公開模型包.** 年份與原訓練dataset待核. [原URL](https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip)。本輪只核本地manifest之source/hash；網站SSL證書驗證失敗，不繞過驗證、不重下載模型。"
+      ],
+      "limitations": "本地manifest與hash可追溯；本次SSL驗證失敗未重下載，原dataset identifiers/overlap與license仍未知。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S006",
+      "url": "https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Liu等CVPR2019原論文",
+      "full_reference": "- TIoU 原論文以完整性、compactness與tightness評估；作者程式是 **IoU>0.5** first-fit、整數點，Ct/Ot≤1%免罰；Ot取其他GT聯集並減去目標GT內已交疊的區域。— [Liu等CVPR2019原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)、[作者實作](https://github.com/Yuliang-Liu/TIoU-metric/blob/master/script.py)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- TIoU 原論文以完整性、compactness與tightness評估；作者程式是 **IoU>0.5** first-fit、整數點，Ct/Ot≤1%免罰；Ot取其他GT聯集並減去目標GT內已交疊的區域。— [Liu等CVPR2019原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)、[作者實作](https://github.com/Yuliang-Liu/TIoU-metric/blob/master/script.py)",
+        "1. Yuliang Liu, Lianwen Jin, Zecheng Xie, Canjie Luo, Shuaitao Zhang, Lele Xie. **Tightness-Aware Evaluation Protocol for Scene Text Detection.** CVPR,2019,pp. 9612–9620. [CVF原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)；[作者程式](https://github.com/Yuliang-Liu/TIoU-metric)。本輪直接全文讀script驗Ct/Ot/matching。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S007",
+      "url": "https://github.com/Yuliang-Liu/TIoU-metric/blob/master/script.py",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "作者實作",
+      "full_reference": "- TIoU 原論文以完整性、compactness與tightness評估；作者程式是 **IoU>0.5** first-fit、整數點，Ct/Ot≤1%免罰；Ot取其他GT聯集並減去目標GT內已交疊的區域。— [Liu等CVPR2019原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)、[作者實作](https://github.com/Yuliang-Liu/TIoU-metric/blob/master/script.py)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- TIoU 原論文以完整性、compactness與tightness評估；作者程式是 **IoU>0.5** first-fit、整數點，Ct/Ot≤1%免罰；Ot取其他GT聯集並減去目標GT內已交疊的區域。— [Liu等CVPR2019原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)、[作者實作](https://github.com/Yuliang-Liu/TIoU-metric/blob/master/script.py)",
+        "- **TIoU tightness解析示例，非本地實測：** 對單一GT、DT完全內縮且保留GT面積比例a>0.5、無其他GT時，IoU=a、R=a²、P=a，所以F1=2a²/(1+a)。a=0.9時F1約0.85263；一片10×20px面板內縮每邊1px，a=0.72、IoU0.72但F1約0.60279；內縮2px，a=0.48就失去配對歸0。只提升AP50、只做侵蝕避鄰板或以COCO AP挑checkpoint，可能犧牲真正tightness。解析式依作者與本地共同的>1%懲罰區；0.5配對邊界另報差異。— [原式來源](https://github.com/Yuliang-Liu/TIoU-metric/blob/master/script.py)"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S008",
+      "url": null,
+      "path": "src/evaluate.py",
+      "type": "local",
+      "reference_title": "本地評分器全文",
+      "full_reference": "- 本地 `evaluate.py` 採同類別、IoU≥0.5、IoU排序greedy、float點、Ct全量懲罰，Ot直接sum其他GT交疊再cap1；若GT互相重疊，可能重複計罰且未減target內重疊。CLI仍用GT/DT交集keys，因此缺圖可被排出分母，必須從固定split傳入全部keys並對missing predictions記空。— [本地評分器全文](../../src/evaluate.py)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 本地 `evaluate.py` 採同類別、IoU≥0.5、IoU排序greedy、float點、Ct全量懲罰，Ot直接sum其他GT交疊再cap1；若GT互相重疊，可能重複計罰且未減target內重疊。CLI仍用GT/DT交集keys，因此缺圖可被排出分母，必須從固定split傳入全部keys並對missing predictions記空。— [本地評分器全文](../../src/evaluate.py)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "b8a1bb709095831a8183632a23e5e6a7fd401c45ac0a8c260ffa1d578832ea72",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S009",
+      "url": null,
+      "path": "src/apply_panel_cnn.py",
+      "type": "local",
+      "reference_title": "apply_panel_cnn.py",
+      "full_reference": "- 自動CNN套用程式保留所有候選geometry／次序，丟棄輸入候選class，以模型train-scene OOF門檻重判；不讀GT，但沒有修正automatic-crop分布偏移。— [apply_panel_cnn.py](../../src/apply_panel_cnn.py)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 自動CNN套用程式保留所有候選geometry／次序，丟棄輸入候選class，以模型train-scene OOF門檻重判；不讀GT，但沒有修正automatic-crop分布偏移。— [apply_panel_cnn.py](../../src/apply_panel_cnn.py)",
+        "- 場景隔離、OOF門檻、whole-panel類別合併、最後epoch、目前權重與候選的具體實作已在runner／CNNscript；原fixedval反覆開發，因此不能稱未碰過獨立測試。— [固定split](../../data/split.json)、[runner](../../src/pilot_localization.py)、[進度](../../progress.md)、[凍結分類](../../src/apply_panel_cnn.py)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "add3844e082d360b6ab57170e270313c06a48cb295f0fde1f3fccfb7a7993c33",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S010",
+      "url": "https://arxiv.org/html/2503.02128v1",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原文§3與表1",
+      "full_reference": "- **直接PV新近證據：** Corley、Wallace、Agrawal、Putrah、Lwowski（2025）大規模航空IR流程分table binary U-Net、oriented Faster R-CNN panel detector、YOLOv5 anomaly detector；表1 panel mAP@75為R50DC5 78.3、R50FPN79.8、R101FPN83.3。作者將panels角度吸附到同table方向，顯示table→panel階層及方向後處理有同域先例。但它是IR orthomosaic／oriented box AP75，非本競賽透視polygon TIoU，不能推估收益。— [原文§3與表1](https://arxiv.org/html/2503.02128v1)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md",
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- **直接PV新近證據：** Corley、Wallace、Agrawal、Putrah、Lwowski（2025）大規模航空IR流程分table binary U-Net、oriented Faster R-CNN panel detector、YOLOv5 anomaly detector；表1 panel mAP@75為R50DC5 78.3、R50FPN79.8、R101FPN83.3。作者將panels角度吸附到同table方向，顯示table→panel階層及方向後處理有同域先例。但它是IR orthomosaic／oriented box AP75，非本競賽透視polygon TIoU，不能推估收益。— [原文§3與表1](https://arxiv.org/html/2503.02128v1)",
+        "2. Isaac Corley, Conor Wallace, Sourav Agrawal, Burton Putrah, Jonathan Lwowski. **Aerial Infrared Health Monitoring of Solar Photovoltaic Farms at Scale.** arXiv:2503.02128,2025（preprint；不冒稱已接受venue）. [全文](https://arxiv.org/html/2503.02128v1)。本輪全文直接抓§3/table1；未核實publiccode／dataset可下載，故不用其資料當已可用pretraining。",
+        "- Isaac Corley、Conor Wallace、Sourav Agrawal、Burton Putrah、Jonathan Lwowski，Aerial Infrared Health Monitoring of Solar Photovoltaic Farms at Scale，2025 arXiv2503.02128：大規模IR地理異質性、灰階thermal、preprocessing與local max-median框架。這是工業preprint，不是已證明palette inversion的來源，亦無保證其訓練資料可用本賽。[原文](https://arxiv.org/html/2503.02128v1)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S011",
+      "url": "https://doi.org/10.1002/pip.3448",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "出版社DOI／原摘要",
+      "full_reference": "- **PV跨電廠證據：** Bommes、Pickel、Buerhop-Lutz、Hauch、Brabec、Peters（2021）從七座廠IR videos萃取4.3M crop／107842 modules，512/561列成功；abstract指出失敗多與UAV軌跡及segmentation有關。它是semi-automatic萃取、mapping及10類分類，不是本競賽靜態pair test的end-to-end benchmark。— [出版社DOI／原摘要](https://doi.org/10.1002/pip.3448)、[Crossref原出版社metadata](https://api.crossref.org/works/10.1002/pip.3448)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **PV跨電廠證據：** Bommes、Pickel、Buerhop-Lutz、Hauch、Brabec、Peters（2021）從七座廠IR videos萃取4.3M crop／107842 modules，512/561列成功；abstract指出失敗多與UAV軌跡及segmentation有關。它是semi-automatic萃取、mapping及10類分類，不是本競賽靜態pair test的end-to-end benchmark。— [出版社DOI／原摘要](https://doi.org/10.1002/pip.3448)、[Crossref原出版社metadata](https://api.crossref.org/works/10.1002/pip.3448)",
+        "3. Lukas Bommes, Tobias Pickel, Claudia Buerhop-Lutz, Jens Hauch, Christoph Brabec, Ian Marius Peters. **Computer vision tool for detection, mapping, and fault classification of photovoltaics modules in aerial IR videos.** Progress in Photovoltaics: Research and Applications,2021. [DOI](https://doi.org/10.1002/pip.3448)。本輪Crossref出版社metadata／abstract核實；全文細節未重驗，不用舊quadthreshold性能數字。",
+        "- **PV跨電廠證據：** Bommes、Pickel、Buerhop-Lutz、Hauch、Brabec、Peters（2021）從七座廠IR videos萃取4.3M crop／107842 modules，512/561列成功；abstract指出失敗多與UAV軌跡及segmentation有關。它是semi-automatic萃取、mapping及10類分類，不是本競賽靜態pair test的end-to-end benchmark。— [出版社DOI／原摘要](https://doi.org/10.1002/pip.3448)、[Crossref原出版社metadata](https://api.crossref.org/works/10.1002/pip.3448)"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "alternate_urls": [
+        "https://api.crossref.org/works/10.1002/pip.3448"
+      ],
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S012",
+      "url": "https://github.com/facebookresearch/Mask2Former",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方README",
+      "full_reference": "- **Mask2Former**（Cheng等，CVPR2022）同架構支援instance／semantic／panoptic；官方instance模型有COCO R50、Swin-B／Swin-L、ImageNet21k前訓練等公開權重。Swin-L instance配置明列200 queries。MIT主體、部分依賴另有license；**semantic PV union輸出不等於逐panel instances**。— [官方README](https://github.com/facebookresearch/Mask2Former)、[model zoo](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **Mask2Former**（Cheng等，CVPR2022）同架構支援instance／semantic／panoptic；官方instance模型有COCO R50、Swin-B／Swin-L、ImageNet21k前訓練等公開權重。Swin-L instance配置明列200 queries。MIT主體、部分依賴另有license；**semantic PV union輸出不等於逐panel instances**。— [官方README](https://github.com/facebookresearch/Mask2Former)、[model zoo](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)",
+        "4. Bowen Cheng, Ishan Misra, Alexander G. Schwing, Alexander Kirillov, Rohit Girdhar. **Masked-attention Mask Transformer for Universal Image Segmentation.** CVPR,2022. [論文](https://arxiv.org/abs/2112.01527)；[官方code](https://github.com/facebookresearch/Mask2Former)；[公開models](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)。本輪直接讀README及modelzoo。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S013",
+      "url": "https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "model zoo",
+      "full_reference": "- **Mask2Former**（Cheng等，CVPR2022）同架構支援instance／semantic／panoptic；官方instance模型有COCO R50、Swin-B／Swin-L、ImageNet21k前訓練等公開權重。Swin-L instance配置明列200 queries。MIT主體、部分依賴另有license；**semantic PV union輸出不等於逐panel instances**。— [官方README](https://github.com/facebookresearch/Mask2Former)、[model zoo](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **Mask2Former**（Cheng等，CVPR2022）同架構支援instance／semantic／panoptic；官方instance模型有COCO R50、Swin-B／Swin-L、ImageNet21k前訓練等公開權重。Swin-L instance配置明列200 queries。MIT主體、部分依賴另有license；**semantic PV union輸出不等於逐panel instances**。— [官方README](https://github.com/facebookresearch/Mask2Former)、[model zoo](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)",
+        "4. Bowen Cheng, Ishan Misra, Alexander G. Schwing, Alexander Kirillov, Rohit Girdhar. **Masked-attention Mask Transformer for Universal Image Segmentation.** CVPR,2022. [論文](https://arxiv.org/abs/2112.01527)；[官方code](https://github.com/facebookresearch/Mask2Former)；[公開models](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)。本輪直接讀README及modelzoo。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S014",
+      "url": "https://arxiv.org/abs/2207.04491",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原論文及正確作者／venue",
+      "full_reference": "- **DPText-DETR** 實際為 **AAAI2023**，非CVPR2023。動態polygon點query逐層更新、位置標籤不依閱讀方向，在scene-text benchmark證實orientation robustness；可借用作PV polygon head但沒有PV TIoU結果。官方有code／預訓練及fine-tuned模型，資料包含SynthText／MLT／LSVT等；Inverse-Text明標research-only。舊PyTorch1.9／CUDA11.1／Detectron2環境需要移植或隔離。— [原論文及正確作者／venue](https://arxiv.org/abs/2207.04491)、[官方code與models](https://github.com/ymy-k/DPText-DETR)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **DPText-DETR** 實際為 **AAAI2023**，非CVPR2023。動態polygon點query逐層更新、位置標籤不依閱讀方向，在scene-text benchmark證實orientation robustness；可借用作PV polygon head但沒有PV TIoU結果。官方有code／預訓練及fine-tuned模型，資料包含SynthText／MLT／LSVT等；Inverse-Text明標research-only。舊PyTorch1.9／CUDA11.1／Detectron2環境需要移植或隔離。— [原論文及正確作者／venue](https://arxiv.org/abs/2207.04491)、[官方code與models](https://github.com/ymy-k/DPText-DETR)",
+        "5. Maoyuan Ye, Jing Zhang, Shanshan Zhao, Juhua Liu, Bo Du, Dacheng Tao. **DPText-DETR: Towards Better Scene Text Detection with Dynamic Points in Transformer.** AAAI37(3),2023,pp. 3241–3249. [原論文](https://arxiv.org/abs/2207.04491)；[officialcode/model/datarestrictions](https://github.com/ymy-k/DPText-DETR)。本輪核實AAAI、abstract、models及舊環境；PV轉用純假說。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S015",
+      "url": "https://github.com/ymy-k/DPText-DETR",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方code與models",
+      "full_reference": "- **DPText-DETR** 實際為 **AAAI2023**，非CVPR2023。動態polygon點query逐層更新、位置標籤不依閱讀方向，在scene-text benchmark證實orientation robustness；可借用作PV polygon head但沒有PV TIoU結果。官方有code／預訓練及fine-tuned模型，資料包含SynthText／MLT／LSVT等；Inverse-Text明標research-only。舊PyTorch1.9／CUDA11.1／Detectron2環境需要移植或隔離。— [原論文及正確作者／venue](https://arxiv.org/abs/2207.04491)、[官方code與models](https://github.com/ymy-k/DPText-DETR)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **DPText-DETR** 實際為 **AAAI2023**，非CVPR2023。動態polygon點query逐層更新、位置標籤不依閱讀方向，在scene-text benchmark證實orientation robustness；可借用作PV polygon head但沒有PV TIoU結果。官方有code／預訓練及fine-tuned模型，資料包含SynthText／MLT／LSVT等；Inverse-Text明標research-only。舊PyTorch1.9／CUDA11.1／Detectron2環境需要移植或隔離。— [原論文及正確作者／venue](https://arxiv.org/abs/2207.04491)、[官方code與models](https://github.com/ymy-k/DPText-DETR)",
+        "5. Maoyuan Ye, Jing Zhang, Shanshan Zhao, Juhua Liu, Bo Du, Dacheng Tao. **DPText-DETR: Towards Better Scene Text Detection with Dynamic Points in Transformer.** AAAI37(3),2023,pp. 3241–3249. [原論文](https://arxiv.org/abs/2207.04491)；[officialcode/model/datarestrictions](https://github.com/ymy-k/DPText-DETR)。本輪核實AAAI、abstract、models及舊環境；PV轉用純假說。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S016",
+      "url": "https://github.com/open-mmlab/mmrotate",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方工具與支持算法",
+      "full_reference": "- **Rotated detection**：MMRotate支援Oriented R-CNN、RoI Transformer、Gliding Vertex、Rotated RepPoints等且有Apache2 code／model zoo，提供可靠實作底座。OBB通常有矩形結構約束，不能把它的DOTA AP當一般透視quad的tightness證據。— [官方工具與支持算法](https://github.com/open-mmlab/mmrotate)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **Rotated detection**：MMRotate支援Oriented R-CNN、RoI Transformer、Gliding Vertex、Rotated RepPoints等且有Apache2 code／model zoo，提供可靠實作底座。OBB通常有矩形結構約束，不能把它的DOTA AP當一般透視quad的tightness證據。— [官方工具與支持算法](https://github.com/open-mmlab/mmrotate)",
+        "8. Yue Zhou, Xue Yang, Gefan Zhang, Jiabao Wang, Yanyi Liu, Liping Hou, Xue Jiang, Xingzhao Liu, Junchi Yan, Chengqi Lyu, Wenwei Zhang, Kai Chen. **MMRotate: A Rotated Object Detection Benchmark using PyTorch.** ACM Multimedia,2022. [官方code／citation/license](https://github.com/open-mmlab/mmrotate)。本輪README直接核實。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S017",
+      "url": "https://github.com/lyuwenyu/RT-DETR",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原repo",
+      "full_reference": "- **RT-DETR** 官方有RT-DETR／v2公開訓練code、COCO與Objects365預訓練，原RT-DETR為CVPR2024；最新版同源README連結 **RT-DETRv4**，其官方2026-06-18記載ECCV2026接受，2025-11-17 code/config/checkpoints釋出。v4用DINOv3 ViT-B/16 LVD1689M作teacher；它是box detector，PV應另接mask／polygon refiner，DINOv3 teacher access/license需另驗證。— [原repo](https://github.com/lyuwenyu/RT-DETR)、[v4官方訓練／teacher配置](https://github.com/RT-DETRs/RT-DETRv4)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **RT-DETR** 官方有RT-DETR／v2公開訓練code、COCO與Objects365預訓練，原RT-DETR為CVPR2024；最新版同源README連結 **RT-DETRv4**，其官方2026-06-18記載ECCV2026接受，2025-11-17 code/config/checkpoints釋出。v4用DINOv3 ViT-B/16 LVD1689M作teacher；它是box detector，PV應另接mask／polygon refiner，DINOv3 teacher access/license需另驗證。— [原repo](https://github.com/lyuwenyu/RT-DETR)、[v4官方訓練／teacher配置](https://github.com/RT-DETRs/RT-DETRv4)",
+        "9. Wenyu Lv et al. **DETRs Beat YOLOs on Real-time Object Detection.** CVPR,2024. [論文](https://arxiv.org/abs/2304.08069)；[官方RT-DETR/v2code](https://github.com/lyuwenyu/RT-DETR)。本輪README核實venue及公開models。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S018",
+      "url": "https://github.com/RT-DETRs/RT-DETRv4",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "v4官方訓練／teacher配置",
+      "full_reference": "- **RT-DETR** 官方有RT-DETR／v2公開訓練code、COCO與Objects365預訓練，原RT-DETR為CVPR2024；最新版同源README連結 **RT-DETRv4**，其官方2026-06-18記載ECCV2026接受，2025-11-17 code/config/checkpoints釋出。v4用DINOv3 ViT-B/16 LVD1689M作teacher；它是box detector，PV應另接mask／polygon refiner，DINOv3 teacher access/license需另驗證。— [原repo](https://github.com/lyuwenyu/RT-DETR)、[v4官方訓練／teacher配置](https://github.com/RT-DETRs/RT-DETRv4)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **RT-DETR** 官方有RT-DETR／v2公開訓練code、COCO與Objects365預訓練，原RT-DETR為CVPR2024；最新版同源README連結 **RT-DETRv4**，其官方2026-06-18記載ECCV2026接受，2025-11-17 code/config/checkpoints釋出。v4用DINOv3 ViT-B/16 LVD1689M作teacher；它是box detector，PV應另接mask／polygon refiner，DINOv3 teacher access/license需另驗證。— [原repo](https://github.com/lyuwenyu/RT-DETR)、[v4官方訓練／teacher配置](https://github.com/RT-DETRs/RT-DETRv4)",
+        "10. Zijun Liao, Yian Zhao, Xin Shan, Yu Yan, Chang Liu, Lei Lu, Xiangyang Ji, Jie Chen. **RT-DETRv4: Painlessly Furthering Real-Time Object Detection with Vision Foundation Models.** ECCV,2026（officialrepoacceptanceannouncement）；[官方code/config/models/teacher](https://github.com/RT-DETRs/RT-DETRv4)。[原論文 arXiv:2510.25257](https://arxiv.org/abs/2510.25257)，2025 preprint；本輪直接核官方 BibTeX 作者及repo ECCV 2026接受紀錄。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S019",
+      "url": "https://github.com/ultralytics/ultralytics",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方現行模型／license",
+      "full_reference": "- **YOLO**：現有YOLOv8-seg是可重現底座；截至查證日Ultralytics官方README已提供YOLO26 detect／segment／OBB，AGPL3或Enterprise授權。可列YOLO11-seg／YOLO26-seg公開模型為架構對照，但不能以YOLO26 DOTA OBB榜分推論panel polygon勝出，也不能無記錄升版改動現有pipeline。— [官方現行模型／license](https://github.com/ultralytics/ultralytics)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **YOLO**：現有YOLOv8-seg是可重現底座；截至查證日Ultralytics官方README已提供YOLO26 detect／segment／OBB，AGPL3或Enterprise授權。可列YOLO11-seg／YOLO26-seg公開模型為架構對照，但不能以YOLO26 DOTA OBB榜分推論panel polygon勝出，也不能無記錄升版改動現有pipeline。— [官方現行模型／license](https://github.com/ultralytics/ultralytics)",
+        "13. Ultralytics作者團隊. **Ultralytics YOLO官方模型及授權文件.** 動態文件，查2026-10-27. [官方repo](https://github.com/ultralytics/ultralytics)。官方README存在YOLO26-seg/OBB；屬code/model來源，不冒稱PV實證論文。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S020",
+      "url": "https://arxiv.org/abs/1911.08947",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "DBNet原論文",
+      "full_reference": "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+        "6. Minghui Liao, Zhaoyi Wan, Cong Yao, Kai Chen, Xiang Bai. **Real-time Scene Text Detection with Differentiable Binarization.** AAAI,2020. [原文](https://arxiv.org/abs/1911.08947)；[DBofficialcode](https://github.com/MhLiao/DB)。本輪abstract與labelcode直接核實。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S021",
+      "url": "https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "DB標籤官方程式",
+      "full_reference": "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S022",
+      "url": "https://arxiv.org/abs/1903.12473",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "PSENet原論文",
+      "full_reference": "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+        "7. Wenhai Wang, Enze Xie, Xiang Li, Wenbo Hou, Tong Lu, Gang Yu, Shuai Shao. **Shape Robust Text Detection with Progressive Scale Expansion Network.** CVPR,2019,pp. 9336–9345. [原文](https://arxiv.org/abs/1903.12473)；[官方code及Py3移植指向](https://github.com/whai362/PSENet)。本輪abstract與README；未執行BFScode。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S023",
+      "url": "https://github.com/whai362/PSENet",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "PSENet官方README",
+      "full_reference": "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **DBNet／PSENet**：DBNet用A(1−r²)/L內縮、學習binarization；其官方unclip不是watershed。PSENet（CVPR2019）以多尺度kernel逐步擴張分離nearby instances；原repo仍是舊Py2環境，官方README已把Py3實作指向pan_pp.pytorch；舊筆記的`PSENet/python3` branch README目前404，不能照抄失效依賴。— [DBNet原論文](https://arxiv.org/abs/1911.08947)、[DB標籤官方程式](https://github.com/MhLiao/DB/blob/master/data/processes/make_seg_detection_data.py)、[PSENet原論文](https://arxiv.org/abs/1903.12473)、[PSENet官方README](https://github.com/whai362/PSENet)",
+        "7. Wenhai Wang, Enze Xie, Xiang Li, Wenbo Hou, Tong Lu, Gang Yu, Shuai Shao. **Shape Robust Text Detection with Progressive Scale Expansion Network.** CVPR,2019,pp. 9336–9345. [原文](https://arxiv.org/abs/1903.12473)；[官方code及Py3移植指向](https://github.com/whai362/PSENet)。本輪abstract與README；未執行BFScode。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S024",
+      "url": "https://github.com/facebookresearch/sam2",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方SAM2 README",
+      "full_reference": "- **SAM2/2.1** 官方有點／box prompt image predictor、automatic mask generation、fine-tuning code及公開checkpoint，code／weights主要Apache2。它需要prompt或auto-mask sweep，無太陽能板class語意保證；不能讓GT boxes進部署prompt。— [官方SAM2 README](https://github.com/facebookresearch/sam2)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **SAM2/2.1** 官方有點／box prompt image predictor、automatic mask generation、fine-tuning code及公開checkpoint，code／weights主要Apache2。它需要prompt或auto-mask sweep，無太陽能板class語意保證；不能讓GT boxes進部署prompt。— [官方SAM2 README](https://github.com/facebookresearch/sam2)",
+        "11. Nikhila Ravi, Valentin Gabeur, Yuan-Ting Hu et al. **SAM2: Segment Anything in Images and Videos.** arXiv:2408.00714,2024. [論文](https://arxiv.org/abs/2408.00714)；[官方SAM2/2.1code/models](https://github.com/facebookresearch/sam2)。本輪README直接核prompt/training/license；不報未查venue。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S025",
+      "url": "https://github.com/facebookresearch/sam3",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方SAM3 repo",
+      "full_reference": "- **SAM3** 原repo2025模型848M，支持text／visual prompt及全concept instances。checkpoint需要HF批准及authenticated access；主要是 **SAM License**，不是Apache2，發布研究需acknowledge、redistribution隨附agreement。**SAM3.1於2026-03-27釋出**，Object Multiplex是在video tracking中128 objects單H100約7倍速度例，不是靜態panel精度增益，也不是「必須8H100」證據。原README prerequisites Python≥3.12、PyTorch≥2.7、CUDA≥12.6；單H100能否跑本專案高密度全解析image batching須量測。— [官方SAM3 repo](https://github.com/facebookresearch/sam3)、[SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE)、[3.1 release notes](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **SAM3** 原repo2025模型848M，支持text／visual prompt及全concept instances。checkpoint需要HF批准及authenticated access；主要是 **SAM License**，不是Apache2，發布研究需acknowledge、redistribution隨附agreement。**SAM3.1於2026-03-27釋出**，Object Multiplex是在video tracking中128 objects單H100約7倍速度例，不是靜態panel精度增益，也不是「必須8H100」證據。原README prerequisites Python≥3.12、PyTorch≥2.7、CUDA≥12.6；單H100能否跑本專案高密度全解析image batching須量測。— [官方SAM3 repo](https://github.com/facebookresearch/sam3)、[SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE)、[3.1 release notes](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)",
+        "12. Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu, Didac Suris et al. **SAM3: Segment Anything with Concepts.** arXiv:2511.16719,2025. [論文](https://arxiv.org/abs/2511.16719)；[officialrepo](https://github.com/facebookresearch/sam3)；[license](https://github.com/facebookresearch/sam3/blob/main/LICENSE)；[SAM3.1March2026release](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)。本輪README/license/release直接核實；未取得gatedweights。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S026",
+      "url": "https://github.com/facebookresearch/sam3/blob/main/LICENSE",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "SAM License",
+      "full_reference": "- **SAM3** 原repo2025模型848M，支持text／visual prompt及全concept instances。checkpoint需要HF批准及authenticated access；主要是 **SAM License**，不是Apache2，發布研究需acknowledge、redistribution隨附agreement。**SAM3.1於2026-03-27釋出**，Object Multiplex是在video tracking中128 objects單H100約7倍速度例，不是靜態panel精度增益，也不是「必須8H100」證據。原README prerequisites Python≥3.12、PyTorch≥2.7、CUDA≥12.6；單H100能否跑本專案高密度全解析image batching須量測。— [官方SAM3 repo](https://github.com/facebookresearch/sam3)、[SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE)、[3.1 release notes](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **SAM3** 原repo2025模型848M，支持text／visual prompt及全concept instances。checkpoint需要HF批准及authenticated access；主要是 **SAM License**，不是Apache2，發布研究需acknowledge、redistribution隨附agreement。**SAM3.1於2026-03-27釋出**，Object Multiplex是在video tracking中128 objects單H100約7倍速度例，不是靜態panel精度增益，也不是「必須8H100」證據。原README prerequisites Python≥3.12、PyTorch≥2.7、CUDA≥12.6；單H100能否跑本專案高密度全解析image batching須量測。— [官方SAM3 repo](https://github.com/facebookresearch/sam3)、[SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE)、[3.1 release notes](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)",
+        "12. Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu, Didac Suris et al. **SAM3: Segment Anything with Concepts.** arXiv:2511.16719,2025. [論文](https://arxiv.org/abs/2511.16719)；[officialrepo](https://github.com/facebookresearch/sam3)；[license](https://github.com/facebookresearch/sam3/blob/main/LICENSE)；[SAM3.1March2026release](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)。本輪README/license/release直接核實；未取得gatedweights。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S027",
+      "url": "https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "3.1 release notes",
+      "full_reference": "- **SAM3** 原repo2025模型848M，支持text／visual prompt及全concept instances。checkpoint需要HF批准及authenticated access；主要是 **SAM License**，不是Apache2，發布研究需acknowledge、redistribution隨附agreement。**SAM3.1於2026-03-27釋出**，Object Multiplex是在video tracking中128 objects單H100約7倍速度例，不是靜態panel精度增益，也不是「必須8H100」證據。原README prerequisites Python≥3.12、PyTorch≥2.7、CUDA≥12.6；單H100能否跑本專案高密度全解析image batching須量測。— [官方SAM3 repo](https://github.com/facebookresearch/sam3)、[SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE)、[3.1 release notes](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **SAM3** 原repo2025模型848M，支持text／visual prompt及全concept instances。checkpoint需要HF批准及authenticated access；主要是 **SAM License**，不是Apache2，發布研究需acknowledge、redistribution隨附agreement。**SAM3.1於2026-03-27釋出**，Object Multiplex是在video tracking中128 objects單H100約7倍速度例，不是靜態panel精度增益，也不是「必須8H100」證據。原README prerequisites Python≥3.12、PyTorch≥2.7、CUDA≥12.6；單H100能否跑本專案高密度全解析image batching須量測。— [官方SAM3 repo](https://github.com/facebookresearch/sam3)、[SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE)、[3.1 release notes](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)",
+        "12. Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu, Didac Suris et al. **SAM3: Segment Anything with Concepts.** arXiv:2511.16719,2025. [論文](https://arxiv.org/abs/2511.16719)；[officialrepo](https://github.com/facebookresearch/sam3)；[license](https://github.com/facebookresearch/sam3/blob/main/LICENSE)；[SAM3.1March2026release](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)。本輪README/license/release直接核實；未取得gatedweights。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S028",
+      "url": null,
+      "path": "reports/太陽能板定位切片消融_2026-10-15.md",
+      "type": "local",
+      "reference_title": "切片消融完整報告",
+      "full_reference": "- **本地已否定的配方**：10/15 tile-only image-macro0.367 < full+tile0.732；等epoch／等optimizer-steps的小樣本切片訓練 pooled0.581 < original控制0.741。這只否定30 scenes／84 examples／5epoch／27positive+27negative tiles的配方，不否定全量train-scene多解析mixed training。— [切片消融完整報告](../../reports/太陽能板定位切片消融_2026-10-15.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **本地已否定的配方**：10/15 tile-only image-macro0.367 < full+tile0.732；等epoch／等optimizer-steps的小樣本切片訓練 pooled0.581 < original控制0.741。這只否定30 scenes／84 examples／5epoch／27positive+27negative tiles的配方，不否定全量train-scene多解析mixed training。— [切片消融完整報告](../../reports/太陽能板定位切片消融_2026-10-15.md)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "676fd03bd4c18fafa47c01b2e56f99c95abc397e6fdeae85e0bd5832bece5c95",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S029",
+      "url": null,
+      "path": "artifacts/experiments/localization-global-budget-1014/report.json",
+      "type": "local",
+      "reference_title": "全budget原報告",
+      "full_reference": "- **自適應少crop不是最高分保底**：舊full+128全覆蓋image-macro0.7321／pooled0.7001；global budget k16只有0.5950／0.5101。model-unseen確認集global_k8 pooled0.80923 < uniform_k8 0.82392，global_k16 0.79766 < uniform_k16 0.80732，且該集合沒有dense50+，不能宣稱密集泛化改善。資源不限時應把完整多尺度覆蓋列精度控制，content selector只能補強。— [全budget原報告](../../artifacts/experiments/localization-global-budget-1014/report.json)、[unseen報告](../../artifacts/experiments/localization-global-budget-unseen-1014/report.json)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **自適應少crop不是最高分保底**：舊full+128全覆蓋image-macro0.7321／pooled0.7001；global budget k16只有0.5950／0.5101。model-unseen確認集global_k8 pooled0.80923 < uniform_k8 0.82392，global_k16 0.79766 < uniform_k16 0.80732，且該集合沒有dense50+，不能宣稱密集泛化改善。資源不限時應把完整多尺度覆蓋列精度控制，content selector只能補強。— [全budget原報告](../../artifacts/experiments/localization-global-budget-1014/report.json)、[unseen報告](../../artifacts/experiments/localization-global-budget-unseen-1014/report.json)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "76b3182e84224b679699ebc811bd32c1b562b69d01573ccc8e4279d61f8dbcf4",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S030",
+      "url": null,
+      "path": "artifacts/experiments/localization-global-budget-unseen-1014/report.json",
+      "type": "local",
+      "reference_title": "unseen報告",
+      "full_reference": "- **自適應少crop不是最高分保底**：舊full+128全覆蓋image-macro0.7321／pooled0.7001；global budget k16只有0.5950／0.5101。model-unseen確認集global_k8 pooled0.80923 < uniform_k8 0.82392，global_k16 0.79766 < uniform_k16 0.80732，且該集合沒有dense50+，不能宣稱密集泛化改善。資源不限時應把完整多尺度覆蓋列精度控制，content selector只能補強。— [全budget原報告](../../artifacts/experiments/localization-global-budget-1014/report.json)、[unseen報告](../../artifacts/experiments/localization-global-budget-unseen-1014/report.json)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- **自適應少crop不是最高分保底**：舊full+128全覆蓋image-macro0.7321／pooled0.7001；global budget k16只有0.5950／0.5101。model-unseen確認集global_k8 pooled0.80923 < uniform_k8 0.82392，global_k16 0.79766 < uniform_k16 0.80732，且該集合沒有dense50+，不能宣稱密集泛化改善。資源不限時應把完整多尺度覆蓋列精度控制，content selector只能補強。— [全budget原報告](../../artifacts/experiments/localization-global-budget-1014/report.json)、[unseen報告](../../artifacts/experiments/localization-global-budget-unseen-1014/report.json)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "c0f2f16b672f63b758de43f8fab7be8df58affdaca272d71f6001c5f00324291",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S031",
+      "url": null,
+      "path": "artifacts/experiments/localization-geometry-ablation-1015/report.json",
+      "type": "local",
+      "reference_title": "原幾何消融",
+      "full_reference": "- 10/15 train shape gate未提升image-macro0.73113；低conf鄰域gate到0.74834，但TP8082→8026、FP446→195、FN3713→3769，收益主要刪FP且有召回成本。不能直接搬到已fine-tune高召回模型而稱加分。— [原幾何消融](../../artifacts/experiments/localization-geometry-ablation-1015/report.json)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 10/15 train shape gate未提升image-macro0.73113；低conf鄰域gate到0.74834，但TP8082→8026、FP446→195、FN3713→3769，收益主要刪FP且有召回成本。不能直接搬到已fine-tune高召回模型而稱加分。— [原幾何消融](../../artifacts/experiments/localization-geometry-ablation-1015/report.json)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "99116e3780e39634f2021a32ac0a135d0f8aa608fa9920078890387895db3161",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S032",
+      "url": null,
+      "path": "research_notes/太陽能 面板 核心分割 計畫審查/core.md",
+      "type": "local",
+      "reference_title": "本地core研究全文",
+      "full_reference": "- 舊core審查只提出GT raster→core CC→watershed三層oracle與0.97門檻，明寫未實測；目前沒有來源支持「單尺度核心＋union已達0.97」。— [本地core研究全文](../太陽能%20面板%20核心分割%20計畫審查/core.md)、[既有總審查](../../reports/太陽能%20面板%20核心分割%20計畫審查.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 舊core審查只提出GT raster→core CC→watershed三層oracle與0.97門檻，明寫未實測；目前沒有來源支持「單尺度核心＋union已達0.97」。— [本地core研究全文](../太陽能%20面板%20核心分割%20計畫審查/core.md)、[既有總審查](../../reports/太陽能%20面板%20核心分割%20計畫審查.md)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "4d470678bffc791b481eba1bfb337a8a969763df5f3002bbca59e25bdd550846",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S033",
+      "url": null,
+      "path": "reports/太陽能 面板 核心分割 計畫審查.md",
+      "type": "local",
+      "reference_title": "既有總審查",
+      "full_reference": "- 舊core審查只提出GT raster→core CC→watershed三層oracle與0.97門檻，明寫未實測；目前沒有來源支持「單尺度核心＋union已達0.97」。— [本地core研究全文](../太陽能%20面板%20核心分割%20計畫審查/core.md)、[既有總審查](../../reports/太陽能%20面板%20核心分割%20計畫審查.md)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 舊core審查只提出GT raster→core CC→watershed三層oracle與0.97門檻，明寫未實測；目前沒有來源支持「單尺度核心＋union已達0.97」。— [本地core研究全文](../太陽能%20面板%20核心分割%20計畫審查/core.md)、[既有總審查](../../reports/太陽能%20面板%20核心分割%20計畫審查.md)",
+        "- 既有research提出A純raster/fitter、B binarycores重新CC、C同一binaryseed擴張，且要求不要把GTinstanceID當seed直接帶入部署上限；採用此診斷結構可辨識量化／拓撲／分界錯誤。— [既有core審查](../../reports/太陽能%20面板%20核心分割%20計畫審查.md)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "f9575c9381792a48d94786e93b298b93a00061cc84995ac9a0d7cd52051c8284",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S034",
+      "url": "https://doi.org/10.1109/URTC68753.2025.11533109",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Bailey DOI",
+      "full_reference": "- 新近PV metadata檢索找到Nicholas Bailey（URTC2025）Context-Adaptive Instance Segmentation for Photovoltaic Panel Inspections、He等（IEEEAccess2025）Multimodal Segmentation for Photovoltaic Module Defect Detection；僅metadata，沒有完整方法／可查code／license，故**不使用其性能或方法作選模依據**。— [Bailey DOI](https://doi.org/10.1109/URTC68753.2025.11533109)、[He等DOI](https://doi.org/10.1109/ACCESS.2025.3640579)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "metadata_or_local_manifest_only",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 新近PV metadata檢索找到Nicholas Bailey（URTC2025）Context-Adaptive Instance Segmentation for Photovoltaic Panel Inspections、He等（IEEEAccess2025）Multimodal Segmentation for Photovoltaic Module Defect Detection；僅metadata，沒有完整方法／可查code／license，故**不使用其性能或方法作選模依據**。— [Bailey DOI](https://doi.org/10.1109/URTC68753.2025.11533109)、[He等DOI](https://doi.org/10.1109/ACCESS.2025.3640579)"
+      ],
+      "limitations": "僅metadata；未取得完整methods/code/license，不用性能或方法作選模證據。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S035",
+      "url": "https://doi.org/10.1109/ACCESS.2025.3640579",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "He等DOI",
+      "full_reference": "- 新近PV metadata檢索找到Nicholas Bailey（URTC2025）Context-Adaptive Instance Segmentation for Photovoltaic Panel Inspections、He等（IEEEAccess2025）Multimodal Segmentation for Photovoltaic Module Defect Detection；僅metadata，沒有完整方法／可查code／license，故**不使用其性能或方法作選模依據**。— [Bailey DOI](https://doi.org/10.1109/URTC68753.2025.11533109)、[He等DOI](https://doi.org/10.1109/ACCESS.2025.3640579)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "metadata_or_local_manifest_only",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 新近PV metadata檢索找到Nicholas Bailey（URTC2025）Context-Adaptive Instance Segmentation for Photovoltaic Panel Inspections、He等（IEEEAccess2025）Multimodal Segmentation for Photovoltaic Module Defect Detection；僅metadata，沒有完整方法／可查code／license，故**不使用其性能或方法作選模依據**。— [Bailey DOI](https://doi.org/10.1109/URTC68753.2025.11533109)、[He等DOI](https://doi.org/10.1109/ACCESS.2025.3640579)"
+      ],
+      "limitations": "僅metadata；未取得完整methods/code/license，不用性能或方法作選模證據。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S036",
+      "url": null,
+      "path": "data/split.json",
+      "type": "local",
+      "reference_title": "固定split",
+      "full_reference": "- 場景隔離、OOF門檻、whole-panel類別合併、最後epoch、目前權重與候選的具體實作已在runner／CNNscript；原fixedval反覆開發，因此不能稱未碰過獨立測試。— [固定split](../../data/split.json)、[runner](../../src/pilot_localization.py)、[進度](../../progress.md)、[凍結分類](../../src/apply_panel_cnn.py)",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "- 場景隔離、OOF門檻、whole-panel類別合併、最後epoch、目前權重與候選的具體實作已在runner／CNNscript；原fixedval反覆開發，因此不能稱未碰過獨立測試。— [固定split](../../data/split.json)、[runner](../../src/pilot_localization.py)、[進度](../../progress.md)、[凍結分類](../../src/apply_panel_cnn.py)"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S037",
+      "url": "https://github.com/Yuliang-Liu/TIoU-metric",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "作者程式",
+      "full_reference": "1. Yuliang Liu, Lianwen Jin, Zecheng Xie, Canjie Luo, Shuaitao Zhang, Lele Xie. **Tightness-Aware Evaluation Protocol for Scene Text Detection.** CVPR,2019,pp. 9612–9620. [CVF原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)；[作者程式](https://github.com/Yuliang-Liu/TIoU-metric)。本輪直接全文讀script驗Ct/Ot/matching。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md",
+        "score_and_text.md"
+      ],
+      "claims": [
+        "1. Yuliang Liu, Lianwen Jin, Zecheng Xie, Canjie Luo, Shuaitao Zhang, Lele Xie. **Tightness-Aware Evaluation Protocol for Scene Text Detection.** CVPR,2019,pp. 9612–9620. [CVF原論文](https://openaccess.thecvf.com/content_CVPR_2019/html/Liu_Tightness-Aware_Evaluation_Protocol_for_Scene_Text_Detection_CVPR_2019_paper.html)；[作者程式](https://github.com/Yuliang-Liu/TIoU-metric)。本輪直接全文讀script驗Ct/Ot/matching。",
+        "- 【原始方法，不等於競賽實作】TIoU 原論文評估完整性、compactness 與 tightness；原場景文字偵測方法不能直接證明競賽採同一個 matching 或 normal/class 聚合。[Yuliang Liu、Lianwen Jin、Zecheng Xie、Canjie Luo、Shuaitao Zhang、Lele Xie，〈Tightness-aware Evaluation Protocol for Scene Text Detection〉，CVPR 2019](https://arxiv.org/abs/1904.00813)，[作者程式](https://github.com/Yuliang-Liu/TIoU-metric)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S038",
+      "url": "https://arxiv.org/abs/2112.01527",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "4. Bowen Cheng, Ishan Misra, Alexander G. Schwing, Alexander Kirillov, Rohit Girdhar. **Masked-attention Mask Transformer for Universal Image Segmentation.** CVPR,2022. [論文](https://arxiv.org/abs/2112.01527)；[官方code](https://github.com/facebookresearch/Mask2Former)；[公開models](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)。本輪直接讀README及modelzoo。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "4. Bowen Cheng, Ishan Misra, Alexander G. Schwing, Alexander Kirillov, Rohit Girdhar. **Masked-attention Mask Transformer for Universal Image Segmentation.** CVPR,2022. [論文](https://arxiv.org/abs/2112.01527)；[官方code](https://github.com/facebookresearch/Mask2Former)；[公開models](https://github.com/facebookresearch/Mask2Former/blob/main/MODEL_ZOO.md)。本輪直接讀README及modelzoo。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S039",
+      "url": "https://github.com/MhLiao/DB",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "DBofficialcode",
+      "full_reference": "6. Minghui Liao, Zhaoyi Wan, Cong Yao, Kai Chen, Xiang Bai. **Real-time Scene Text Detection with Differentiable Binarization.** AAAI,2020. [原文](https://arxiv.org/abs/1911.08947)；[DBofficialcode](https://github.com/MhLiao/DB)。本輪abstract與labelcode直接核實。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "6. Minghui Liao, Zhaoyi Wan, Cong Yao, Kai Chen, Xiang Bai. **Real-time Scene Text Detection with Differentiable Binarization.** AAAI,2020. [原文](https://arxiv.org/abs/1911.08947)；[DBofficialcode](https://github.com/MhLiao/DB)。本輪abstract與labelcode直接核實。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S040",
+      "url": "https://arxiv.org/abs/2304.08069",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "9. Wenyu Lv et al. **DETRs Beat YOLOs on Real-time Object Detection.** CVPR,2024. [論文](https://arxiv.org/abs/2304.08069)；[官方RT-DETR/v2code](https://github.com/lyuwenyu/RT-DETR)。本輪README核實venue及公開models。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "9. Wenyu Lv et al. **DETRs Beat YOLOs on Real-time Object Detection.** CVPR,2024. [論文](https://arxiv.org/abs/2304.08069)；[官方RT-DETR/v2code](https://github.com/lyuwenyu/RT-DETR)。本輪README核實venue及公開models。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S041",
+      "url": "https://arxiv.org/abs/2510.25257",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原論文 arXiv:2510.25257",
+      "full_reference": "10. Zijun Liao, Yian Zhao, Xin Shan, Yu Yan, Chang Liu, Lei Lu, Xiangyang Ji, Jie Chen. **RT-DETRv4: Painlessly Furthering Real-Time Object Detection with Vision Foundation Models.** ECCV,2026（officialrepoacceptanceannouncement）；[官方code/config/models/teacher](https://github.com/RT-DETRs/RT-DETRv4)。[原論文 arXiv:2510.25257](https://arxiv.org/abs/2510.25257)，2025 preprint；本輪直接核官方 BibTeX 作者及repo ECCV 2026接受紀錄。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "10. Zijun Liao, Yian Zhao, Xin Shan, Yu Yan, Chang Liu, Lei Lu, Xiangyang Ji, Jie Chen. **RT-DETRv4: Painlessly Furthering Real-Time Object Detection with Vision Foundation Models.** ECCV,2026（officialrepoacceptanceannouncement）；[官方code/config/models/teacher](https://github.com/RT-DETRs/RT-DETRv4)。[原論文 arXiv:2510.25257](https://arxiv.org/abs/2510.25257)，2025 preprint；本輪直接核官方 BibTeX 作者及repo ECCV 2026接受紀錄。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S042",
+      "url": "https://arxiv.org/abs/2408.00714",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "11. Nikhila Ravi, Valentin Gabeur, Yuan-Ting Hu et al. **SAM2: Segment Anything in Images and Videos.** arXiv:2408.00714,2024. [論文](https://arxiv.org/abs/2408.00714)；[官方SAM2/2.1code/models](https://github.com/facebookresearch/sam2)。本輪README直接核prompt/training/license；不報未查venue。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "11. Nikhila Ravi, Valentin Gabeur, Yuan-Ting Hu et al. **SAM2: Segment Anything in Images and Videos.** arXiv:2408.00714,2024. [論文](https://arxiv.org/abs/2408.00714)；[官方SAM2/2.1code/models](https://github.com/facebookresearch/sam2)。本輪README直接核prompt/training/license；不報未查venue。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S043",
+      "url": "https://arxiv.org/abs/2511.16719",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "12. Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu, Didac Suris et al. **SAM3: Segment Anything with Concepts.** arXiv:2511.16719,2025. [論文](https://arxiv.org/abs/2511.16719)；[officialrepo](https://github.com/facebookresearch/sam3)；[license](https://github.com/facebookresearch/sam3/blob/main/LICENSE)；[SAM3.1March2026release](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)。本輪README/license/release直接核實；未取得gatedweights。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "geometry.md"
+      ],
+      "claims": [
+        "12. Nicolas Carion, Laura Gustafson, Yuan-Ting Hu, Shoubhik Debnath, Ronghang Hu, Didac Suris et al. **SAM3: Segment Anything with Concepts.** arXiv:2511.16719,2025. [論文](https://arxiv.org/abs/2511.16719)；[officialrepo](https://github.com/facebookresearch/sam3)；[license](https://github.com/facebookresearch/sam3/blob/main/LICENSE)；[SAM3.1March2026release](https://github.com/facebookresearch/sam3/blob/main/RELEASE_SAM3p1.md)。本輪README/license/release直接核實；未取得gatedweights。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S044",
+      "url": null,
+      "path": "research_notes/太陽能板 競賽 最高分 研究路線/score_and_text.md",
+      "type": "local",
+      "reference_title": "score_and_text.md",
+      "full_reference": "2026-10-27 原始研究筆記：score_and_text.md",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "2026-10-27 原始研究筆記：score_and_text.md"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "97d374854a556744c1fa26abbd7e4658a1b56a673632c5fc0258aa01c6704e46",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S045",
+      "url": "https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "主辦單位，〈結合少樣本學習、資料生成與多模態視覺語言模型（VLM）之太陽能板瑕疵檢測與根因分析比賽〉，AIdea 官方競賽規則，2026",
+      "full_reference": "- 【官方已驗證】`Score=0.7·F1_TIoU+0.3·F1_TEXT`，兩部分規範為 0–1；定位含 normal 與異常類別；文字評分針對已配對異常，但配對方式、多參考、漏檢／重複／未配對／空白處理、語言、encoder 與正規化全交由 kit 決定。[主辦單位，〈結合少樣本學習、資料生成與多模態視覺語言模型（VLM）之太陽能板瑕疵檢測與根因分析比賽〉，AIdea 官方競賽規則，2026](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 【官方已驗證】`Score=0.7·F1_TIoU+0.3·F1_TEXT`，兩部分規範為 0–1；定位含 normal 與異常類別；文字評分針對已配對異常，但配對方式、多參考、漏檢／重複／未配對／空白處理、語言、encoder 與正規化全交由 kit 決定。[主辦單位，〈結合少樣本學習、資料生成與多模態視覺語言模型（VLM）之太陽能板瑕疵檢測與根因分析比賽〉，AIdea 官方競賽規則，2026](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。",
+        "- 【官方已驗證】每日 3 次；Public 與 Private 共用提交紀錄，兩者都取最後有效提交。報名至 11/16；提交至 12/04 23:59:59；12/09 公佈 Private、12/09–12/16 交成果；最終名次預定 2027/01/13，均臺灣時間。外部資源允許並須揭露來源及授權；禁止人工修正測試／預測，要求系統自動輸出。[同一官方規則](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。",
+        "- 【官方已驗證】重現要求為主辦指定環境「或」Google Colaboratory，並包含訓練、推論、權重與環境資訊；不是已明定只能免費 Colab 或必須從零在單張 T4 完整訓練。未明定審查 GPU／RAM／時限與外部 API 的可用性。[官方規則](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。Google 自己說 Colab 資源及限制會浮動，不能保證免費裝置：[Google，〈Colaboratory Frequently Asked Questions〉，官方檔案，持續更新，2026-10-27 存取](https://research.google.com/colaboratory/faq.html)。",
+        "- 官方明確要求程式、權重、環境與結果可驗證，並可能調整資料集。故應freeze資料/kit版本、在乾淨runtime重放，不能依賴自己機器隱含cache。[AIdea官方規則，2026](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S046",
+      "url": "https://research.google.com/colaboratory/faq.html",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Google，〈Colaboratory Frequently Asked Questions〉，官方檔案，持續更新，2026-10-27 存取",
+      "full_reference": "- 【官方已驗證】重現要求為主辦指定環境「或」Google Colaboratory，並包含訓練、推論、權重與環境資訊；不是已明定只能免費 Colab 或必須從零在單張 T4 完整訓練。未明定審查 GPU／RAM／時限與外部 API 的可用性。[官方規則](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。Google 自己說 Colab 資源及限制會浮動，不能保證免費裝置：[Google，〈Colaboratory Frequently Asked Questions〉，官方檔案，持續更新，2026-10-27 存取](https://research.google.com/colaboratory/faq.html)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 【官方已驗證】重現要求為主辦指定環境「或」Google Colaboratory，並包含訓練、推論、權重與環境資訊；不是已明定只能免費 Colab 或必須從零在單張 T4 完整訓練。未明定審查 GPU／RAM／時限與外部 API 的可用性。[官方規則](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。Google 自己說 Colab 資源及限制會浮動，不能保證免費裝置：[Google，〈Colaboratory Frequently Asked Questions〉，官方檔案，持續更新，2026-10-27 存取](https://research.google.com/colaboratory/faq.html)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S047",
+      "url": "https://www.aidea-web.tw/topic/discuss/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "AIdea，〈競賽官方討論區〉，2026",
+      "full_reference": "- 【參賽者回報、不是官方答案】公開討論區 10/07 詢問未配對文字，10/08 與 10/10 詢問 kit 發布；10/10 一位參賽者回報 hotspot 有配對但文字顯示 0.0，並詢問門檻、rescale、reason 格式。在本次收到的討論區 HTML 中未見主辦答覆。不能由此推出「官方 BERTScore 會截斷到零」，也不能當作我們有相同問題。[AIdea，〈競賽官方討論區〉，2026](https://www.aidea-web.tw/topic/discuss/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 【參賽者回報、不是官方答案】公開討論區 10/07 詢問未配對文字，10/08 與 10/10 詢問 kit 發布；10/10 一位參賽者回報 hotspot 有配對但文字顯示 0.0，並詢問門檻、rescale、reason 格式。在本次收到的討論區 HTML 中未見主辦答覆。不能由此推出「官方 BERTScore 會截斷到零」，也不能當作我們有相同問題。[AIdea，〈競賽官方討論區〉，2026](https://www.aidea-web.tw/topic/discuss/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S048",
+      "url": "https://arxiv.org/abs/1904.00813",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Yuliang Liu、Lianwen Jin、Zecheng Xie、Canjie Luo、Shuaitao Zhang、Lele Xie，〈Tightness-aware Evaluation Protocol for Scene Text Detection〉，CVPR 2019",
+      "full_reference": "- 【原始方法，不等於競賽實作】TIoU 原論文評估完整性、compactness 與 tightness；原場景文字偵測方法不能直接證明競賽採同一個 matching 或 normal/class 聚合。[Yuliang Liu、Lianwen Jin、Zecheng Xie、Canjie Luo、Shuaitao Zhang、Lele Xie，〈Tightness-aware Evaluation Protocol for Scene Text Detection〉，CVPR 2019](https://arxiv.org/abs/1904.00813)，[作者程式](https://github.com/Yuliang-Liu/TIoU-metric)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 【原始方法，不等於競賽實作】TIoU 原論文評估完整性、compactness 與 tightness；原場景文字偵測方法不能直接證明競賽採同一個 matching 或 normal/class 聚合。[Yuliang Liu、Lianwen Jin、Zecheng Xie、Canjie Luo、Shuaitao Zhang、Lele Xie，〈Tightness-aware Evaluation Protocol for Scene Text Detection〉，CVPR 2019](https://arxiv.org/abs/1904.00813)，[作者程式](https://github.com/Yuliang-Liu/TIoU-metric)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S049",
+      "url": null,
+      "path": "artifacts/experiments/text-full-1022/report.json",
+      "type": "local",
+      "reference_title": "text-full-1022/report.json",
+      "full_reference": "- 【本地證據】最新已取回完整 530 張固定 val 主分支 macro TIoU 0.7915947，foreground 分支 0.8112681 是同一開發 val 診斷；train 781／val265、66／15 scenes。EO val 9 cracks 分佈兩場景；IR144 hotspots。新 IR 框純幾何配對143/144，沒有證據支援尚未完成的新 EO 整合。證據：[progress.md](../../progress.md)，[text-full-1022/report.json](../../artifacts/experiments/text-full-1022/report.json)。這些是本地檔案事實，沒有外部可獨立驗證 URL。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 【本地證據】最新已取回完整 530 張固定 val 主分支 macro TIoU 0.7915947，foreground 分支 0.8112681 是同一開發 val 診斷；train 781／val265、66／15 scenes。EO val 9 cracks 分佈兩場景；IR144 hotspots。新 IR 框純幾何配對143/144，沒有證據支援尚未完成的新 EO 整合。證據：[progress.md](../../progress.md)，[text-full-1022/report.json](../../artifacts/experiments/text-full-1022/report.json)。這些是本地檔案事實，沒有外部可獨立驗證 URL。",
+        "來源：[report.json](../../artifacts/experiments/text-full-1022/report.json)、[text_baseline.py](../../src/text_baseline.py)、[progress.md](../../progress.md)。均是已知正確異常類別下的條件文字分；沒有匹配、漏檢與FP處理。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "fe6217c8940efa60006dabcfd08c8fc013073e7f9414c858b5b9bb2e685e73df",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S050",
+      "url": "https://arxiv.org/abs/1904.09675",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Tianyi Zhang、Varsha Kishore、Felix Wu、Kilian Q. Weinberger、Yoav Artzi，〈BERTScore: Evaluating Text Generation with BERT〉，ICLR 2020",
+      "full_reference": "- BERTScore 用 contextual token embeddings 比對，較精確字串對照能容忍改寫；它是文字生成評估，原論文沒有驗證太陽能因果診斷。[Tianyi Zhang、Varsha Kishore、Felix Wu、Kilian Q. Weinberger、Yoav Artzi，〈BERTScore: Evaluating Text Generation with BERT〉，ICLR 2020](https://arxiv.org/abs/1904.09675)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- BERTScore 用 contextual token embeddings 比對，較精確字串對照能容忍改寫；它是文字生成評估，原論文沒有驗證太陽能因果診斷。[Tianyi Zhang、Varsha Kishore、Felix Wu、Kilian Q. Weinberger、Yoav Artzi，〈BERTScore: Evaluating Text Generation with BERT〉，ICLR 2020](https://arxiv.org/abs/1904.09675)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S051",
+      "url": "https://github.com/Tiiiger/bert_score",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Tianyi Zhang 等，〈BERTScore〉，作者官方 README／utils，持續更新，2026-10-27查證",
+      "full_reference": "- 作者程式目前預設中文 `bert-base-chinese` 第8層；mBERT cased第9層。fast與slow tokenizer可能產生不同分數，作者要求回報 configuration hash 與套件版本。[Tianyi Zhang 等，〈BERTScore〉，作者官方 README／utils，持續更新，2026-10-27查證](https://github.com/Tiiiger/bert_score)，[model/layer對應程式](https://github.com/Tiiiger/bert_score/blob/master/bert_score/utils.py)。**這些是庫的預設，不是競賽官方設定。**",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 作者程式目前預設中文 `bert-base-chinese` 第8層；mBERT cased第9層。fast與slow tokenizer可能產生不同分數，作者要求回報 configuration hash 與套件版本。[Tianyi Zhang 等，〈BERTScore〉，作者官方 README／utils，持續更新，2026-10-27查證](https://github.com/Tiiiger/bert_score)，[model/layer對應程式](https://github.com/Tiiiger/bert_score/blob/master/bert_score/utils.py)。**這些是庫的預設，不是競賽官方設定。**"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S052",
+      "url": "https://github.com/Tiiiger/bert_score/blob/master/bert_score/utils.py",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "model/layer對應程式",
+      "full_reference": "- 作者程式目前預設中文 `bert-base-chinese` 第8層；mBERT cased第9層。fast與slow tokenizer可能產生不同分數，作者要求回報 configuration hash 與套件版本。[Tianyi Zhang 等，〈BERTScore〉，作者官方 README／utils，持續更新，2026-10-27查證](https://github.com/Tiiiger/bert_score)，[model/layer對應程式](https://github.com/Tiiiger/bert_score/blob/master/bert_score/utils.py)。**這些是庫的預設，不是競賽官方設定。**",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 作者程式目前預設中文 `bert-base-chinese` 第8層；mBERT cased第9層。fast與slow tokenizer可能產生不同分數，作者要求回報 configuration hash 與套件版本。[Tianyi Zhang 等，〈BERTScore〉，作者官方 README／utils，持續更新，2026-10-27查證](https://github.com/Tiiiger/bert_score)，[model/layer對應程式](https://github.com/Tiiiger/bert_score/blob/master/bert_score/utils.py)。**這些是庫的預設，不是競賽官方設定。**"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S053",
+      "url": "https://github.com/Tiiiger/bert_score/blob/master/bert_score/scorer.py",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "作者 `scorer.py`",
+      "full_reference": "- 作者 scorer 對多參考採分項 maxima；baseline rescale為 `(score−baseline)/(1−baseline)`，程式該步未自動clip到0–1。若baseline固定且不clip，raw與rescaled候選排序一致；clip、不同scene/class或多reference聚合會改變結論。此排序性質是代數推論。[作者 `scorer.py`](https://github.com/Tiiiger/bert_score/blob/master/bert_score/scorer.py)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 作者 scorer 對多參考採分項 maxima；baseline rescale為 `(score−baseline)/(1−baseline)`，程式該步未自動clip到0–1。若baseline固定且不clip，raw與rescaled候選排序一致；clip、不同scene/class或多reference聚合會改變結論。此排序性質是代數推論。[作者 `scorer.py`](https://github.com/Tiiiger/bert_score/blob/master/bert_score/scorer.py)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S054",
+      "url": "https://aclanthology.org/2022.tacl-1.47/",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Markus Freitag、David Grangier、Qijun Tan、Bowen Liang，〈High Quality Rather than High Model Probability: Minimum Bayes Risk Decoding with Neural Metrics〉，TACL10:811–825，2022",
+      "full_reference": "- MBR可用樣本集合與神經評估指標作候選的期望品質排序，而不只取模型機率最高句；原研究在機器翻譯，不承諾中文太陽能有效。[Markus Freitag、David Grangier、Qijun Tan、Bowen Liang，〈High Quality Rather than High Model Probability: Minimum Bayes Risk Decoding with Neural Metrics〉，TACL10:811–825，2022](https://aclanthology.org/2022.tacl-1.47/)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- MBR可用樣本集合與神經評估指標作候選的期望品質排序，而不只取模型機率最高句；原研究在機器翻譯，不承諾中文太陽能有效。[Markus Freitag、David Grangier、Qijun Tan、Bowen Liang，〈High Quality Rather than High Model Probability: Minimum Bayes Risk Decoding with Neural Metrics〉，TACL10:811–825，2022](https://aclanthology.org/2022.tacl-1.47/)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S055",
+      "url": "https://arxiv.org/abs/2603.26776",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Dev Mistry、Feng Qiu、Bo Chen、Feng Liu、Can Chen、Mohammad Shahidehpour、Ren Wang，〈From Prediction to Diagnosis: Reasoning-Aware AI for Photovoltaic Defect Inspection〉，arXiv預印本2603.26776，2026",
+      "full_reference": "- REVL-PV把視覺證據連到可能機制，研究1927模組／8缺陷類，報告93%分類正確率；該值是作者自己的資料與設計，不是本競賽TEXT／整體分，也未證明簡單RGB＋IR能唯一識別原因。[Dev Mistry、Feng Qiu、Bo Chen、Feng Liu、Can Chen、Mohammad Shahidehpour、Ren Wang，〈From Prediction to Diagnosis: Reasoning-Aware AI for Photovoltaic Defect Inspection〉，arXiv預印本2603.26776，2026](https://arxiv.org/abs/2603.26776)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- REVL-PV把視覺證據連到可能機制，研究1927模組／8缺陷類，報告93%分類正確率；該值是作者自己的資料與設計，不是本競賽TEXT／整體分，也未證明簡單RGB＋IR能唯一識別原因。[Dev Mistry、Feng Qiu、Bo Chen、Feng Liu、Can Chen、Mohammad Shahidehpour、Ren Wang，〈From Prediction to Diagnosis: Reasoning-Aware AI for Photovoltaic Defect Inspection〉，arXiv預印本2603.26776，2026](https://arxiv.org/abs/2603.26776)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S056",
+      "url": "https://arxiv.org/abs/2502.13923",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Shuai Bai、Keqin Chen、Xuejing Liu、Jialin Wang、Wenbin Ge、Sibo Song、Kai Dang、Peng Wang、Shijie Wang、Jun Tang、Humen Zhong、Yuanzhi Zhu、Mingkun Yang、Zhaohai Li、Jianqiang Wan、Pengfei Wang、Wei Ding、Zheren Fu、Yiheng Xu、Jiabo Ye、Xi Zhang、Tianbao Xie、Zesen Cheng、Hang Zhang、Zhibo Yang、Haiyang Xu、Junyang Lin，〈Qwen2.5-VL Technical Report〉，arXiv預印本2502.13923，2025",
+      "full_reference": "- Qwen2.5-VL支援動態解析度、結構化輸出；官方7B模型卡標示Apache2.0。用作自架候選生成／有限原因分類具可重現路徑，太陽能效能仍須本地驗證。[Shuai Bai、Keqin Chen、Xuejing Liu、Jialin Wang、Wenbin Ge、Sibo Song、Kai Dang、Peng Wang、Shijie Wang、Jun Tang、Humen Zhong、Yuanzhi Zhu、Mingkun Yang、Zhaohai Li、Jianqiang Wan、Pengfei Wang、Wei Ding、Zheren Fu、Yiheng Xu、Jiabo Ye、Xi Zhang、Tianbao Xie、Zesen Cheng、Hang Zhang、Zhibo Yang、Haiyang Xu、Junyang Lin，〈Qwen2.5-VL Technical Report〉，arXiv預印本2502.13923，2025](https://arxiv.org/abs/2502.13923)，[Qwen團隊，〈Qwen2.5-VL-7B-Instruct〉，官方模型卡，2025](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)。各尺寸的授權需各自確認，不能把7B許可推到72B。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- Qwen2.5-VL支援動態解析度、結構化輸出；官方7B模型卡標示Apache2.0。用作自架候選生成／有限原因分類具可重現路徑，太陽能效能仍須本地驗證。[Shuai Bai、Keqin Chen、Xuejing Liu、Jialin Wang、Wenbin Ge、Sibo Song、Kai Dang、Peng Wang、Shijie Wang、Jun Tang、Humen Zhong、Yuanzhi Zhu、Mingkun Yang、Zhaohai Li、Jianqiang Wan、Pengfei Wang、Wei Ding、Zheren Fu、Yiheng Xu、Jiabo Ye、Xi Zhang、Tianbao Xie、Zesen Cheng、Hang Zhang、Zhibo Yang、Haiyang Xu、Junyang Lin，〈Qwen2.5-VL Technical Report〉，arXiv預印本2502.13923，2025](https://arxiv.org/abs/2502.13923)，[Qwen團隊，〈Qwen2.5-VL-7B-Instruct〉，官方模型卡，2025](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)。各尺寸的授權需各自確認，不能把7B許可推到72B。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S057",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Qwen團隊，〈Qwen2.5-VL-7B-Instruct〉，官方模型卡，2025",
+      "full_reference": "- Qwen2.5-VL支援動態解析度、結構化輸出；官方7B模型卡標示Apache2.0。用作自架候選生成／有限原因分類具可重現路徑，太陽能效能仍須本地驗證。[Shuai Bai、Keqin Chen、Xuejing Liu、Jialin Wang、Wenbin Ge、Sibo Song、Kai Dang、Peng Wang、Shijie Wang、Jun Tang、Humen Zhong、Yuanzhi Zhu、Mingkun Yang、Zhaohai Li、Jianqiang Wan、Pengfei Wang、Wei Ding、Zheren Fu、Yiheng Xu、Jiabo Ye、Xi Zhang、Tianbao Xie、Zesen Cheng、Hang Zhang、Zhibo Yang、Haiyang Xu、Junyang Lin，〈Qwen2.5-VL Technical Report〉，arXiv預印本2502.13923，2025](https://arxiv.org/abs/2502.13923)，[Qwen團隊，〈Qwen2.5-VL-7B-Instruct〉，官方模型卡，2025](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)。各尺寸的授權需各自確認，不能把7B許可推到72B。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- Qwen2.5-VL支援動態解析度、結構化輸出；官方7B模型卡標示Apache2.0。用作自架候選生成／有限原因分類具可重現路徑，太陽能效能仍須本地驗證。[Shuai Bai、Keqin Chen、Xuejing Liu、Jialin Wang、Wenbin Ge、Sibo Song、Kai Dang、Peng Wang、Shijie Wang、Jun Tang、Humen Zhong、Yuanzhi Zhu、Mingkun Yang、Zhaohai Li、Jianqiang Wan、Pengfei Wang、Wei Ding、Zheren Fu、Yiheng Xu、Jiabo Ye、Xi Zhang、Tianbao Xie、Zesen Cheng、Hang Zhang、Zhibo Yang、Haiyang Xu、Junyang Lin，〈Qwen2.5-VL Technical Report〉，arXiv預印本2502.13923，2025](https://arxiv.org/abs/2502.13923)，[Qwen團隊，〈Qwen2.5-VL-7B-Instruct〉，官方模型卡，2025](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct)。各尺寸的授權需各自確認，不能把7B許可推到72B。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S058",
+      "url": "https://proceedings.mlr.press/v70/guo17a.html",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，〈On Calibration of Modern Neural Networks〉，ICML/PMLR70:1321–1330，2017",
+      "full_reference": "- 校準研究指出現代神經網路可能過度自信，temperature scaling是簡單校準方法；不能把門檻0.998解讀為可靠機率。[Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，〈On Calibration of Modern Neural Networks〉，ICML/PMLR70:1321–1330，2017](https://proceedings.mlr.press/v70/guo17a.html)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- 校準研究指出現代神經網路可能過度自信，temperature scaling是簡單校準方法；不能把門檻0.998解讀為可靠機率。[Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，〈On Calibration of Modern Neural Networks〉，ICML/PMLR70:1321–1330，2017](https://proceedings.mlr.press/v70/guo17a.html)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S059",
+      "url": null,
+      "path": "src/text_baseline.py",
+      "type": "local",
+      "reference_title": "text_baseline.py",
+      "full_reference": "來源：[report.json](../../artifacts/experiments/text-full-1022/report.json)、[text_baseline.py](../../src/text_baseline.py)、[progress.md](../../progress.md)。均是已知正確異常類別下的條件文字分；沒有匹配、漏檢與FP處理。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "來源：[report.json](../../artifacts/experiments/text-full-1022/report.json)、[text_baseline.py](../../src/text_baseline.py)、[progress.md](../../progress.md)。均是已知正確異常類別下的條件文字分；沒有匹配、漏檢與FP處理。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "9561f14ea9b89d65e7c375e978301c94fda4e4d05643926dc18d4728cea07a23",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S060",
+      "url": "https://jmlr.org/papers/v11/cawley10a.html",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Gavin C. Cawley、Nicola L. C. Talbot，〈On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation〉，JMLR11(70):2079–2107，2010",
+      "full_reference": "- model-selection criterion本身也能被過擬合，其誤差規模可達到不同演算法差距；無偏CV也可能因為方差與重複選擇產生偏差。[Gavin C. Cawley、Nicola L. C. Talbot，〈On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation〉，JMLR11(70):2079–2107，2010](https://jmlr.org/papers/v11/cawley10a.html)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- model-selection criterion本身也能被過擬合，其誤差規模可達到不同演算法差距；無偏CV也可能因為方差與重複選擇產生偏差。[Gavin C. Cawley、Nicola L. C. Talbot，〈On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation〉，JMLR11(70):2079–2107，2010](https://jmlr.org/papers/v11/cawley10a.html)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S061",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "SciPy開發團隊，〈scipy.stats.bootstrap〉，官方API文件，持續更新，2026-10-27查證",
+      "full_reference": "- SciPy bootstrap提供paired與percentile／basic／BCa；選擇paired可以共享抽樣indices，但cluster unit需由研究者定義，不能把panel獨立抽樣稱scene CI。[SciPy開發團隊，〈scipy.stats.bootstrap〉，官方API文件，持續更新，2026-10-27查證](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "score_and_text.md"
+      ],
+      "claims": [
+        "- SciPy bootstrap提供paired與percentile／basic／BCa；選擇paired可以共享抽樣indices，但cluster unit需由研究者定義，不能把panel獨立抽樣稱scene CI。[SciPy開發團隊，〈scipy.stats.bootstrap〉，官方API文件，持續更新，2026-10-27查證](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S062",
+      "url": null,
+      "path": "research_notes/太陽能板 競賽 最高分 研究路線/classification_shift.md",
+      "type": "local",
+      "reference_title": "classification_shift.md",
+      "full_reference": "2026-10-27 原始研究筆記：classification_shift.md",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "2026-10-27 原始研究筆記：classification_shift.md"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "7724e57b1f019fc0fd65ce79b8c934b415c33b703929cccb90e68729d366f6c1",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S063",
+      "url": null,
+      "path": "artifacts/experiments/eo-cnn-1022/report.json",
+      "type": "local",
+      "reference_title": "本地原始報告",
+      "full_reference": "- 固定外層資料為781 train／265 val、66／15 scenes；EO全量 normal29553／crack352，val只有9 cracks。因此train有343 cracks、15082 normals。EO CNN原始OOF TP32／FP0／FN311，F1=0.1706666667、recall=0.09329446、AP=0.11003417、AUROC=0.42638184。val GT-crop F1=0.7826087、crack TIoU=0.7212424；這些是不同分布與不同指標，不是兩個可直接相減的官方分數。[本地原始報告](../../artifacts/experiments/eo-cnn-1022/report.json)、[進度](../../progress.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 固定外層資料為781 train／265 val、66／15 scenes；EO全量 normal29553／crack352，val只有9 cracks。因此train有343 cracks、15082 normals。EO CNN原始OOF TP32／FP0／FN311，F1=0.1706666667、recall=0.09329446、AP=0.11003417、AUROC=0.42638184。val GT-crop F1=0.7826087、crack TIoU=0.7212424；這些是不同分布與不同指標，不是兩個可直接相減的官方分數。[本地原始報告](../../artifacts/experiments/eo-cnn-1022/report.json)、[進度](../../progress.md)。",
+        "- 可重現欄位：report.json 的 selection.train_oof、selection.train_oof.per_scene、selection.folds[*].held_out_positive／held_out_scenes。三fold heldout正例27／5／311，heldout場景4／31／31；第三fold含scene41與42，fit不含這兩scene。scene41 TP0／FN267／TN1243；scene42 TP0／FN41／TN246；scene50 TP27／FN0／TN719。308/343=89.80% train正例集中41/42，且由同一外折共同留出。val的8/9來自scene40，另1來自scene31。這是精確JSON事實，尚不能推斷41/42標錯或40相似洩漏。[原始JSON](../../artifacts/experiments/eo-cnn-1022/report.json)。",
+        "- 原 CNN 為MobileNetV3-small，canonical128×224、6epochs×150steps、batch128、lr3e-4、25% weighted positive sampling、BN running stats frozen。更高正例抽樣不增加獨立正例域。[程式](../../src/eo_cnn_probe.py)、[固定配方](../../artifacts/experiments/eo-cnn-1022/report.json)。",
+        "- 既有train OOF CNN threshold基於GTcrop，warning明列auto-crop分布shift；新IR定位接回凍結CNN主分支macroTIoU=.7915947，foreground診斷=.8112681，不選val最高當獨立test。[EOreport](../../artifacts/experiments/eo-cnn-1022/report.json)、[進度](../../progress.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "ca424671168901c262392551efcf637176821286afac314c9456535285eaac94",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S064",
+      "url": null,
+      "path": "src/eo_cnn_probe.py",
+      "type": "local",
+      "reference_title": "程式",
+      "full_reference": "- 原 CNN 為MobileNetV3-small，canonical128×224、6epochs×150steps、batch128、lr3e-4、25% weighted positive sampling、BN running stats frozen。更高正例抽樣不增加獨立正例域。[程式](../../src/eo_cnn_probe.py)、[固定配方](../../artifacts/experiments/eo-cnn-1022/report.json)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 原 CNN 為MobileNetV3-small，canonical128×224、6epochs×150steps、batch128、lr3e-4、25% weighted positive sampling、BN running stats frozen。更高正例抽樣不增加獨立正例域。[程式](../../src/eo_cnn_probe.py)、[固定配方](../../artifacts/experiments/eo-cnn-1022/report.json)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "7bf4ac995ffecc765bff22bdd2cd1fe632b420e36d3c47380343c3d5c85ad19f",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S065",
+      "url": null,
+      "path": "configs/panel_batch_1027.json",
+      "type": "local",
+      "reference_title": "設定",
+      "full_reference": "- 28 QUEUED arms涵蓋10/25/50/75%抽樣、256×448、global+4patch、center-overlap、max/logmeanexp、gamma2 focal、batch內hardest50% normals、raw/inferno/jet。仍全使用MobileNetV3-small；沒有ConvNeXt/EfficientNet/大ViT、dense token MIL/attention、SupCon、scene平衡、native像素稽核、正常異常detector、學習式跨模態、SWA、OOF auto-crop校準。[設定](../../configs/panel_batch_1027.json)、[隊列](../../reports/批次實驗佇列_2026-10-27.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 28 QUEUED arms涵蓋10/25/50/75%抽樣、256×448、global+4patch、center-overlap、max/logmeanexp、gamma2 focal、batch內hardest50% normals、raw/inferno/jet。仍全使用MobileNetV3-small；沒有ConvNeXt/EfficientNet/大ViT、dense token MIL/attention、SupCon、scene平衡、native像素稽核、正常異常detector、學習式跨模態、SWA、OOF auto-crop校準。[設定](../../configs/panel_batch_1027.json)、[隊列](../../reports/批次實驗佇列_2026-10-27.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "ffc409b72fcd5a2a92df6a37fe589d7b811b4e91f27e041513dfc75c1b1c24d6",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S066",
+      "url": null,
+      "path": "reports/批次實驗佇列_2026-10-27.md",
+      "type": "local",
+      "reference_title": "隊列",
+      "full_reference": "- 28 QUEUED arms涵蓋10/25/50/75%抽樣、256×448、global+4patch、center-overlap、max/logmeanexp、gamma2 focal、batch內hardest50% normals、raw/inferno/jet。仍全使用MobileNetV3-small；沒有ConvNeXt/EfficientNet/大ViT、dense token MIL/attention、SupCon、scene平衡、native像素稽核、正常異常detector、學習式跨模態、SWA、OOF auto-crop校準。[設定](../../configs/panel_batch_1027.json)、[隊列](../../reports/批次實驗佇列_2026-10-27.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 28 QUEUED arms涵蓋10/25/50/75%抽樣、256×448、global+4patch、center-overlap、max/logmeanexp、gamma2 focal、batch內hardest50% normals、raw/inferno/jet。仍全使用MobileNetV3-small；沒有ConvNeXt/EfficientNet/大ViT、dense token MIL/attention、SupCon、scene平衡、native像素稽核、正常異常detector、學習式跨模態、SWA、OOF auto-crop校準。[設定](../../configs/panel_batch_1027.json)、[隊列](../../reports/批次實驗佇列_2026-10-27.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "8958381d23fc125bb8b1a3eb9379aa9e07cae93a59923ffa9dcec076ee87576b",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S067",
+      "url": null,
+      "path": "reports/追分實驗_2026-10-19.md",
+      "type": "local",
+      "reference_title": "追分報告",
+      "full_reference": "- DINOv2-small原為CLS+mean patch frozen feature、balanced logistic；EO自動框TP9、FP89；加入HOG/統計融合後crack TIoU0.154297，未勝0.155742而未採用。這排除的是既有特定特徵/線性融合配方。[追分報告](../../reports/追分實驗_2026-10-19.md)、[進度](../../progress.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- DINOv2-small原為CLS+mean patch frozen feature、balanced logistic；EO自動框TP9、FP89；加入HOG/統計融合後crack TIoU0.154297，未勝0.155742而未採用。這排除的是既有特定特徵/線性融合配方。[追分報告](../../reports/追分實驗_2026-10-19.md)、[進度](../../progress.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "738f80ecccea8a0dd16327253cde5ef7d614999ffd09183a3c7d2ff609aebbf4",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S068",
+      "url": "https://arxiv.org/abs/2201.03545",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原論文",
+      "full_reference": "- Zhuang Liu、Hanzi Mao、Chao-Yuan Wu、Christoph Feichtenhofer、Trevor Darrell、Saining Xie，A ConvNet for the 2020s，CVPR2022。ConvNeXt為現代化純ConvNet，官方提供多容量預訓練／fine-tune程式；repo MIT。不同資料集成績不能當本賽預估。[原論文](https://arxiv.org/abs/2201.03545)、[官方程式](https://github.com/facebookresearch/ConvNeXt)、[license](https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Zhuang Liu、Hanzi Mao、Chao-Yuan Wu、Christoph Feichtenhofer、Trevor Darrell、Saining Xie，A ConvNet for the 2020s，CVPR2022。ConvNeXt為現代化純ConvNet，官方提供多容量預訓練／fine-tune程式；repo MIT。不同資料集成績不能當本賽預估。[原論文](https://arxiv.org/abs/2201.03545)、[官方程式](https://github.com/facebookresearch/ConvNeXt)、[license](https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S069",
+      "url": "https://github.com/facebookresearch/ConvNeXt",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方程式",
+      "full_reference": "- Zhuang Liu、Hanzi Mao、Chao-Yuan Wu、Christoph Feichtenhofer、Trevor Darrell、Saining Xie，A ConvNet for the 2020s，CVPR2022。ConvNeXt為現代化純ConvNet，官方提供多容量預訓練／fine-tune程式；repo MIT。不同資料集成績不能當本賽預估。[原論文](https://arxiv.org/abs/2201.03545)、[官方程式](https://github.com/facebookresearch/ConvNeXt)、[license](https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Zhuang Liu、Hanzi Mao、Chao-Yuan Wu、Christoph Feichtenhofer、Trevor Darrell、Saining Xie，A ConvNet for the 2020s，CVPR2022。ConvNeXt為現代化純ConvNet，官方提供多容量預訓練／fine-tune程式；repo MIT。不同資料集成績不能當本賽預估。[原論文](https://arxiv.org/abs/2201.03545)、[官方程式](https://github.com/facebookresearch/ConvNeXt)、[license](https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S070",
+      "url": "https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "license",
+      "full_reference": "- Zhuang Liu、Hanzi Mao、Chao-Yuan Wu、Christoph Feichtenhofer、Trevor Darrell、Saining Xie，A ConvNet for the 2020s，CVPR2022。ConvNeXt為現代化純ConvNet，官方提供多容量預訓練／fine-tune程式；repo MIT。不同資料集成績不能當本賽預估。[原論文](https://arxiv.org/abs/2201.03545)、[官方程式](https://github.com/facebookresearch/ConvNeXt)、[license](https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Zhuang Liu、Hanzi Mao、Chao-Yuan Wu、Christoph Feichtenhofer、Trevor Darrell、Saining Xie，A ConvNet for the 2020s，CVPR2022。ConvNeXt為現代化純ConvNet，官方提供多容量預訓練／fine-tune程式；repo MIT。不同資料集成績不能當本賽預估。[原論文](https://arxiv.org/abs/2201.03545)、[官方程式](https://github.com/facebookresearch/ConvNeXt)、[license](https://github.com/facebookresearch/ConvNeXt/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S071",
+      "url": "https://arxiv.org/abs/2104.00298",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "原論文",
+      "full_reference": "- Mingxing Tan、Quoc V. Le，EfficientNetV2: Smaller Models and Faster Training，ICML2021，提供progressive learning／Fused-MBConv設計。torchvision官方efficientnet.py含V2-S/M/L與預訓練權重定義，應使用精確checkpoint對應normalization，不把舊MobileNet權重檔塞入新模型。[原論文](https://arxiv.org/abs/2104.00298)、[官方torchvision實作](https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py)、[作者程式](https://github.com/google/automl/tree/master/efficientnetv2)。作者repo／所選checkpoint授權須部署時另核對；本輪未下載權重。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Mingxing Tan、Quoc V. Le，EfficientNetV2: Smaller Models and Faster Training，ICML2021，提供progressive learning／Fused-MBConv設計。torchvision官方efficientnet.py含V2-S/M/L與預訓練權重定義，應使用精確checkpoint對應normalization，不把舊MobileNet權重檔塞入新模型。[原論文](https://arxiv.org/abs/2104.00298)、[官方torchvision實作](https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py)、[作者程式](https://github.com/google/automl/tree/master/efficientnetv2)。作者repo／所選checkpoint授權須部署時另核對；本輪未下載權重。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S072",
+      "url": "https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方torchvision實作",
+      "full_reference": "- Mingxing Tan、Quoc V. Le，EfficientNetV2: Smaller Models and Faster Training，ICML2021，提供progressive learning／Fused-MBConv設計。torchvision官方efficientnet.py含V2-S/M/L與預訓練權重定義，應使用精確checkpoint對應normalization，不把舊MobileNet權重檔塞入新模型。[原論文](https://arxiv.org/abs/2104.00298)、[官方torchvision實作](https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py)、[作者程式](https://github.com/google/automl/tree/master/efficientnetv2)。作者repo／所選checkpoint授權須部署時另核對；本輪未下載權重。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Mingxing Tan、Quoc V. Le，EfficientNetV2: Smaller Models and Faster Training，ICML2021，提供progressive learning／Fused-MBConv設計。torchvision官方efficientnet.py含V2-S/M/L與預訓練權重定義，應使用精確checkpoint對應normalization，不把舊MobileNet權重檔塞入新模型。[原論文](https://arxiv.org/abs/2104.00298)、[官方torchvision實作](https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py)、[作者程式](https://github.com/google/automl/tree/master/efficientnetv2)。作者repo／所選checkpoint授權須部署時另核對；本輪未下載權重。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S073",
+      "url": "https://github.com/google/automl/tree/master/efficientnetv2",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "作者程式",
+      "full_reference": "- Mingxing Tan、Quoc V. Le，EfficientNetV2: Smaller Models and Faster Training，ICML2021，提供progressive learning／Fused-MBConv設計。torchvision官方efficientnet.py含V2-S/M/L與預訓練權重定義，應使用精確checkpoint對應normalization，不把舊MobileNet權重檔塞入新模型。[原論文](https://arxiv.org/abs/2104.00298)、[官方torchvision實作](https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py)、[作者程式](https://github.com/google/automl/tree/master/efficientnetv2)。作者repo／所選checkpoint授權須部署時另核對；本輪未下載權重。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Mingxing Tan、Quoc V. Le，EfficientNetV2: Smaller Models and Faster Training，ICML2021，提供progressive learning／Fused-MBConv設計。torchvision官方efficientnet.py含V2-S/M/L與預訓練權重定義，應使用精確checkpoint對應normalization，不把舊MobileNet權重檔塞入新模型。[原論文](https://arxiv.org/abs/2104.00298)、[官方torchvision實作](https://github.com/pytorch/vision/blob/main/torchvision/models/efficientnet.py)、[作者程式](https://github.com/google/automl/tree/master/efficientnetv2)。作者repo／所選checkpoint授權須部署時另核對；本輪未下載權重。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S074",
+      "url": "https://arxiv.org/abs/2304.07193",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Maxime Oquab等，DINOv2: Learning Robust Visual Features without Supervision，2023技術報告/TMLR2024；official S/B/L/g與register版本、patch14。一般DINOv2 code/model為Apache2.0；新XRay-DINO有獨立非商用研究license，不能混稱全部Apache。[論文](https://arxiv.org/abs/2304.07193)、[官方repo](https://github.com/facebookresearch/dinov2)、[license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Maxime Oquab等，DINOv2: Learning Robust Visual Features without Supervision，2023技術報告/TMLR2024；official S/B/L/g與register版本、patch14。一般DINOv2 code/model為Apache2.0；新XRay-DINO有獨立非商用研究license，不能混稱全部Apache。[論文](https://arxiv.org/abs/2304.07193)、[官方repo](https://github.com/facebookresearch/dinov2)、[license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S075",
+      "url": "https://github.com/facebookresearch/dinov2",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方repo",
+      "full_reference": "- Maxime Oquab等，DINOv2: Learning Robust Visual Features without Supervision，2023技術報告/TMLR2024；official S/B/L/g與register版本、patch14。一般DINOv2 code/model為Apache2.0；新XRay-DINO有獨立非商用研究license，不能混稱全部Apache。[論文](https://arxiv.org/abs/2304.07193)、[官方repo](https://github.com/facebookresearch/dinov2)、[license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Maxime Oquab等，DINOv2: Learning Robust Visual Features without Supervision，2023技術報告/TMLR2024；official S/B/L/g與register版本、patch14。一般DINOv2 code/model為Apache2.0；新XRay-DINO有獨立非商用研究license，不能混稱全部Apache。[論文](https://arxiv.org/abs/2304.07193)、[官方repo](https://github.com/facebookresearch/dinov2)、[license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S076",
+      "url": "https://github.com/facebookresearch/dinov2/blob/main/LICENSE",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "license",
+      "full_reference": "- Maxime Oquab等，DINOv2: Learning Robust Visual Features without Supervision，2023技術報告/TMLR2024；official S/B/L/g與register版本、patch14。一般DINOv2 code/model為Apache2.0；新XRay-DINO有獨立非商用研究license，不能混稱全部Apache。[論文](https://arxiv.org/abs/2304.07193)、[官方repo](https://github.com/facebookresearch/dinov2)、[license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Maxime Oquab等，DINOv2: Learning Robust Visual Features without Supervision，2023技術報告/TMLR2024；official S/B/L/g與register版本、patch14。一般DINOv2 code/model為Apache2.0；新XRay-DINO有獨立非商用研究license，不能混稱全部Apache。[論文](https://arxiv.org/abs/2304.07193)、[官方repo](https://github.com/facebookresearch/dinov2)、[license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S077",
+      "url": "https://arxiv.org/abs/2508.10104",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Oriane Siméoni等，DINOv3，2025 arXiv2508.10104：Gram anchoring改善long-training dense feature退化；官方提供ViT-S21M/B86M/L300M/H+840M/7B6716M、ConvNeXt-T29M/S50M/B89M/L198M、SAT-493M衛星ViT-L/7B。2026-06官方FINO分支提供metadata-guided adaptation與FMoW參考，並非尚不存在的模型。[論文](https://arxiv.org/abs/2508.10104)、[官方README](https://github.com/facebookresearch/dinov3)、[模型表](https://github.com/facebookresearch/dinov3#pretrained-models)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Oriane Siméoni等，DINOv3，2025 arXiv2508.10104：Gram anchoring改善long-training dense feature退化；官方提供ViT-S21M/B86M/L300M/H+840M/7B6716M、ConvNeXt-T29M/S50M/B89M/L198M、SAT-493M衛星ViT-L/7B。2026-06官方FINO分支提供metadata-guided adaptation與FMoW參考，並非尚不存在的模型。[論文](https://arxiv.org/abs/2508.10104)、[官方README](https://github.com/facebookresearch/dinov3)、[模型表](https://github.com/facebookresearch/dinov3#pretrained-models)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S078",
+      "url": "https://github.com/facebookresearch/dinov3",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "官方README",
+      "full_reference": "- Oriane Siméoni等，DINOv3，2025 arXiv2508.10104：Gram anchoring改善long-training dense feature退化；官方提供ViT-S21M/B86M/L300M/H+840M/7B6716M、ConvNeXt-T29M/S50M/B89M/L198M、SAT-493M衛星ViT-L/7B。2026-06官方FINO分支提供metadata-guided adaptation與FMoW參考，並非尚不存在的模型。[論文](https://arxiv.org/abs/2508.10104)、[官方README](https://github.com/facebookresearch/dinov3)、[模型表](https://github.com/facebookresearch/dinov3#pretrained-models)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Oriane Siméoni等，DINOv3，2025 arXiv2508.10104：Gram anchoring改善long-training dense feature退化；官方提供ViT-S21M/B86M/L300M/H+840M/7B6716M、ConvNeXt-T29M/S50M/B89M/L198M、SAT-493M衛星ViT-L/7B。2026-06官方FINO分支提供metadata-guided adaptation與FMoW參考，並非尚不存在的模型。[論文](https://arxiv.org/abs/2508.10104)、[官方README](https://github.com/facebookresearch/dinov3)、[模型表](https://github.com/facebookresearch/dinov3#pretrained-models)。",
+        "- DINOv3 code/weights為自訂DINOv3 License，更新2025-08-19，包含使用／修改／分發及研究致謝條款；不是Apache2.0，也不能僅因有gate就說非商用。權重依官方accept-access流程；本輪只查文件，沒有申請權限、改key或下載權重。官方Hub backbone loading只要求PyTorch；完整train額外requirements獨立核對，timm≥1.0.20/transformers≥4.56.0支援由官方README確認。[license](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)、[官方README](https://github.com/facebookresearch/dinov3)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S079",
+      "url": "https://github.com/facebookresearch/dinov3#pretrained-models",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "模型表",
+      "full_reference": "- Oriane Siméoni等，DINOv3，2025 arXiv2508.10104：Gram anchoring改善long-training dense feature退化；官方提供ViT-S21M/B86M/L300M/H+840M/7B6716M、ConvNeXt-T29M/S50M/B89M/L198M、SAT-493M衛星ViT-L/7B。2026-06官方FINO分支提供metadata-guided adaptation與FMoW參考，並非尚不存在的模型。[論文](https://arxiv.org/abs/2508.10104)、[官方README](https://github.com/facebookresearch/dinov3)、[模型表](https://github.com/facebookresearch/dinov3#pretrained-models)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Oriane Siméoni等，DINOv3，2025 arXiv2508.10104：Gram anchoring改善long-training dense feature退化；官方提供ViT-S21M/B86M/L300M/H+840M/7B6716M、ConvNeXt-T29M/S50M/B89M/L198M、SAT-493M衛星ViT-L/7B。2026-06官方FINO分支提供metadata-guided adaptation與FMoW參考，並非尚不存在的模型。[論文](https://arxiv.org/abs/2508.10104)、[官方README](https://github.com/facebookresearch/dinov3)、[模型表](https://github.com/facebookresearch/dinov3#pretrained-models)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S080",
+      "url": "https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "license",
+      "full_reference": "- DINOv3 code/weights為自訂DINOv3 License，更新2025-08-19，包含使用／修改／分發及研究致謝條款；不是Apache2.0，也不能僅因有gate就說非商用。權重依官方accept-access流程；本輪只查文件，沒有申請權限、改key或下載權重。官方Hub backbone loading只要求PyTorch；完整train額外requirements獨立核對，timm≥1.0.20/transformers≥4.56.0支援由官方README確認。[license](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)、[官方README](https://github.com/facebookresearch/dinov3)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- DINOv3 code/weights為自訂DINOv3 License，更新2025-08-19，包含使用／修改／分發及研究致謝條款；不是Apache2.0，也不能僅因有gate就說非商用。權重依官方accept-access流程；本輪只查文件，沒有申請權限、改key或下載權重。官方Hub backbone loading只要求PyTorch；完整train額外requirements獨立核對，timm≥1.0.20/transformers≥4.56.0支援由官方README確認。[license](https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md)、[官方README](https://github.com/facebookresearch/dinov3)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S081",
+      "url": "https://arxiv.org/abs/1802.04712",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Maximilian Ilse、Jakub M. Tomczak、Max Welling，Attention-based Deep Multiple Instance Learning，ICML2018：bag-only labels、permutation-invariant attention pooling符合整板標籤；官方小範例是LeNet/MNIST、PyTorch0.3.1／Python2.7，須移植聚合公式到現行模型，不整包老環境硬裝。Attention顯示instance貢獻，不等於像素GT。[論文](https://arxiv.org/abs/1802.04712)、[作者程式](https://github.com/AMLab-Amsterdam/AttentionDeepMIL)。license本輪未驗證，先照論文獨立實作公式，不直接複製未核准程式。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Maximilian Ilse、Jakub M. Tomczak、Max Welling，Attention-based Deep Multiple Instance Learning，ICML2018：bag-only labels、permutation-invariant attention pooling符合整板標籤；官方小範例是LeNet/MNIST、PyTorch0.3.1／Python2.7，須移植聚合公式到現行模型，不整包老環境硬裝。Attention顯示instance貢獻，不等於像素GT。[論文](https://arxiv.org/abs/1802.04712)、[作者程式](https://github.com/AMLab-Amsterdam/AttentionDeepMIL)。license本輪未驗證，先照論文獨立實作公式，不直接複製未核准程式。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S082",
+      "url": "https://github.com/AMLab-Amsterdam/AttentionDeepMIL",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "作者程式",
+      "full_reference": "- Maximilian Ilse、Jakub M. Tomczak、Max Welling，Attention-based Deep Multiple Instance Learning，ICML2018：bag-only labels、permutation-invariant attention pooling符合整板標籤；官方小範例是LeNet/MNIST、PyTorch0.3.1／Python2.7，須移植聚合公式到現行模型，不整包老環境硬裝。Attention顯示instance貢獻，不等於像素GT。[論文](https://arxiv.org/abs/1802.04712)、[作者程式](https://github.com/AMLab-Amsterdam/AttentionDeepMIL)。license本輪未驗證，先照論文獨立實作公式，不直接複製未核准程式。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "README_verified_license_unverified",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Maximilian Ilse、Jakub M. Tomczak、Max Welling，Attention-based Deep Multiple Instance Learning，ICML2018：bag-only labels、permutation-invariant attention pooling符合整板標籤；官方小範例是LeNet/MNIST、PyTorch0.3.1／Python2.7，須移植聚合公式到現行模型，不整包老環境硬裝。Attention顯示instance貢獻，不等於像素GT。[論文](https://arxiv.org/abs/1802.04712)、[作者程式](https://github.com/AMLab-Amsterdam/AttentionDeepMIL)。license本輪未驗證，先照論文獨立實作公式，不直接複製未核准程式。"
+      ],
+      "limitations": "原小範例為舊LeNet/MNIST與舊環境；license本輪未驗證，先按論文公式獨立實作，不複製未核授權code。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S083",
+      "url": "https://arxiv.org/abs/2004.11362",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Prannay Khosla、Piotr Teterwak、Chen Wang、Aaron Sarna、Yonglong Tian、Phillip Isola、Aaron Maschinot、Ce Liu、Dilip Krishnan，Supervised Contrastive Learning，NeurIPS2020：以有監督正負對學representation，可對比BCE；此文沒有證明稀有PV裂痕必然提升。[論文](https://arxiv.org/abs/2004.11362)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Prannay Khosla、Piotr Teterwak、Chen Wang、Aaron Sarna、Yonglong Tian、Phillip Isola、Aaron Maschinot、Ce Liu、Dilip Krishnan，Supervised Contrastive Learning，NeurIPS2020：以有監督正負對學representation，可對比BCE；此文沒有證明稀有PV裂痕必然提升。[論文](https://arxiv.org/abs/2004.11362)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S084",
+      "url": "https://arxiv.org/abs/1803.05407",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "SWA",
+      "full_reference": "- Pavel Izmailov、Dmitrii Podoprikhin、Timur Garipov、Dmitry Vetrov、Andrew Gordon Wilson，Averaging Weights Leads to Wider Optima and Better Generalization，UAI2018：SWA對同一訓練軌跡取權重平均；Julius Adebayo、Justin Gilmer、Michael Muelly、Ian Goodfellow、Moritz Hardt、Been Kim，Sanity Checks for Saliency Maps，NeurIPS2018：視覺漂亮不是解釋正確的證據。[SWA](https://arxiv.org/abs/1803.05407)、[saliency sanity](https://arxiv.org/abs/1810.03292)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Pavel Izmailov、Dmitrii Podoprikhin、Timur Garipov、Dmitry Vetrov、Andrew Gordon Wilson，Averaging Weights Leads to Wider Optima and Better Generalization，UAI2018：SWA對同一訓練軌跡取權重平均；Julius Adebayo、Justin Gilmer、Michael Muelly、Ian Goodfellow、Moritz Hardt、Been Kim，Sanity Checks for Saliency Maps，NeurIPS2018：視覺漂亮不是解釋正確的證據。[SWA](https://arxiv.org/abs/1803.05407)、[saliency sanity](https://arxiv.org/abs/1810.03292)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S085",
+      "url": "https://arxiv.org/abs/1810.03292",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "saliency sanity",
+      "full_reference": "- Pavel Izmailov、Dmitrii Podoprikhin、Timur Garipov、Dmitry Vetrov、Andrew Gordon Wilson，Averaging Weights Leads to Wider Optima and Better Generalization，UAI2018：SWA對同一訓練軌跡取權重平均；Julius Adebayo、Justin Gilmer、Michael Muelly、Ian Goodfellow、Moritz Hardt、Been Kim，Sanity Checks for Saliency Maps，NeurIPS2018：視覺漂亮不是解釋正確的證據。[SWA](https://arxiv.org/abs/1803.05407)、[saliency sanity](https://arxiv.org/abs/1810.03292)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Pavel Izmailov、Dmitrii Podoprikhin、Timur Garipov、Dmitry Vetrov、Andrew Gordon Wilson，Averaging Weights Leads to Wider Optima and Better Generalization，UAI2018：SWA對同一訓練軌跡取權重平均；Julius Adebayo、Justin Gilmer、Michael Muelly、Ian Goodfellow、Moritz Hardt、Been Kim，Sanity Checks for Saliency Maps，NeurIPS2018：視覺漂亮不是解釋正確的證據。[SWA](https://arxiv.org/abs/1803.05407)、[saliency sanity](https://arxiv.org/abs/1810.03292)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S086",
+      "url": null,
+      "path": "artifacts/experiments/ir-cnn-1022/report.json",
+      "type": "local",
+      "reference_title": "IR模型報告",
+      "full_reference": "- IR全資料normal26257/hotspot444；固定val144hotspots；原IR CNN OOF F1=.8860294、threshold=.9984987974（train-only），GTcrop valF1=.7848101，舊auto框TIoU=.3937152；新IR定位候選配合凍結CNN使hotspotTIoU=.8104833。classification vsgeometry缺口已部分修復，不能重複宣稱舊漏61個仍是現況。[進度](../../progress.md)、[IR模型報告](../../artifacts/experiments/ir-cnn-1022/report.json)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- IR全資料normal26257/hotspot444；固定val144hotspots；原IR CNN OOF F1=.8860294、threshold=.9984987974（train-only），GTcrop valF1=.7848101，舊auto框TIoU=.3937152；新IR定位候選配合凍結CNN使hotspotTIoU=.8104833。classification vsgeometry缺口已部分修復，不能重複宣稱舊漏61個仍是現況。[進度](../../progress.md)、[IR模型報告](../../artifacts/experiments/ir-cnn-1022/report.json)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "081448aca15aa98dc0190e59a5d237c25d0d2515487f5bc8fd74f7ae1b92e2d7",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S087",
+      "url": null,
+      "path": "reports/PSEUDOCOLOR_HOTSPOT_VALIDATION_2026-10-15.md",
+      "type": "local",
+      "reference_title": "既有驗證",
+      "full_reference": "- 2026-10-15相同11794有效GT panels/144hotspots：原gray AUC .9951/AP.5343、固定threshold F1 .0994、FP28；pseudo brightness F1 .2141/FP1049；inversion .2554/FP785；inversion+trainCDF .2790/FP701。CDF reference只train，仍約25倍FP；syntheticInferno/JPEGQ90的高AUC不是部署證據。[既有驗證](../../reports/PSEUDOCOLOR_HOTSPOT_VALIDATION_2026-10-15.md)、[原始資料](../../artifacts/experiments/pseudocolor-hotspot-1015/report.json)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 2026-10-15相同11794有效GT panels/144hotspots：原gray AUC .9951/AP.5343、固定threshold F1 .0994、FP28；pseudo brightness F1 .2141/FP1049；inversion .2554/FP785；inversion+trainCDF .2790/FP701。CDF reference只train，仍約25倍FP；syntheticInferno/JPEGQ90的高AUC不是部署證據。[既有驗證](../../reports/PSEUDOCOLOR_HOTSPOT_VALIDATION_2026-10-15.md)、[原始資料](../../artifacts/experiments/pseudocolor-hotspot-1015/report.json)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "5a0f26c8268e7808e4be588aeab52ada357ef1897bc753057a6c49588411980b",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S088",
+      "url": null,
+      "path": "artifacts/experiments/pseudocolor-hotspot-1015/report.json",
+      "type": "local",
+      "reference_title": "原始資料",
+      "full_reference": "- 2026-10-15相同11794有效GT panels/144hotspots：原gray AUC .9951/AP.5343、固定threshold F1 .0994、FP28；pseudo brightness F1 .2141/FP1049；inversion .2554/FP785；inversion+trainCDF .2790/FP701。CDF reference只train，仍約25倍FP；syntheticInferno/JPEGQ90的高AUC不是部署證據。[既有驗證](../../reports/PSEUDOCOLOR_HOTSPOT_VALIDATION_2026-10-15.md)、[原始資料](../../artifacts/experiments/pseudocolor-hotspot-1015/report.json)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 2026-10-15相同11794有效GT panels/144hotspots：原gray AUC .9951/AP.5343、固定threshold F1 .0994、FP28；pseudo brightness F1 .2141/FP1049；inversion .2554/FP785；inversion+trainCDF .2790/FP701。CDF reference只train，仍約25倍FP；syntheticInferno/JPEGQ90的高AUC不是部署證據。[既有驗證](../../reports/PSEUDOCOLOR_HOTSPOT_VALIDATION_2026-10-15.md)、[原始資料](../../artifacts/experiments/pseudocolor-hotspot-1015/report.json)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "0e5530cde8f80656a59b6b4a12c1dee6a68c8c707fd80490ce4ceb134191564f",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S089",
+      "url": null,
+      "path": "reports/太陽能 熱像 鄰域比較 方法.md",
+      "type": "local",
+      "reference_title": "原報告",
+      "full_reference": "- 現有鄰域研究已規劃M0板內、M1兩鄰、M2 6/12鄰、M3可比鄰板：不能用GT normal挑健康peers、不能每板minmax抹掉整板相對亮度；至少4peers才report MAD-z。這些是現有研究方案，不是已驗證增益。[原報告](../../reports/太陽能 熱像 鄰域比較 方法.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 現有鄰域研究已規劃M0板內、M1兩鄰、M2 6/12鄰、M3可比鄰板：不能用GT normal挑健康peers、不能每板minmax抹掉整板相對亮度；至少4peers才report MAD-z。這些是現有研究方案，不是已驗證增益。[原報告](../../reports/太陽能 熱像 鄰域比較 方法.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "4786e122ecf41a2faf888fbe6ab90908f97f020c6f210ad50bfcdfcfffb3b37e",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S090",
+      "url": "https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "FLIR官方手冊",
+      "full_reference": "- FLIR原廠文件確認palette、level/span與histogram equalization改變顯示；溫度量測須radiometric資料。僅8-bit/RGB、即使JPEG，不足判無／有radiometric metadata。[FLIR官方手冊](https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html)、[FLIRhistogram display](https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/)。這兩URL本輪沿用已查證本地研究，未重新全頁HTTP抽查，明示來源層級。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "prior_research_or_partial_reverification",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- FLIR原廠文件確認palette、level/span與histogram equalization改變顯示；溫度量測須radiometric資料。僅8-bit/RGB、即使JPEG，不足判無／有radiometric metadata。[FLIR官方手冊](https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html)、[FLIRhistogram display](https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/)。這兩URL本輪沿用已查證本地研究，未重新全頁HTTP抽查，明示來源層級。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S091",
+      "url": "https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "FLIRhistogram display",
+      "full_reference": "- FLIR原廠文件確認palette、level/span與histogram equalization改變顯示；溫度量測須radiometric資料。僅8-bit/RGB、即使JPEG，不足判無／有radiometric metadata。[FLIR官方手冊](https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html)、[FLIRhistogram display](https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/)。這兩URL本輪沿用已查證本地研究，未重新全頁HTTP抽查，明示來源層級。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "prior_research_or_partial_reverification",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- FLIR原廠文件確認palette、level/span與histogram equalization改變顯示；溫度量測須radiometric資料。僅8-bit/RGB、即使JPEG，不足判無／有radiometric metadata。[FLIR官方手冊](https://support.flir.com/docdownload/assets/web/4jau/en-us/T506155.xml.html)、[FLIRhistogram display](https://www.flir.com/en-asia/support-center/instruments2/what-happens-when-i-select-histogram-equalization-as-the-image-presentation-in-flir-tools/)。這兩URL本輪沿用已查證本地研究，未重新全頁HTTP抽查，明示來源層級。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S092",
+      "url": "https://arxiv.org/html/2112.02922",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "全文",
+      "full_reference": "- Lukas Bommes、Mathis Hoffmann、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Andreas Maier、Ian Marius Peters，Anomaly Detection in IR Images of PV Modules using Supervised Contrastive Learning，Progress in Photovoltaics30(6),2022, DOI10.1002/pip.3518。原文直接HTTP全文核對：ResNet34+SupCon+kNN，四資料集九source-target配對AUROC73.3–96.6%，2.92million IR images；低severity小hotspot/hotdiode較易錯。該方法實際不做active target adaptation，依source學較不domain-specific表示；不能因文中說UDA便當作「用test更新參數」範例。[全文](https://arxiv.org/html/2112.02922)、[期刊](https://onlinelibrary.wiley.com/doi/10.1002/pip.3518)。作者PV-Anomaly-Detection猜測URL404，沒有可核實officialclassifier repo，不列它為可用code；可用SupCon一般實作自行重現。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Lukas Bommes、Mathis Hoffmann、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Andreas Maier、Ian Marius Peters，Anomaly Detection in IR Images of PV Modules using Supervised Contrastive Learning，Progress in Photovoltaics30(6),2022, DOI10.1002/pip.3518。原文直接HTTP全文核對：ResNet34+SupCon+kNN，四資料集九source-target配對AUROC73.3–96.6%，2.92million IR images；低severity小hotspot/hotdiode較易錯。該方法實際不做active target adaptation，依source學較不domain-specific表示；不能因文中說UDA便當作「用test更新參數」範例。[全文](https://arxiv.org/html/2112.02922)、[期刊](https://onlinelibrary.wiley.com/doi/10.1002/pip.3518)。作者PV-Anomaly-Detection猜測URL404，沒有可核實officialclassifier repo，不列它為可用code；可用SupCon一般實作自行重現。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S093",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1002/pip.3518",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "期刊",
+      "full_reference": "- Lukas Bommes、Mathis Hoffmann、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Andreas Maier、Ian Marius Peters，Anomaly Detection in IR Images of PV Modules using Supervised Contrastive Learning，Progress in Photovoltaics30(6),2022, DOI10.1002/pip.3518。原文直接HTTP全文核對：ResNet34+SupCon+kNN，四資料集九source-target配對AUROC73.3–96.6%，2.92million IR images；低severity小hotspot/hotdiode較易錯。該方法實際不做active target adaptation，依source學較不domain-specific表示；不能因文中說UDA便當作「用test更新參數」範例。[全文](https://arxiv.org/html/2112.02922)、[期刊](https://onlinelibrary.wiley.com/doi/10.1002/pip.3518)。作者PV-Anomaly-Detection猜測URL404，沒有可核實officialclassifier repo，不列它為可用code；可用SupCon一般實作自行重現。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Lukas Bommes、Mathis Hoffmann、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Andreas Maier、Ian Marius Peters，Anomaly Detection in IR Images of PV Modules using Supervised Contrastive Learning，Progress in Photovoltaics30(6),2022, DOI10.1002/pip.3518。原文直接HTTP全文核對：ResNet34+SupCon+kNN，四資料集九source-target配對AUROC73.3–96.6%，2.92million IR images；低severity小hotspot/hotdiode較易錯。該方法實際不做active target adaptation，依source學較不domain-specific表示；不能因文中說UDA便當作「用test更新參數」範例。[全文](https://arxiv.org/html/2112.02922)、[期刊](https://onlinelibrary.wiley.com/doi/10.1002/pip.3518)。作者PV-Anomaly-Detection猜測URL404，沒有可核實officialclassifier repo，不列它為可用code；可用SupCon一般實作自行重現。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S094",
+      "url": "https://arxiv.org/abs/2204.02733",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Lukas Bommes、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Ian Marius Peters，Georeferencing of Photovoltaic Modules from Aerial Infrared Videos using Structure-from-Motion，2022 arXiv2204.02733：multi-view extraction/plant-context，原工作已由PV-Hawk開源。Tmax-鄰板median需要真溫度，單張competitiondisplay不能複現其16bit/多影像條件。[論文](https://arxiv.org/abs/2204.02733)、[officialtool](https://github.com/LukasBommes/PV-Hawk)。工具README主branch/license路徑本輪未完整驗證，不對其授權做結論。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Lukas Bommes、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Ian Marius Peters，Georeferencing of Photovoltaic Modules from Aerial Infrared Videos using Structure-from-Motion，2022 arXiv2204.02733：multi-view extraction/plant-context，原工作已由PV-Hawk開源。Tmax-鄰板median需要真溫度，單張competitiondisplay不能複現其16bit/多影像條件。[論文](https://arxiv.org/abs/2204.02733)、[officialtool](https://github.com/LukasBommes/PV-Hawk)。工具README主branch/license路徑本輪未完整驗證，不對其授權做結論。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S095",
+      "url": "https://github.com/LukasBommes/PV-Hawk",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "officialtool",
+      "full_reference": "- Lukas Bommes、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Ian Marius Peters，Georeferencing of Photovoltaic Modules from Aerial Infrared Videos using Structure-from-Motion，2022 arXiv2204.02733：multi-view extraction/plant-context，原工作已由PV-Hawk開源。Tmax-鄰板median需要真溫度，單張competitiondisplay不能複現其16bit/多影像條件。[論文](https://arxiv.org/abs/2204.02733)、[officialtool](https://github.com/LukasBommes/PV-Hawk)。工具README主branch/license路徑本輪未完整驗證，不對其授權做結論。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "prior_research_or_partial_reverification",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Lukas Bommes、Claudia Buerhop-Lutz、Tobias Pickel、Jens Hauch、Christoph Brabec、Ian Marius Peters，Georeferencing of Photovoltaic Modules from Aerial Infrared Videos using Structure-from-Motion，2022 arXiv2204.02733：multi-view extraction/plant-context，原工作已由PV-Hawk開源。Tmax-鄰板median需要真溫度，單張competitiondisplay不能複現其16bit/多影像條件。[論文](https://arxiv.org/abs/2204.02733)、[officialtool](https://github.com/LukasBommes/PV-Hawk)。工具README主branch/license路徑本輪未完整驗證，不對其授權做結論。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S096",
+      "url": "https://arxiv.org/abs/2106.08265",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "PatchCore論文",
+      "full_reference": "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S097",
+      "url": "https://github.com/amazon-science/patchcore-inspection",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "officialcode",
+      "full_reference": "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S098",
+      "url": "https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "license",
+      "full_reference": "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S099",
+      "url": "https://arxiv.org/abs/2011.08785",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "PaDiM",
+      "full_reference": "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Karsten Roth、Latha Pemula、Joaquin Zepeda、Bernhard Schölkopf、Thomas Brox、Peter Gehler，Towards Total Recall in Industrial Anomaly Detection，CVPR2022：PatchCore用nominal pretrainedpatch memory bank，官方codeApache2.0。Thomas Defard、Aleksandr Setkov、Angélique Loesch、Romaric Audigier，PaDiM: a Patch Distribution Modeling Framework for Anomaly Detection and Localization，ICPR2020/2021：patch embedding multivariateGaussian one-class 正常模型，原論文有non-aligned評估。[PatchCore論文](https://arxiv.org/abs/2106.08265)、[officialcode](https://github.com/amazon-science/patchcore-inspection)、[license](https://github.com/amazon-science/patchcore-inspection/blob/main/LICENSE)、[PaDiM](https://arxiv.org/abs/2011.08785)。PaDiM官方repo本輪未核實，不能以第三方說成official。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S100",
+      "url": "https://arxiv.org/abs/2303.14535",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Kilian Batzner、Lars Heckler、Rebecca König，EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies，WACV2024：lightweight teacher-student+globalautoencoder、normaltrain；officialcodeApache2.0，預訓練teacher與ImageNetnormal-loss等資源需核對。paper 2ms/600fps是其硬體與industrial設定，與本賽crop pipeline無關。[論文](https://arxiv.org/abs/2303.14535)、[officialcode](https://github.com/nelson1425/EfficientAD)、[license](https://github.com/nelson1425/EfficientAD/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Kilian Batzner、Lars Heckler、Rebecca König，EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies，WACV2024：lightweight teacher-student+globalautoencoder、normaltrain；officialcodeApache2.0，預訓練teacher與ImageNetnormal-loss等資源需核對。paper 2ms/600fps是其硬體與industrial設定，與本賽crop pipeline無關。[論文](https://arxiv.org/abs/2303.14535)、[officialcode](https://github.com/nelson1425/EfficientAD)、[license](https://github.com/nelson1425/EfficientAD/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S101",
+      "url": "https://github.com/nelson1425/EfficientAD",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "officialcode",
+      "full_reference": "- Kilian Batzner、Lars Heckler、Rebecca König，EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies，WACV2024：lightweight teacher-student+globalautoencoder、normaltrain；officialcodeApache2.0，預訓練teacher與ImageNetnormal-loss等資源需核對。paper 2ms/600fps是其硬體與industrial設定，與本賽crop pipeline無關。[論文](https://arxiv.org/abs/2303.14535)、[officialcode](https://github.com/nelson1425/EfficientAD)、[license](https://github.com/nelson1425/EfficientAD/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Kilian Batzner、Lars Heckler、Rebecca König，EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies，WACV2024：lightweight teacher-student+globalautoencoder、normaltrain；officialcodeApache2.0，預訓練teacher與ImageNetnormal-loss等資源需核對。paper 2ms/600fps是其硬體與industrial設定，與本賽crop pipeline無關。[論文](https://arxiv.org/abs/2303.14535)、[officialcode](https://github.com/nelson1425/EfficientAD)、[license](https://github.com/nelson1425/EfficientAD/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S102",
+      "url": "https://github.com/nelson1425/EfficientAD/blob/main/LICENSE",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "license",
+      "full_reference": "- Kilian Batzner、Lars Heckler、Rebecca König，EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies，WACV2024：lightweight teacher-student+globalautoencoder、normaltrain；officialcodeApache2.0，預訓練teacher與ImageNetnormal-loss等資源需核對。paper 2ms/600fps是其硬體與industrial設定，與本賽crop pipeline無關。[論文](https://arxiv.org/abs/2303.14535)、[officialcode](https://github.com/nelson1425/EfficientAD)、[license](https://github.com/nelson1425/EfficientAD/blob/main/LICENSE)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Kilian Batzner、Lars Heckler、Rebecca König，EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies，WACV2024：lightweight teacher-student+globalautoencoder、normaltrain；officialcodeApache2.0，預訓練teacher與ImageNetnormal-loss等資源需核對。paper 2ms/600fps是其硬體與industrial設定，與本賽crop pipeline無關。[論文](https://arxiv.org/abs/2303.14535)、[officialcode](https://github.com/nelson1425/EfficientAD)、[license](https://github.com/nelson1425/EfficientAD/blob/main/LICENSE)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S103",
+      "url": null,
+      "path": "docs/IR_TRANSFER.md",
+      "type": "local",
+      "reference_title": "原始IRtransfer",
+      "full_reference": "- 既有GT-oracle粗EO/IR轉移：1016可評對（排除30非凸）、304對panelcount相同；rawcoords完全未命中；image-size／unionbbox粗對齊val最多1/9crack與80–143FP，即使GTIRhotspot與GT EO完美candidate仍不可靠。排除粗座標轉移，未排除精確配準後的contextfusion。[原始IRtransfer](../../docs/IR_TRANSFER.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "local_anchor_cited",
+      "verification_basis": "本地報告／原始碼／資料路徑；claim來源見cited_in。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- 既有GT-oracle粗EO/IR轉移：1016可評對（排除30非凸）、304對panelcount相同；rawcoords完全未命中；image-size／unionbbox粗對齊val最多1/9crack與80–143FP，即使GTIRhotspot與GT EO完美candidate仍不可靠。排除粗座標轉移，未排除精確配準後的contextfusion。[原始IRtransfer](../../docs/IR_TRANSFER.md)。"
+      ],
+      "limitations": "本地指標口徑不可替代官方kit。",
+      "local_sha256_at_snapshot": "07eae0beae5dcb1b4a57199bccfeee37d7efac1974a1fbd92a9801fd4ba540da",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S104",
+      "url": "https://arxiv.org/abs/1706.04599",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "calibration",
+      "full_reference": "- Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，On Calibration of Modern Neural Networks，ICML2017：深網概率可失准、temperature scaling可簡單改善校準；不保證未知newdomain或newprior。Dequan Wang、Evan Shelhamer、Shaoteng Liu、Bruno Olshausen、Trevor Darrell，Tent: Fully Test-time Adaptation by Entropy Minimization，ICLR2021：testbatch估normalizationstats和channel-affine、降低entropy，原設定corruption/domainadaptation。[calibration](https://arxiv.org/abs/1706.04599)、[Tent](https://arxiv.org/abs/2006.10726)、[officialTentcode](https://github.com/DequanWang/tent)。本輪原論文abstract核對；code/license未完整拉取不推定。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，On Calibration of Modern Neural Networks，ICML2017：深網概率可失准、temperature scaling可簡單改善校準；不保證未知newdomain或newprior。Dequan Wang、Evan Shelhamer、Shaoteng Liu、Bruno Olshausen、Trevor Darrell，Tent: Fully Test-time Adaptation by Entropy Minimization，ICLR2021：testbatch估normalizationstats和channel-affine、降低entropy，原設定corruption/domainadaptation。[calibration](https://arxiv.org/abs/1706.04599)、[Tent](https://arxiv.org/abs/2006.10726)、[officialTentcode](https://github.com/DequanWang/tent)。本輪原論文abstract核對；code/license未完整拉取不推定。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S105",
+      "url": "https://arxiv.org/abs/2006.10726",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "Tent",
+      "full_reference": "- Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，On Calibration of Modern Neural Networks，ICML2017：深網概率可失准、temperature scaling可簡單改善校準；不保證未知newdomain或newprior。Dequan Wang、Evan Shelhamer、Shaoteng Liu、Bruno Olshausen、Trevor Darrell，Tent: Fully Test-time Adaptation by Entropy Minimization，ICLR2021：testbatch估normalizationstats和channel-affine、降低entropy，原設定corruption/domainadaptation。[calibration](https://arxiv.org/abs/1706.04599)、[Tent](https://arxiv.org/abs/2006.10726)、[officialTentcode](https://github.com/DequanWang/tent)。本輪原論文abstract核對；code/license未完整拉取不推定。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，On Calibration of Modern Neural Networks，ICML2017：深網概率可失准、temperature scaling可簡單改善校準；不保證未知newdomain或newprior。Dequan Wang、Evan Shelhamer、Shaoteng Liu、Bruno Olshausen、Trevor Darrell，Tent: Fully Test-time Adaptation by Entropy Minimization，ICLR2021：testbatch估normalizationstats和channel-affine、降低entropy，原設定corruption/domainadaptation。[calibration](https://arxiv.org/abs/1706.04599)、[Tent](https://arxiv.org/abs/2006.10726)、[officialTentcode](https://github.com/DequanWang/tent)。本輪原論文abstract核對；code/license未完整拉取不推定。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S106",
+      "url": "https://github.com/DequanWang/tent",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "officialTentcode",
+      "full_reference": "- Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，On Calibration of Modern Neural Networks，ICML2017：深網概率可失准、temperature scaling可簡單改善校準；不保證未知newdomain或newprior。Dequan Wang、Evan Shelhamer、Shaoteng Liu、Bruno Olshausen、Trevor Darrell，Tent: Fully Test-time Adaptation by Entropy Minimization，ICLR2021：testbatch估normalizationstats和channel-affine、降低entropy，原設定corruption/domainadaptation。[calibration](https://arxiv.org/abs/1706.04599)、[Tent](https://arxiv.org/abs/2006.10726)、[officialTentcode](https://github.com/DequanWang/tent)。本輪原論文abstract核對；code/license未完整拉取不推定。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "linked_official_code_not_fully_verified",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Chuan Guo、Geoff Pleiss、Yu Sun、Kilian Q. Weinberger，On Calibration of Modern Neural Networks，ICML2017：深網概率可失准、temperature scaling可簡單改善校準；不保證未知newdomain或newprior。Dequan Wang、Evan Shelhamer、Shaoteng Liu、Bruno Olshausen、Trevor Darrell，Tent: Fully Test-time Adaptation by Entropy Minimization，ICLR2021：testbatch估normalizationstats和channel-affine、降低entropy，原設定corruption/domainadaptation。[calibration](https://arxiv.org/abs/1706.04599)、[Tent](https://arxiv.org/abs/2006.10726)、[officialTentcode](https://github.com/DequanWang/tent)。本輪原論文abstract核對；code/license未完整拉取不推定。"
+      ],
+      "limitations": "原論文abstract已核；此code/license本輪未完整拉取，部署前verify。test fit需要競賽規則釐清。",
+      "confidence": "limited_to_stated_verification_scope"
+    },
+    {
+      "id": "S107",
+      "url": "https://arxiv.org/abs/2606.05107",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "論文",
+      "full_reference": "- Elouan Gardès、Seung Eun Yi、Kartik Ahuja、Théo Moutakanni、Huy V. Vo、Piotr Bojanowski、Wolfgang M. Pernice、Loïc Landrieu、Camille Couprie，Who Needs Labels? Adapting Vision Foundation Models With the Metadata You Already Have，2026 arXiv2606.05107：FINO self-supervised+metadata guides，FMoW subregion auxiliary/year adversarialGRL、SIGReg與gradientnormequalization；official所有描述metadata實驗起始LVD ViT-L/16、two-stagefrozen/ramp。其成功是科學域probe，不是本PV識別證明。sceneID和defect集中，直接adversarial去scene可能移除真正defect信號。[論文](https://arxiv.org/abs/2606.05107)、[officialFINObranch](https://github.com/facebookresearch/dinov3/tree/FINO)、[metadata合同](https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Elouan Gardès、Seung Eun Yi、Kartik Ahuja、Théo Moutakanni、Huy V. Vo、Piotr Bojanowski、Wolfgang M. Pernice、Loïc Landrieu、Camille Couprie，Who Needs Labels? Adapting Vision Foundation Models With the Metadata You Already Have，2026 arXiv2606.05107：FINO self-supervised+metadata guides，FMoW subregion auxiliary/year adversarialGRL、SIGReg與gradientnormequalization；official所有描述metadata實驗起始LVD ViT-L/16、two-stagefrozen/ramp。其成功是科學域probe，不是本PV識別證明。sceneID和defect集中，直接adversarial去scene可能移除真正defect信號。[論文](https://arxiv.org/abs/2606.05107)、[officialFINObranch](https://github.com/facebookresearch/dinov3/tree/FINO)、[metadata合同](https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S108",
+      "url": "https://github.com/facebookresearch/dinov3/tree/FINO",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "officialFINObranch",
+      "full_reference": "- Elouan Gardès、Seung Eun Yi、Kartik Ahuja、Théo Moutakanni、Huy V. Vo、Piotr Bojanowski、Wolfgang M. Pernice、Loïc Landrieu、Camille Couprie，Who Needs Labels? Adapting Vision Foundation Models With the Metadata You Already Have，2026 arXiv2606.05107：FINO self-supervised+metadata guides，FMoW subregion auxiliary/year adversarialGRL、SIGReg與gradientnormequalization；official所有描述metadata實驗起始LVD ViT-L/16、two-stagefrozen/ramp。其成功是科學域probe，不是本PV識別證明。sceneID和defect集中，直接adversarial去scene可能移除真正defect信號。[論文](https://arxiv.org/abs/2606.05107)、[officialFINObranch](https://github.com/facebookresearch/dinov3/tree/FINO)、[metadata合同](https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Elouan Gardès、Seung Eun Yi、Kartik Ahuja、Théo Moutakanni、Huy V. Vo、Piotr Bojanowski、Wolfgang M. Pernice、Loïc Landrieu、Camille Couprie，Who Needs Labels? Adapting Vision Foundation Models With the Metadata You Already Have，2026 arXiv2606.05107：FINO self-supervised+metadata guides，FMoW subregion auxiliary/year adversarialGRL、SIGReg與gradientnormequalization；official所有描述metadata實驗起始LVD ViT-L/16、two-stagefrozen/ramp。其成功是科學域probe，不是本PV識別證明。sceneID和defect集中，直接adversarial去scene可能移除真正defect信號。[論文](https://arxiv.org/abs/2606.05107)、[officialFINObranch](https://github.com/facebookresearch/dinov3/tree/FINO)、[metadata合同](https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S109",
+      "url": "https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md",
+      "path": null,
+      "type": "primary_external",
+      "reference_title": "metadata合同",
+      "full_reference": "- Elouan Gardès、Seung Eun Yi、Kartik Ahuja、Théo Moutakanni、Huy V. Vo、Piotr Bojanowski、Wolfgang M. Pernice、Loïc Landrieu、Camille Couprie，Who Needs Labels? Adapting Vision Foundation Models With the Metadata You Already Have，2026 arXiv2606.05107：FINO self-supervised+metadata guides，FMoW subregion auxiliary/year adversarialGRL、SIGReg與gradientnormequalization；official所有描述metadata實驗起始LVD ViT-L/16、two-stagefrozen/ramp。其成功是科學域probe，不是本PV識別證明。sceneID和defect集中，直接adversarial去scene可能移除真正defect信號。[論文](https://arxiv.org/abs/2606.05107)、[officialFINObranch](https://github.com/facebookresearch/dinov3/tree/FINO)、[metadata合同](https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md)。",
+      "publication_date": null,
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "verified_in_research_notes",
+      "verification_basis": "依本輪研究者筆記的原始來源查證紀錄；綜合寫作者未再次網路查證。",
+      "cited_in": [
+        "classification_shift.md"
+      ],
+      "claims": [
+        "- Elouan Gardès、Seung Eun Yi、Kartik Ahuja、Théo Moutakanni、Huy V. Vo、Piotr Bojanowski、Wolfgang M. Pernice、Loïc Landrieu、Camille Couprie，Who Needs Labels? Adapting Vision Foundation Models With the Metadata You Already Have，2026 arXiv2606.05107：FINO self-supervised+metadata guides，FMoW subregion auxiliary/year adversarialGRL、SIGReg與gradientnormequalization；official所有描述metadata實驗起始LVD ViT-L/16、two-stagefrozen/ramp。其成功是科學域probe，不是本PV識別證明。sceneID和defect集中，直接adversarial去scene可能移除真正defect信號。[論文](https://arxiv.org/abs/2606.05107)、[officialFINObranch](https://github.com/facebookresearch/dinov3/tree/FINO)、[metadata合同](https://github.com/facebookresearch/dinov3/blob/FINO/dinov3/train/metadata_utils/README.md)。"
+      ],
+      "limitations": "外部方法的benchmark不等於本賽效能；權重／資料授權須按具體revision核對。",
+      "confidence": "high_for_claims_directly_verified_in_notes_effect_on_this_competition_unmeasured"
+    },
+    {
+      "id": "S110",
+      "url": null,
+      "path": "artifacts/experiments/integrated-1022/new_IR_old_EO.json",
+      "type": "local",
+      "reference_title": "新IR定位＋舊EO幾何＋凍結雙CNN完整530張val原始評估",
+      "full_reference": "本專案。new_IR_old_EO.json。2026-10-22。固定530張／15 scene群，EO_and_IR_classifiers.all；Approximate class-aware TIoU，非官方競賽分數，未評文字。2026-10-27直接解析JSON核對。",
+      "publication_date": "2026-10-22",
+      "access_or_audit_date": "2026-10-27",
+      "verification_status": "direct_local_JSON_verified",
+      "verification_basis": "直接解析arms.EO_and_IR_classifiers.all及input_sha256；此檔才是.7915947 baseline的primary artifact，full-pipeline-1022/dual_cnn_combined.json為先前.6277516。",
+      "cited_in": [
+        "reports/太陽能板 競賽 最高分 研究路線.md",
+        "HIGH_SCORE_PLAN.md",
+        "research_manifest.json"
+      ],
+      "claims": [
+        "530固定val／15 scene groups；所有arm相同polygons，門檻由train-scene OOF固定。",
+        "arms.EO_and_IR_classifiers.all.macro_F1 = 0.7915947381565437",
+        "solar_panel F1 = 0.8430585292855945",
+        "crack F1 = 0.7212423683850049",
+        "hotspot F1 = 0.8104833167990316"
+      ],
+      "exact_JSON_pointer": "/arms/EO_and_IR_classifiers/all",
+      "verified_values": {
+        "per_class": {
+          "solar_panel": {
+            "R": 0.7858639495491505,
+            "P": 0.9092317215087121,
+            "F1": 0.8430585292855945,
+            "n_gt": 26122,
+            "n_dt": 23620
+          },
+          "crack": {
+            "R": 0.8796697825747082,
+            "P": 0.611171207627189,
+            "F1": 0.7212423683850049,
+            "n_gt": 9,
+            "n_dt": 13
+          },
+          "hotspot": {
+            "R": 0.724920995402369,
+            "P": 0.9189464328214053,
+            "F1": 0.8104833167990316,
+            "n_gt": 144,
+            "n_dt": 123
+          }
+        },
+        "micro": {
+          "R": 0.7855620834064329,
+          "P": 0.9091189130734116,
+          "F1": 0.8428363201116889
+        },
+        "macro_F1": 0.7915947381565437
+      },
+      "limitations": "開發val已歷史檢視；class-aware approximate TIoU非官方score，text未評。GT-assisted arm僅診斷不能部署，不能視作已證明數學上界。",
+      "local_sha256_at_snapshot": "171fd4ff7ce7a06c6876792a7abcb829fd6329144c3f6f0fb2b1c1c5720cc6ee",
+      "confidence": "high_for_exact_local_JSON_values_official_gain_unverified"
+    }
+  ],
+  "source_types_note": "110項來源包含paper/code/model/docs/license/local artifacts，不是110篇論文。"
+}
