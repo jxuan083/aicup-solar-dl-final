@@ -1,0 +1,81 @@
+{
+  "detail": {
+    "workload_id": "wl_01m5y4kk968f5kh59p13rqpj6v",
+    "name": "pl-solar-ablation-offline-1027",
+    "kind": "box",
+    "backend_id": "job-e65fea169b0a-20261027073614",
+    "status": "PENDING",
+    "status_raw": "Pending",
+    "status_unverified": false,
+    "ready_status": "",
+    "managed": true,
+    "gpu": "nvidia.com/h100:1",
+    "note": "",
+    "endpoint": "",
+    "created_by": "leo83068",
+    "created_at": "2026-10-27T07:36:13Z",
+    "ttl_seconds": 7200,
+    "ttl_expires_at": "2026-10-27T09:36:14.454Z",
+    "stopped_by": "",
+    "bundle_id": "public-api/g-01a03d5c-f4e2-7b5c-9c09-88a389f03b6a/bnd-d76a6dbe5bfb47c1",
+    "outputs_id": "",
+    "queue_position": 0,
+    "queue_expires_at": null,
+    "priority": 0
+  },
+  "diagnosis": {
+    "details": [
+      {
+        "count": 4,
+        "last_seen": "2026-10-27T07:38:40Z",
+        "message": "MountVolume.MountDevice failed for volume \"pv-s3-s3-pvc-system-1793086574-ghqu-1793086574\" : rpc error: code = Unknown desc = Timeout waiting for mount",
+        "reason": "FailedMount",
+        "translated": "storage mount is failing"
+      }
+    ],
+    "state": "degraded",
+    "summary": "storage mount is failing"
+  },
+  "id": "job-e65fea169b0a-20261027073614",
+  "kind": "box",
+  "name": "pl-solar-ablation-offline-1027",
+  "runtime": {
+    "instances": [
+      {
+        "name": "job-e65fea169b0a-20261027073614-8785ff9b5-mfwl7",
+        "node": "node19",
+        "ready": "0/1",
+        "restarts": 0,
+        "started_at": "2026-10-27T07:36:14Z",
+        "status": "ContainerCreating"
+      }
+    ],
+    "replicas": {
+      "desired": 1,
+      "ready": 0
+    },
+    "restarts": 0
+  },
+  "spec": {
+    "image": "pytorch",
+    "mounts": [
+      {
+        "id": "public-api/g-01a03d5c-f4e2-7b5c-9c09-88a389f03b6a/bnd-d76a6dbe5bfb47c1",
+        "path": "/workspace",
+        "type": "bundle"
+      }
+    ],
+    "region": "sea03",
+    "resources": {
+      "cpu": 10,
+      "gpu_num": 1,
+      "gpu_type": "nvidia.com/h100",
+      "memory": 200
+    },
+    "source": "registry",
+    "ttl_seconds": 7200,
+    "working_dir": "/workspace"
+  },
+  "status": "PENDING",
+  "status_raw": "Pending"
+}

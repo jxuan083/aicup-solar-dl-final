@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-27",
+  "timezone": "Asia/Taipei",
+  "first_box": "pl-solar-ablation-1027",
+  "cuda_smoke": "NVIDIA H100; torch 2.13.0a0+8145d630e8.nv26.06; matrix multiply completed",
+  "pypi_connect": "curl timeout at 10 seconds; IPv4 retry timeout at 5 seconds",
+  "shell_channel_transfer": "48 MiB chunks only partially written; remote write failed",
+  "push": "platform upload completed; container curl download did not complete; destination empty",
+  "offline_box": "pl-solar-ablation-offline-1027",
+  "offline_bundle_uploaded_mib": 671.63,
+  "offline_mount": "Repeated FailedMount on node19; RUNNING wait timed out",
+  "training_arms_executed": 0,
+  "cleanup": "Both task-owned boxes deleted; final workload list empty; no volume deletion",
+  "results": "No new scores; no winner selected"
+}

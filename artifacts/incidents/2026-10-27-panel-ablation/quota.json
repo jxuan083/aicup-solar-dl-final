@@ -1,0 +1,22 @@
+{
+  "quota": {
+    "usage_scene": "card",
+    "allocation": {
+      "nvidia.com/h100": 1
+    },
+    "usage": {
+      "nvidia.com/h100": 1
+    }
+  },
+  "types": {
+    "gpuTypes": {
+      "nvidia": [
+        "nvidia.com/h100"
+      ]
+    },
+    "gpu_num": {
+      "nvidia.com/h100": 8
+    },
+    "mig_instance": null
+  }
+}

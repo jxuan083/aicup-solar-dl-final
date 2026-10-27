@@ -1,0 +1,23 @@
+{
+  "quota": {
+    "volume_count": 1,
+    "allocated_gb": 0
+  },
+  "volumes": {
+    "total": 1,
+    "list": [
+      {
+        "name": "zb-sharedata-pvc",
+        "status": "Bound",
+        "size": "0 GB",
+        "storage_class": "zb-sc",
+        "type": "spectrumscale.csi.ibm.com",
+        "created_at": "2026-10-15T13:15:40Z",
+        "allow_expansion": false,
+        "allow_delete": false
+      }
+    ],
+    "page": 1,
+    "page_size": 20
+  }
+}

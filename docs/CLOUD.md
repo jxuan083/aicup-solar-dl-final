@@ -1,3 +1,9 @@
+## 最新狀態（2026-10-27，優先於下方歷史）
+
+H100 allocation 已恢復為 1；首個實驗容器通過真 CUDA，但 node19 連外至 PyPI 逾時。大型 shell-channel cp 部分寫入失敗，push 雲端下載未完成。離線 671.63 MiB bundle 上傳成功後，新容器 node19 反覆 FailedMount／Timeout waiting for mount，無法 RUNNING。兩個本次容器均已釋放，現在沒有背景 GPU 作業，八組抽樣／局部放大訓練均未執行。
+
+目前 volume list 僅共享 zb-sharedata-pvc；未刪共享磁碟或購買額度。離線打包、恢復入口與事件快照見 [2026-10-27 實驗紀錄](../reports/抽樣與局部放大實驗_2026-10-27.md)。需要平台修復連線／bundle 掛載；既有使用者算力授權仍有效。
+
 ## 最新異常（2026-10-22 16:09 Taipei 後）
 
 單卡恢復box已STOPPED；同一租戶API回報GPU allocation空、volume清單0，讀取helper報PVC not found。**目前沒有已驗證的H100作業持續執行**；最新結果無法從雲端取得。不可把下方歷史的Bound／RUNNING當現況。四份模型、原始資料與已完成報告仍有本機副本；原因與是否可恢復雲端磁碟待平台確認，未執行磁碟刪除。使用者已再租，CLI尚未見新配額。
