@@ -5,7 +5,7 @@ experiment changes classification only; supplied automatic polygons stay fixed.
 """
 import argparse
 from collections import Counter
-import os
+import math
 from pathlib import Path
 import random
 import time
@@ -62,7 +62,18 @@ class CropDataset:
         return torch.from_numpy(np.array(self.crops[i], copy=True)), float(self.labels[i]) if self.labels is not None else 0.
 
 
-def normalized(x, augment=False):
+def palette_rgb(x, palette):
+    """Synthetic color-map stress test; RGB intensity is not calibrated temperature."""
+    if palette not in ('inferno', 'jet'):
+        raise ValueError('Unknown synthetic palette')
+    lut = cv2.applyColorMap(np.arange(256, dtype=np.uint8)[:, None],
+                           cv2.COLORMAP_INFERNO if palette == 'inferno' else cv2.COLORMAP_JET)
+    lut = x.new_tensor(lut[:, 0, ::-1].copy()).div_(255)
+    intensity = (x.mean(dim=1)*255).round().long().clamp_(0, 255)
+    return lut[intensity].permute(0, 3, 1, 2)
+
+
+def normalized(x, augment=False, augmentation='standard', palette=None):
     import torch
     x = x.cuda(non_blocking=True).float().div_(255)
     if augment:
@@ -72,6 +83,16 @@ def normalized(x, augment=False):
         x = torch.where(vertical, x.flip(-2), x)
         brightness = .85 + .3*torch.rand((len(x), 1, 1, 1), device='cuda')
         x = (x*brightness).clamp_(0, 1)
+        if augmentation == 'thermal-palette':
+            choice = torch.rand((len(x), 1, 1, 1), device='cuda')
+            # Half raw RGB, a quarter inferno, a quarter jet. No test data used.
+            raw = x
+            x = torch.where(choice < .25, palette_rgb(raw, 'inferno'), x)
+            x = torch.where((choice >= .25) & (choice < .5), palette_rgb(raw, 'jet'), x)
+        elif augmentation != 'standard':
+            raise ValueError('Unknown augmentation')
+    if palette is not None:
+        x = palette_rgb(x, palette)
     mean = x.new_tensor([.485, .456, .406])[None, :, None, None]
     std = x.new_tensor([.229, .224, .225])[None, :, None, None]
     return (x-mean)/std
@@ -87,18 +108,51 @@ def sampling_weights(labels, positive_sampling):
                     (1-positive_sampling)/counts[0])
 
 
-def panel_logits(model, x, view_mode='full'):
+def crop_size_for(view_mode):
+    if view_mode == 'full':
+        return (128, 224)
+    if view_mode in ('highres', 'global-local', 'global-local-overlap'):
+        return (256, 448)
+    raise ValueError('Unknown view mode')
+
+
+def panel_logits(model, x, view_mode='full', pooling='max'):
     """Weakly supervised MIL: only the panel bag has a label, never each tile."""
     import torch
-    if view_mode == 'full':
+    if pooling not in ('max', 'logmeanexp'):
+        raise ValueError('Unknown pooling')
+    crop_size_for(view_mode)
+    if view_mode in ('full', 'highres'):
         return model(x).flatten()
-    if view_mode != 'global-local' or tuple(x.shape[-2:]) != (448, 256):
+    if tuple(x.shape[-2:]) != (448, 256):
         raise ValueError('Global-local requires a 256x448 rectified panel')
     global_view = torch.nn.functional.interpolate(x, size=(224, 128), mode='bilinear', align_corners=False)
     views = [global_view] + [x[:, :, y:y+224, z:z+128] for y in (0, 224) for z in (0, 128)]
-    # A single suspicious view can make a panel positive. BCE is applied only
-    # after bag pooling; the four local views never receive positive tile labels.
-    return model(torch.cat(views)).reshape(5, len(x)).amax(dim=0)
+    if view_mode == 'global-local-overlap':
+        views.append(x[:, :, 112:336, 64:192])
+    logits = model(torch.cat(views)).reshape(len(views), len(x))
+    # A panel-level loss is applied after pooling; no positive tile labels.
+    if pooling == 'max':
+        return logits.amax(dim=0)
+    return torch.logsumexp(logits.float(), dim=0)-math.log(len(views))
+
+
+def panel_loss(logits, targets, kind='bce'):
+    import torch
+    loss = torch.nn.functional.binary_cross_entropy_with_logits(logits.float(), targets.float(), reduction='none')
+    if kind == 'bce':
+        return loss.mean()
+    if kind == 'focal':
+        pt = torch.exp(-loss)
+        return (loss*(1-pt).square()).mean()  # gamma=2, no extra class alpha
+    if kind == 'hard-negative':
+        positive, negative = loss[targets == 1], loss[targets == 0]
+        if not len(negative):
+            return loss.mean()
+        hard = negative.topk(max(1, math.ceil(len(negative)*.5))).values
+        # Retain original class mass; focus the normal loss on its hardest half.
+        return (positive.sum()+hard.mean()*len(negative))/len(loss)
+    raise ValueError('Unknown panel loss')
 
 
 def fit(crops, labels, indices, args, tag):
@@ -129,8 +183,8 @@ def fit(crops, labels, indices, args, tag):
         for x, target in loader:
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast('cuda', dtype=torch.bfloat16):
-                output = panel_logits(model, normalized(x, augment=True), args.view_mode)
-                loss = torch.nn.functional.binary_cross_entropy_with_logits(output, target.cuda().float())
+                output = panel_logits(model, normalized(x, augment=True, augmentation=args.augmentation), args.view_mode, args.pooling)
+                loss = panel_loss(output, target.cuda().float(), args.loss)
             if not torch.isfinite(loss):
                 raise RuntimeError('Non-finite training loss')
             loss.backward(); optimizer.step()
@@ -142,7 +196,7 @@ def fit(crops, labels, indices, args, tag):
     return model, history
 
 
-def predict(model, crops, indices, batch_size, view_mode='full'):
+def predict(model, crops, indices, batch_size, view_mode='full', pooling='max', palette=None):
     import torch
     from torch.utils.data import DataLoader
     loader = DataLoader(CropDataset(crops, indices), batch_size=batch_size, num_workers=2, pin_memory=True)
@@ -151,7 +205,7 @@ def predict(model, crops, indices, batch_size, view_mode='full'):
     with torch.inference_mode():
         for x, _ in loader:
             with torch.autocast('cuda', dtype=torch.bfloat16):
-                score = panel_logits(model, normalized(x), view_mode).float().sigmoid()
+                score = panel_logits(model, normalized(x, palette=palette), view_mode, pooling).float().sigmoid()
             result.append(score.cpu().numpy())
     return np.concatenate(result)
 
@@ -170,11 +224,19 @@ def main():
     parser.add_argument('--steps-per-epoch', type=int, default=150)
     parser.add_argument('--batch-size', type=int, default=128)
     parser.add_argument('--positive-sampling', type=float, default=.25)
-    parser.add_argument('--view-mode', choices=['full', 'global-local'], default='full')
+    parser.add_argument('--view-mode', choices=['full', 'highres', 'global-local', 'global-local-overlap'], default='full')
+    parser.add_argument('--pooling', choices=['max', 'logmeanexp'], default='max')
+    parser.add_argument('--loss', choices=['bce', 'focal', 'hard-negative'], default='bce')
+    parser.add_argument('--augmentation', choices=['standard', 'thermal-palette'], default='standard')
+    parser.add_argument('--palette-diagnostics', action='store_true')
     args = parser.parse_args()
+    if args.modality != 'IR' and (args.augmentation == 'thermal-palette' or args.palette_diagnostics):
+        parser.error('Thermal palette settings are IR-only')
+    if args.view_mode in ('full', 'highres') and args.pooling != 'max':
+        parser.error('Multiple-view pooling requires a global-local view mode')
     if not 0 < args.positive_sampling < 1:
         parser.error('Positive sampling must be between zero and one')
-    crop_size = (128, 224) if args.view_mode == 'full' else (256, 448)
+    crop_size = crop_size_for(args.view_mode)
     modality = args.modality
     defect = {'EO': 'crack', 'IR': 'hotspot'}[modality]
     if min(args.epochs, args.steps_per_epoch, args.batch_size) < 1:
@@ -201,9 +263,12 @@ def main():
         y = np.asarray([int(train_objects[f][i]['label'] == defect) for f, i in rows])
         groups = np.asarray([str(split['groups'][f]) for f, _ in rows])
         oof = np.full(len(y), np.nan); folds = []
+        oof_palettes = {name: np.full(len(y), np.nan) for name in ('inferno', 'jet')} if args.palette_diagnostics else {}
         for n, (fit_ids, hold_ids) in enumerate(scene_folds(y, groups)):
             model, history = fit(crops, y, fit_ids, args, f'fold{n+1}')
-            oof[hold_ids] = predict(model, crops, hold_ids, args.batch_size, args.view_mode)
+            oof[hold_ids] = predict(model, crops, hold_ids, args.batch_size, args.view_mode, args.pooling)
+            for name, scores in oof_palettes.items():
+                scores[hold_ids] = predict(model, crops, hold_ids, args.batch_size, args.view_mode, args.pooling, palette=name)
             folds.append({'fit_scenes': sorted(set(groups[fit_ids])), 'held_out_scenes': sorted(set(groups[hold_ids])),
                           'held_out_positive': int(y[hold_ids].sum()), 'history': history})
             del model; torch.cuda.empty_cache()
@@ -215,9 +280,15 @@ def main():
                      'fixed_recipe': {'epochs': args.epochs, 'steps_per_epoch': args.steps_per_epoch,
                                       'batch_size': args.batch_size, 'lr': .0003, 'positive_sampling': args.positive_sampling,
                                       'seed': SEED, 'crop': f'{crop_size[0]}x{crop_size[1]} canonical', 'view_mode': args.view_mode,
-                                      'pooling': 'max of global plus four local logits' if args.view_mode == 'global-local' else 'single view', 'batchnorm': 'frozen running stats'}}
+                                      'pooling': args.pooling, 'loss': args.loss, 'augmentation': args.augmentation,
+                                      'focal_gamma': 2 if args.loss == 'focal' else None,
+                                      'hard_negative_fraction': .5 if args.loss == 'hard-negative' else None,
+                                      'palette_diagnostics': args.palette_diagnostics, 'batchnorm': 'frozen running stats'}}
+        selection['synthetic_palette_oof'] = {name: classification_metrics(y, scores, threshold, groups)
+                                              for name, scores in oof_palettes.items()}
         write(args.out/'selection.json', selection)
-        np.savez_compressed(args.out/'oof_scores.npz', scores=oof, labels=y, groups=groups)
+        np.savez_compressed(args.out/'oof_scores.npz', scores=oof, labels=y, groups=groups,
+                            **{f'palette_{name}': scores for name, scores in oof_palettes.items()})
         model, history = fit(crops, y, np.arange(len(y)), args, 'final')
         torch.save({'state_dict': model.cpu().state_dict(), 'threshold': threshold,
                     'identity': identity, 'recipe': selection['fixed_recipe']}, args.out/'model.pt')
@@ -226,10 +297,14 @@ def main():
         val_crops, val_rows = build_crops(val_objects, source/'image', args.out/'val_crops.npy', size=crop_size)
         val_y = np.asarray([int(val_objects[f][i]['label'] == defect) for f, i in val_rows])
         val_groups = np.asarray([str(split['groups'][f]) for f, _ in val_rows])
-        val_scores = predict(model, val_crops, np.arange(len(val_rows)), args.batch_size, args.view_mode)
+        val_scores = predict(model, val_crops, np.arange(len(val_rows)), args.batch_size, args.view_mode, args.pooling)
+        synthetic_val = {}
+        for name in oof_palettes:
+            scores = predict(model, val_crops, np.arange(len(val_rows)), args.batch_size, args.view_mode, args.pooling, palette=name)
+            synthetic_val[name] = classification_metrics(val_y, scores, threshold, val_groups)
         auto_objects = {Path(k).stem: v for k, v in candidates.items()}
         auto_crops, auto_rows = build_crops(auto_objects, source/'image', args.out/'auto_crops.npy', size=crop_size)
-        auto_scores = predict(model, auto_crops, np.arange(len(auto_rows)), args.batch_size, args.view_mode)
+        auto_scores = predict(model, auto_crops, np.arange(len(auto_rows)), args.batch_size, args.view_mode, args.pooling)
         # Only training reasons are consulted. Geometry and candidate ordering remain fixed.
         reasons = Counter(obj.get('reason', '') for objects in train_objects.values() for obj in objects
                           if obj['label'] == defect and obj.get('reason'))
@@ -248,13 +323,15 @@ def main():
         write(args.out/'report.json', {'date': time.strftime('%Y-%m-%d', time.gmtime()), 'identity': identity,
               'gpu': torch.cuda.get_device_name(0), 'torch': torch.__version__, 'selection': selection,
               'gt_crop_val': classification_metrics(val_y, val_scores, threshold, val_groups),
+              'synthetic_palette_gt_crop_val': synthetic_val,
               'automatic_geometry': evaluate(gt, predictions, list(gt))['all'],
               'n_val_images': len(val_ids), 'modality': modality, 'defect_label': defect,
               'n_val_defects': int(val_y.sum()), 'final_history': history,
               'elapsed_seconds': time.perf_counter()-started,
               'warnings': ['Local proxy only, not competition score.', 'Development val has been inspected historically; report class and scene counts explicitly.',
                            'No val-based model/epoch/threshold selection; no competition test inference.',
-                           'OOF calibration uses GT crops, so automatic-crop distribution shift remains possible.']})
+                           'OOF calibration uses GT crops, so automatic-crop distribution shift remains possible.',
+                           'Synthetic palettes are stress tests, not measured robustness on real pseudocolor test scenes.']})
         write(state_path, {'status': 'SUCCEEDED', 'elapsed_seconds': time.perf_counter()-started})
     except Exception as error:
         write(state_path, {'status': 'FAILED', 'error': str(error)})
