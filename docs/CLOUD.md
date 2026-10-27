@@ -1,3 +1,7 @@
+## 批次待跑（2026-10-27 20:52）
+
+20:41 重試 node19 的掛載與連外仍失敗；本次太陽能容器均已釋放，同期非本次的 pl-aspire-prep 未操作。使用者改為先準備批量實驗，28 組已 QUEUED，尚未訓練。完整離線包現存專案 outputs/panel-batch-1027-offline/，恢復後 bootstrap 核對資料、套件、CUDA／單元測試，再啟動獨立背景批次，預設每段8組／80分鐘。詳見 [批次實驗佇列](../reports/批次實驗佇列_2026-10-27.md)。
+
 ## 最新狀態（2026-10-27，優先於下方歷史）
 
 H100 allocation 已恢復為 1；首個實驗容器通過真 CUDA，但 node19 連外至 PyPI 逾時。大型 shell-channel cp 部分寫入失敗，push 雲端下載未完成。離線 671.63 MiB bundle 上傳成功後，新容器 node19 反覆 FailedMount／Timeout waiting for mount，無法 RUNNING。兩個本次容器均已釋放，現在沒有背景 GPU 作業，八組抽樣／局部放大訓練均未執行。

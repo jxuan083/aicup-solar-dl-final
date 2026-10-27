@@ -109,3 +109,11 @@
 - 另開不掛載的 H100 容器，RUNNING 正常；PyPI 與 GitHub IPv4 連線各在 5 秒後逾時。故障仍同時涵蓋連外與 bundle 掛載。
 - 本次兩個重試容器均已釋放；沒有本次太陽能訓練在跑。同期出現非本次建立的 pl-aspire-prep，未修改或停止它。新故障快照在 artifacts/incidents/2026-10-27-panel-ablation/retry-*。
 - 使用者接著授權先擴充並準備批次實驗，待平台修復再一起跑；暫停重複重傳同一批資料，接續離線程式與實驗設定工作。
+
+## 2026-10-27 20:52 批次實驗已備妥
+
+- 使用者要求先批量準備，平台恢復後再跑。完成 28 組固定設定（EO12／IR16），三階段 8／12／8：抽樣與局部放大、高解析度／重疊／pooling／focal／hard-negative、更多抽樣比例與 IR 色表增強。全部 QUEUED，沒有新训练或分數。
+- 原色 train-scene OOF 選門檻／方案；模擬色表和固定 val 只做診斷，test 不打包、不調參。MIL 只用整片標籤，沒有局部瑕疵 GT。
+- 新 runner 支援每段最多8組／80分鐘、同版本完成組跳過、失敗需明確重試、source／data／config／model 雜湊稽核、模型與報告 archive。背景啟動不依賴聊天，但不保證跨租約保存。
+- 16 個合成資料／編排單元測試通過，語法／dry-run／bootstrap與bundle項目查驗通過；沒有 Mac CNN 訓練或真實影像推論。新版模型仍待 H100 端實測。
+- 更新的完整離線包已保存在專案 ignored outputs/panel-batch-1027-offline/，不只留在 /tmp；設定／程式／預備佇列已逐項 commit。細節與啟動指令見 [28組實驗佇列](reports/批次實驗佇列_2026-10-27.md)。
