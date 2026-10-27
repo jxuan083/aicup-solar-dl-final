@@ -30,18 +30,18 @@ def scene_folds(labels, groups):
     return folds
 
 
-def build_crops(objects, image_dir, path):
+def build_crops(objects, image_dir, path, size=(128, 224)):
     rows = [(f, i) for f in sorted(objects) for i in range(len(objects[f]))]
     if not rows:
         raise ValueError('No panel crops')
-    crops = np.lib.format.open_memmap(path, mode='w+', dtype=np.uint8, shape=(len(rows), 3, 224, 128))
+    crops = np.lib.format.open_memmap(path, mode='w+', dtype=np.uint8, shape=(len(rows), 3, size[1], size[0]))
     row = 0
     for n, f in enumerate(sorted(objects)):
         image = cv2.imread(str(image_dir/f'{f}.jpg'))
         if image is None:
             raise FileNotFoundError(image_dir/f'{f}.jpg')
         for obj in objects[f]:
-            crops[row] = rectify(image, obj['points'], size=(128, 224))[:, :, ::-1].transpose(2, 0, 1)
+            crops[row] = rectify(image, obj['points'], size=size)[:, :, ::-1].transpose(2, 0, 1)
             row += 1
         if (n+1) % 100 == 0 or n+1 == len(objects):
             print('crops', path.name, n+1, '/', len(objects), flush=True)
@@ -77,6 +77,30 @@ def normalized(x, augment=False):
     return (x-mean)/std
 
 
+def sampling_weights(labels, positive_sampling):
+    if not 0 < positive_sampling < 1:
+        raise ValueError('Positive sampling must be between zero and one')
+    counts = np.bincount(labels, minlength=2)
+    if min(counts) == 0:
+        raise ValueError('Training needs both classes')
+    return np.where(labels == 1, positive_sampling/counts[1],
+                    (1-positive_sampling)/counts[0])
+
+
+def panel_logits(model, x, view_mode='full'):
+    """Weakly supervised MIL: only the panel bag has a label, never each tile."""
+    import torch
+    if view_mode == 'full':
+        return model(x).flatten()
+    if view_mode != 'global-local' or tuple(x.shape[-2:]) != (448, 256):
+        raise ValueError('Global-local requires a 256x448 rectified panel')
+    global_view = torch.nn.functional.interpolate(x, size=(224, 128), mode='bilinear', align_corners=False)
+    views = [global_view] + [x[:, :, y:y+224, z:z+128] for y in (0, 224) for z in (0, 128)]
+    # A single suspicious view can make a panel positive. BCE is applied only
+    # after bag pooling; the four local views never receive positive tile labels.
+    return model(torch.cat(views)).reshape(5, len(x)).amax(dim=0)
+
+
 def fit(crops, labels, indices, args, tag):
     import torch
     from torch.utils.data import DataLoader, WeightedRandomSampler
@@ -87,10 +111,7 @@ def fit(crops, labels, indices, args, tag):
     model.classifier[-1] = torch.nn.Linear(model.classifier[-1].in_features, 1)
     model.cuda()
     y = labels[indices]
-    counts = np.bincount(y, minlength=2)
-    if min(counts) == 0:
-        raise ValueError('Training needs both classes')
-    weights = np.where(y == 1, .25/counts[1], .75/counts[0])
+    weights = sampling_weights(y, args.positive_sampling)
     sampler = WeightedRandomSampler(weights, args.steps_per_epoch*args.batch_size, replacement=True,
                                     generator=torch.Generator().manual_seed(SEED))
     loader = DataLoader(CropDataset(crops, indices, labels), batch_size=args.batch_size, sampler=sampler,
@@ -108,7 +129,7 @@ def fit(crops, labels, indices, args, tag):
         for x, target in loader:
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast('cuda', dtype=torch.bfloat16):
-                output = model(normalized(x, augment=True)).flatten()
+                output = panel_logits(model, normalized(x, augment=True), args.view_mode)
                 loss = torch.nn.functional.binary_cross_entropy_with_logits(output, target.cuda().float())
             if not torch.isfinite(loss):
                 raise RuntimeError('Non-finite training loss')
@@ -121,7 +142,7 @@ def fit(crops, labels, indices, args, tag):
     return model, history
 
 
-def predict(model, crops, indices, batch_size):
+def predict(model, crops, indices, batch_size, view_mode='full'):
     import torch
     from torch.utils.data import DataLoader
     loader = DataLoader(CropDataset(crops, indices), batch_size=batch_size, num_workers=2, pin_memory=True)
@@ -130,7 +151,7 @@ def predict(model, crops, indices, batch_size):
     with torch.inference_mode():
         for x, _ in loader:
             with torch.autocast('cuda', dtype=torch.bfloat16):
-                score = model(normalized(x)).flatten().float().sigmoid()
+                score = panel_logits(model, normalized(x), view_mode).float().sigmoid()
             result.append(score.cpu().numpy())
     return np.concatenate(result)
 
@@ -148,7 +169,12 @@ def main():
     parser.add_argument('--epochs', type=int, default=6)
     parser.add_argument('--steps-per-epoch', type=int, default=150)
     parser.add_argument('--batch-size', type=int, default=128)
+    parser.add_argument('--positive-sampling', type=float, default=.25)
+    parser.add_argument('--view-mode', choices=['full', 'global-local'], default='full')
     args = parser.parse_args()
+    if not 0 < args.positive_sampling < 1:
+        parser.error('Positive sampling must be between zero and one')
+    crop_size = (128, 224) if args.view_mode == 'full' else (256, 448)
     modality = args.modality
     defect = {'EO': 'crack', 'IR': 'hotspot'}[modality]
     if min(args.epochs, args.steps_per_epoch, args.batch_size) < 1:
@@ -171,13 +197,13 @@ def main():
             raise ValueError('Unexpected pretrained weights')
         # Build the training cache without opening held-out annotations for selection.
         train_objects = {f: annotations[f] for f in train_ids}
-        crops, rows = build_crops(train_objects, source/'image', args.out/'train_crops.npy')
+        crops, rows = build_crops(train_objects, source/'image', args.out/'train_crops.npy', size=crop_size)
         y = np.asarray([int(train_objects[f][i]['label'] == defect) for f, i in rows])
         groups = np.asarray([str(split['groups'][f]) for f, _ in rows])
         oof = np.full(len(y), np.nan); folds = []
         for n, (fit_ids, hold_ids) in enumerate(scene_folds(y, groups)):
             model, history = fit(crops, y, fit_ids, args, f'fold{n+1}')
-            oof[hold_ids] = predict(model, crops, hold_ids, args.batch_size)
+            oof[hold_ids] = predict(model, crops, hold_ids, args.batch_size, args.view_mode)
             folds.append({'fit_scenes': sorted(set(groups[fit_ids])), 'held_out_scenes': sorted(set(groups[hold_ids])),
                           'held_out_positive': int(y[hold_ids].sum()), 'history': history})
             del model; torch.cuda.empty_cache()
@@ -187,8 +213,9 @@ def main():
         selection = {'threshold': threshold, 'source': 'Train-scene 3-fold OOF F1 only',
                      'train_oof': classification_metrics(y, oof, threshold, groups), 'folds': folds,
                      'fixed_recipe': {'epochs': args.epochs, 'steps_per_epoch': args.steps_per_epoch,
-                                      'batch_size': args.batch_size, 'lr': .0003, 'positive_sampling': .25,
-                                      'seed': SEED, 'crop': '128x224 canonical', 'batchnorm': 'frozen running stats'}}
+                                      'batch_size': args.batch_size, 'lr': .0003, 'positive_sampling': args.positive_sampling,
+                                      'seed': SEED, 'crop': f'{crop_size[0]}x{crop_size[1]} canonical', 'view_mode': args.view_mode,
+                                      'pooling': 'max of global plus four local logits' if args.view_mode == 'global-local' else 'single view', 'batchnorm': 'frozen running stats'}}
         write(args.out/'selection.json', selection)
         np.savez_compressed(args.out/'oof_scores.npz', scores=oof, labels=y, groups=groups)
         model, history = fit(crops, y, np.arange(len(y)), args, 'final')
@@ -196,13 +223,13 @@ def main():
                     'identity': identity, 'recipe': selection['fixed_recipe']}, args.out/'model.pt')
         model.cuda()
         val_objects = {f: annotations[f] for f in val_ids}
-        val_crops, val_rows = build_crops(val_objects, source/'image', args.out/'val_crops.npy')
+        val_crops, val_rows = build_crops(val_objects, source/'image', args.out/'val_crops.npy', size=crop_size)
         val_y = np.asarray([int(val_objects[f][i]['label'] == defect) for f, i in val_rows])
         val_groups = np.asarray([str(split['groups'][f]) for f, _ in val_rows])
-        val_scores = predict(model, val_crops, np.arange(len(val_rows)), args.batch_size)
+        val_scores = predict(model, val_crops, np.arange(len(val_rows)), args.batch_size, args.view_mode)
         auto_objects = {Path(k).stem: v for k, v in candidates.items()}
-        auto_crops, auto_rows = build_crops(auto_objects, source/'image', args.out/'auto_crops.npy')
-        auto_scores = predict(model, auto_crops, np.arange(len(auto_rows)), args.batch_size)
+        auto_crops, auto_rows = build_crops(auto_objects, source/'image', args.out/'auto_crops.npy', size=crop_size)
+        auto_scores = predict(model, auto_crops, np.arange(len(auto_rows)), args.batch_size, args.view_mode)
         # Only training reasons are consulted. Geometry and candidate ordering remain fixed.
         reasons = Counter(obj.get('reason', '') for objects in train_objects.values() for obj in objects
                           if obj['label'] == defect and obj.get('reason'))

@@ -64,6 +64,8 @@ def main():
         if not expected or set(candidates) != expected:
             raise ValueError('Test candidates must cover every image exactly')
     checkpoint = torch.load(args.weights, map_location='cpu', weights_only=True)
+    view_mode = checkpoint.get('recipe', {}).get('view_mode', 'full')
+    crop_size = (128, 224) if view_mode == 'full' else (256, 448)
     threshold = float(checkpoint['threshold'])
     if not np.isfinite(threshold) or not 0 <= threshold <= 1:
         raise ValueError('Invalid checkpoint threshold')
@@ -77,8 +79,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     objects = {Path(k).stem: v for k, v in candidates.items()}
     if any(objects.values()):
-        crops, rows = build_crops(objects, args.image_dir, args.out/'crops.npy')
-        scores = predict(model, crops, np.arange(len(rows)), args.batch_size)
+        crops, rows = build_crops(objects, args.image_dir, args.out/'crops.npy', size=crop_size)
+        scores = predict(model, crops, np.arange(len(rows)), args.batch_size, view_mode)
     else:
         rows, scores = [], np.asarray([], dtype=float)
     output = assign_labels(candidates, rows, scores, args.modality, threshold, reason)
@@ -87,7 +89,7 @@ def main():
                         file_ids=np.asarray([f for f, _ in rows]), indices=np.asarray([i for _, i in rows]))
     report = {'modality': args.modality, 'partition': args.partition, 'images': len(output),
               'counts': dict(Counter(o['label'] for objects in output.values() for o in objects)),
-              'threshold': threshold, 'threshold_source': 'Frozen train-scene OOF checkpoint; no recalibration',
+              'view_mode': view_mode, 'threshold': threshold, 'threshold_source': 'Frozen train-scene OOF checkpoint; no recalibration',
               'input_sha256': {str(p): sha(p) for p in (args.weights, args.candidates, args.templates)},
               'gpu': torch.cuda.get_device_name(0), 'warnings': ['No GT labels read; incoming candidate labels ignored.',
               'Automatic-crop distribution shift is not corrected by this script.',

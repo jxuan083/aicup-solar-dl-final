@@ -7,7 +7,7 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src'))
-from eo_cnn_probe import build_crops, scene_folds
+from eo_cnn_probe import build_crops, scene_folds, sampling_weights, panel_logits
 
 
 class EOTrainingBoundaryTests(unittest.TestCase):
@@ -24,6 +24,26 @@ class EOTrainingBoundaryTests(unittest.TestCase):
     def test_too_few_positive_scenes_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'positive training scenes'):
             scene_folds([0, 1, 0, 1, 0, 0], [1, 1, 2, 2, 3, 3])
+
+    def test_sampling_is_class_balanced_without_discarding_normal_panels(self):
+        labels = np.asarray([0]*100 + [1]*2)
+        for fraction in (.25, .5):
+            weights = sampling_weights(labels, fraction)
+            self.assertAlmostEqual(weights[labels == 1].sum(), fraction)
+            self.assertAlmostEqual(weights[labels == 0].sum(), 1-fraction)
+            self.assertTrue((weights > 0).all())
+        with self.assertRaises(ValueError):
+            sampling_weights(labels, 1)
+
+    def test_local_pooling_keeps_each_panels_views_aligned(self):
+        import torch
+        x = torch.zeros(2, 3, 448, 256)
+        x[0, :, :224, :128] = 7
+        x[1, :, 224:, 128:] = 13
+        logits = panel_logits(lambda views: views.mean(dim=(1, 2, 3)), x, 'global-local')
+        torch.testing.assert_close(logits, torch.tensor([7., 13.]))
+        with self.assertRaises(ValueError):
+            panel_logits(lambda views: views, x[:, :, :224, :128], 'global-local')
 
     def test_crops_keep_object_indices_and_convert_bgr_to_rgb(self):
         image = np.full((32, 32, 3), [3, 17, 91], dtype=np.uint8)
