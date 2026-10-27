@@ -1,0 +1,7 @@
+2026-10-27 20:40 Taipei
+Python 3.12.3
+curl: (28) Failed to connect to pypi.org port 443 after 5001 ms: Timeout was reached
+PYPI_EXIT=28
+curl: (28) Failed to connect to github.com port 443 after 5002 ms: Timeout was reached
+GITHUB_EXIT=28
+Task-owned retry boxes deleted. Concurrent pl-aspire-prep workload was not modified. No solar training executed.

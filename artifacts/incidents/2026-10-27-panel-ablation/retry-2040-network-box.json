@@ -1,0 +1,64 @@
+{
+  "detail": {
+    "workload_id": "wl_01m5ynypsmcaf3ma678anxm3jr",
+    "name": "pl-solar-network-retry-1027",
+    "kind": "box",
+    "backend_id": "job-101e8b88325e-20261027123925",
+    "status": "RUNNING",
+    "status_raw": "Running",
+    "status_unverified": false,
+    "ready_status": "",
+    "managed": true,
+    "gpu": "nvidia.com/h100:1",
+    "note": "",
+    "endpoint": "",
+    "created_by": "leo83068",
+    "created_at": "2026-10-27T12:39:23Z",
+    "ttl_seconds": 1200,
+    "ttl_expires_at": "2026-10-27T12:59:25.083Z",
+    "stopped_by": "",
+    "bundle_id": "",
+    "outputs_id": "",
+    "queue_position": 0,
+    "queue_expires_at": null,
+    "priority": 0
+  },
+  "diagnosis": {
+    "state": "ok",
+    "summary": "running"
+  },
+  "id": "job-101e8b88325e-20261027123925",
+  "kind": "box",
+  "name": "pl-solar-network-retry-1027",
+  "runtime": {
+    "instances": [
+      {
+        "name": "job-101e8b88325e-20261027123925-685b8b4597-qn29k",
+        "node": "node19",
+        "ready": "1/1",
+        "restarts": 0,
+        "started_at": "2026-10-27T12:39:25Z",
+        "status": "Running"
+      }
+    ],
+    "replicas": {
+      "desired": 1,
+      "ready": 1
+    },
+    "restarts": 0
+  },
+  "spec": {
+    "image": "pytorch",
+    "region": "sea03",
+    "resources": {
+      "cpu": 10,
+      "gpu_num": 1,
+      "gpu_type": "nvidia.com/h100",
+      "memory": 200
+    },
+    "source": "registry",
+    "ttl_seconds": 1200
+  },
+  "status": "RUNNING",
+  "status_raw": "Running"
+}
