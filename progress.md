@@ -126,3 +126,9 @@
 - 第一優先為官方kit與完整baseline評分合約，並補已20epochs EO最後權重eval；其次EO scene群41/42正域全漏、native/background反事實、IR palette/peer context、auto-crop與train-only文字。nested scene OOF先核positive域可行性，不重切781/265外層split；scene群不等於已證明物理電廠。
 - 本輪僅研究／文件／靜態稽核，沒有GPU launch、本機模型訓練、購買、外部訊息、憑證修改、test人工標註或新提交。所有新結果null；28queue仍未訓練。H100最新quota1、node19network/S3掛載故障，沒有可驗證solar job在跑；非本次pl-aspire-prep未操作。
 - 最新已確認主分支仍本地三類macro TIoU0.7915947，foreground0.8112681僅診斷；IR native0.8884132是class-agnostic pooled。官方0.7/0.3確認但kit細節未知；TEAM_11222/0.9052369是使用者回報未查榜。原fixed-holdout文字train-only選句與cache無直接洩漏；另full1046 fivefold只探索，不能當781train-only。所有舊段保留歷史，當前scope以本段與HIGH_SCORE_PLAN為準。
+
+## 2026-11-02 凌晨：panel-batch-1027 第一段在 ASPIRE 的 H100 box 上執行
+
+- 平台 GPU quota 只剩 1 張，無法另開 pl-solar-batch；離線包以 `zb push` 推到 `pl-aspire-h100:/workspace`，`bootstrap.sh` 全部通過（SHA256、離線安裝、CUDA、5 個單元測試），runner 背景啟動（預設 8 組／80 分鐘），PID 46148。
+- 與 ASPIRE 模擬服務共用同一張 H100（ASPIRE 服務約 9.5 GB），兩邊速度都可能變慢。
+- 輸出在容器暫存 `/tmp/solar/project/outputs/panel-batch-1027`，每 5 分鐘複製到持久磁碟 `pl-aspire-work:/data/solar-results/`。box TTL 3 小時（約 2026-11-02 04:50 台灣自動刪除）；取回結果：`zb volume inspect pl-aspire-work /solar-results` 或開新 box 掛 `pl-aspire-work`。
