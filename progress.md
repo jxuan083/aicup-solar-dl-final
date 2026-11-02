@@ -132,3 +132,17 @@
 - 平台 GPU quota 只剩 1 張，無法另開 pl-solar-batch；離線包以 `zb push` 推到 `pl-aspire-h100:/workspace`，`bootstrap.sh` 全部通過（SHA256、離線安裝、CUDA、5 個單元測試），runner 背景啟動（預設 8 組／80 分鐘），PID 46148。
 - 與 ASPIRE 模擬服務共用同一張 H100（ASPIRE 服務約 9.5 GB），兩邊速度都可能變慢。
 - 輸出在容器暫存 `/tmp/solar/project/outputs/panel-batch-1027`，每 5 分鐘複製到持久磁碟 `pl-aspire-work:/data/solar-results/`。box TTL 3 小時（約 2026-11-02 04:50 台灣自動刪除）；取回結果：`zb volume inspect pl-aspire-work /solar-results` 或開新 box 掛 `pl-aspire-work`。
+
+## 2026-11-02 panel-batch-1027 第一段結果（box 07:39 依 TTL 刪除，結果在 `pl-aspire-work:/data/solar-results/`）
+
+| arm | 狀態 | 原色 train-scene OOF F1 | 門檻 |
+|---|---|---:|---:|
+| EO_full25 | SUCCEEDED | 0.1707 | 0.990 |
+| EO_full50 | SUCCEEDED | 0.1746 | 0.724 |
+| IR_full25 | SUCCEEDED | 0.8897 | 0.99989 |
+| IR_full50 | SUCCEEDED | 0.8905 | 0.850 |
+| EO_local25／EO_local50／IR_local25／IR_local50 | FAILED | — | — |
+
+- 依既定規則（只看原色 OOF F1）暫選 EO_full50、IR_full50（provisional）；25%→50% 抽樣在 OOF F1 上差異極小（EO +0.004、IR +0.001），不足以宣稱有效。val／TIoU 尚未讀取。
+- 四個 global-local arm 全部失敗，原因：容器 `/dev/shm` 不足，`DataLoader worker ... unable to allocate shared memory ... No space left on device`。屬環境問題，不是方法結果。修法：`num_workers=0` 或 `torch.multiprocessing.set_sharing_strategy("file_system")`，或開 box 時加大 shm。
+- 其餘 20 組仍 QUEUED。
