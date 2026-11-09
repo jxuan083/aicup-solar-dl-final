@@ -157,3 +157,6 @@
 - 訓練資料離線包已核對並解壓；推論venv已備妥（ultralytics8.3.230、OpenCV4.12）。測試影像逐檔下載太慢，改傳單一tar；尚無本輪新分數、提交檔或平台提交。
 
 - 2026-11-09 15:02 Taipei：逐檔下載太慢，改為19個24MiB區塊（最後一塊約6MiB），全數傳送及SHA256通過並完成解壓；舊逐檔傳輸已明確停止。12個既有測試通過（幾何1、凍結分類2、CNN9）。背景推論已啟動PID4886，輸出 `/data/solar-inference-1109/project/outputs/submission-1109/`，state／pipeline.log；這是實際啟動，尚不能稱完成。
+
+- 本輪首跑已完成 EO／IR val 定位與 EO 分類；IR 建裁切快取時 SIGBUS，實測 `/data` 94GB／100% 僅剩4MiB，`/tmp` 容器本地磁碟尚有14TB。這是快取磁碟問題，不是模型方法失敗。只移動本輪 `outputs/submission-1109` 至 `/tmp/solar-submission-1109` 並保留symlink，清除本輪已驗證的重複傳輸包；其他專案資料不動。權重與門檻不變，修復後重跑。
+- macOS tar 夾帶的 AppleDouble `._*` metadata 已按magic驗證後從本輪工作副本移除；實際test EO／IR各696張。原始資料與本機檔案未修改。
