@@ -177,3 +177,5 @@
 - 兩份官方CSV coverage／官方checker於H100與本機全部通過；異常reason無空白；完整archive回收SHA256核對，best archive `1e29b89bd49bbe1cbe35da75b5a766336a57e1fe52708e2f5e0aa6fc3d8eea47`。尚未上傳官網，使用者要自己繳交。
 - 本機非快取產物在 `outputs/best-submission-1109/`；持久磁碟備份 `/data/solar-inference-1109/final-artifacts-1109/`，本次暫存symlink已還原成持久的非快取結果。權重本機原始副本與11/02最新模型備份均保留。
 - 下一步先看官方新成績，再決定自動訓練迴圈；不要把0.8100當官方總分。重要分布差異：原EO model-free test只5537候選，最新EO定位37054候選；尚無test GT，不能依數量直接判勝負。後續若需拆解EO定位與分類，應固定分類器做新舊幾何對照，不能將full50分類與新定位的混合改動全歸因單一因素。
+
+- 全部產物回收並本機驗證後，已刪除本次 `pl-solar-submit-1109` 容器；`zb status` 確認workload清單為空。既有持久磁碟與其他專案資料保留。
