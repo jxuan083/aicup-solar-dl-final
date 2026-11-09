@@ -1,0 +1,441 @@
+[
+  {
+    "query": "太陽能",
+    "results": [
+      {
+        "description": "AIdea 太陽能發電量預測競賽, ITRI, Surplux Energy",
+        "fullName": "siang-chang/aidea-solar-energy-surplux",
+        "url": "https://github.com/siang-chang/aidea-solar-energy-surplux"
+      },
+      {
+        "description": "CN3791 MPPT 6V 2.5A 太陽能鋰電池充電板+5V/12V輸出",
+        "fullName": "notbeloser/Lipo_Solar_Charger",
+        "url": "https://github.com/notbeloser/Lipo_Solar_Charger"
+      },
+      {
+        "description": "太陽能專題",
+        "fullName": "II-eta-II/Solar_Project",
+        "url": "https://github.com/II-eta-II/Solar_Project"
+      },
+      {
+        "description": "太陽能計算",
+        "fullName": "shaoweihsu/-",
+        "url": "https://github.com/shaoweihsu/-"
+      },
+      {
+        "description": "太陽能網站",
+        "fullName": "noneiori/SolarXuKai",
+        "url": "https://github.com/noneiori/SolarXuKai"
+      },
+      {
+        "description": "太陽能板12V轉5V",
+        "fullName": "Andy-Cheng1017/Solar-board",
+        "url": "https://github.com/Andy-Cheng1017/Solar-board"
+      },
+      {
+        "description": "太陽能發電計算機",
+        "fullName": "mnj711211-glitch/sola",
+        "url": "https://github.com/mnj711211-glitch/sola"
+      },
+      {
+        "description": "台電太陽能即時發電",
+        "fullName": "wuxiaochen769-dot/taipower-solar",
+        "url": "https://github.com/wuxiaochen769-dot/taipower-solar"
+      },
+      {
+        "description": "使用LSTM+Transfer-Learning預測太陽能再生能源。",
+        "fullName": "AcerPing/LSTM_TransferLearning_SolarEnergy",
+        "url": "https://github.com/AcerPing/LSTM_TransferLearning_SolarEnergy"
+      },
+      {
+        "description": "2019 台南太陽能充電裝置 案例",
+        "fullName": "AHA-Taiwan/PTIVS-Clamping-W-2019",
+        "url": "https://github.com/AHA-Taiwan/PTIVS-Clamping-W-2019"
+      },
+      {
+        "description": "太陽能儲能監控系統 - Solar Storage Monitoring System with NestJS + React",
+        "fullName": "ayoung728/solar-storage-system",
+        "url": "https://github.com/ayoung728/solar-storage-system"
+      },
+      {
+        "description": "太陽能發電量預測，ipynb檔案備份",
+        "fullName": "david8712403/solar-energy-predict",
+        "url": "https://github.com/david8712403/solar-energy-predict"
+      },
+      {
+        "description": "2022/06/27 Aidea 太陽能發電量預測 - 2nd place solution",
+        "fullName": "RichardLiu083/Aidea_Solar_Power_Generation_2nd_place_solution",
+        "url": "https://github.com/RichardLiu083/Aidea_Solar_Power_Generation_2nd_place_solution"
+      },
+      {
+        "description": "利用Arduino 以及 ESP32 進行太陽能追蹤與感測",
+        "fullName": "Gary0915/Solar-Monitoring-System",
+        "url": "https://github.com/Gary0915/Solar-Monitoring-System"
+      },
+      {
+        "description": "智慧太陽能追日系統 - 基於ANFIS演算法的雙軸追日控制紀錄系統",
+        "fullName": "yujingchung/solar-tracking-system",
+        "url": "https://github.com/yujingchung/solar-tracking-system"
+      },
+      {
+        "description": "汎穎光電｜太陽光電與儲能整合官方網站",
+        "fullName": "BCHUANG-123/fanyin-solar",
+        "url": "https://github.com/BCHUANG-123/fanyin-solar"
+      },
+      {
+        "description": "[超越競爭] 太陽能光電：無堅不摧？還是唯快不破？",
+        "fullName": "changchaoching/Simulate-Solar-Power",
+        "url": "https://github.com/changchaoching/Simulate-Solar-Power"
+      },
+      {
+        "description": "S3X 的前身，透過 RS-485 接收太陽能熱水器相關資訊。",
+        "fullName": "formosafox/39-Log",
+        "url": "https://github.com/formosafox/39-Log"
+      },
+      {
+        "description": "太陽光電／儲能 EPC 專案進度與文件管理系統（單檔 HTML）",
+        "fullName": "mnj711211-glitch/gs-project-hub",
+        "url": "https://github.com/mnj711211-glitch/gs-project-hub"
+      },
+      {
+        "description": "進金生能源 6692｜AI 太陽能光電運維智慧戰情中心 (4.6 運維管理)",
+        "fullName": "davidyeh51/kingsun-om-ai-platform",
+        "url": "https://github.com/davidyeh51/kingsun-om-ai-platform"
+      },
+      {
+        "description": "W7 HCI 晴屋熱水群島：太陽能熱水器主題的五步設計流程",
+        "fullName": "jacky900517/w7-solar-islands",
+        "url": "https://github.com/jacky900517/w7-solar-islands"
+      },
+      {
+        "description": "太陽シルバーサービス 価格改定のご案内（営業所選択機能付き A4 文書ジェネレーター）",
+        "fullName": "akamar08taiyo-bot/taiyo-kakaku-kaitei",
+        "url": "https://github.com/akamar08taiyo-bot/taiyo-kakaku-kaitei"
+      },
+      {
+        "description": "進金生能源 6692｜太陽光電運維異常告警戰情平台 (4.6 運維管理)",
+        "fullName": "davidyeh51/acmepoint-alarm-platform",
+        "url": "https://github.com/davidyeh51/acmepoint-alarm-platform"
+      },
+      {
+        "description": "康寧醫學中心 Hospital EMS Demo — SCADA, 太陽光電/儲能, AI負載預測, 電力調度 (X2M Connect)",
+        "fullName": "stevefangtw-ai/hems-demo",
+        "url": "https://github.com/stevefangtw-ai/hems-demo"
+      },
+      {
+        "description": "茂迪 Motech 太陽能發電原理介紹頁：現代簡約風、響應式設計的單一 index.html",
+        "fullName": "ataruchen/motech-solar",
+        "url": "https://github.com/ataruchen/motech-solar"
+      },
+      {
+        "description": "進金生能源 6692｜太陽能光電運維管理與 OM-BOM 專案成本試算平台 (4.6.4.3 專案成本)",
+        "fullName": "davidyeh51/om-bom-platform",
+        "url": "https://github.com/davidyeh51/om-bom-platform"
+      },
+      {
+        "description": "路竹芳生螺絲 2.5MW 太陽光電自投案暨全廠光儲整合決策平台 (進能服 6692)",
+        "fullName": "davidyeh51/fangsheng-solar-platform",
+        "url": "https://github.com/davidyeh51/fangsheng-solar-platform"
+      },
+      {
+        "description": "這是我從Loveable 移植過來本機電腦使用的太陽能光電案場管理系統的文本。",
+        "fullName": "mqtsolarcom-ui/mqtsolarcom-ui-project-pulse-office-V1",
+        "url": "https://github.com/mqtsolarcom-ui/mqtsolarcom-ui-project-pulse-office-V1"
+      },
+      {
+        "description": "進金生能源 6692｜太陽光電維運管理智慧營運平台 (ACME MOW 2.0 待執行工單與全案場決策中心 ✕ Supabase BaaS)",
+        "fullName": "davidyeh51/acmepoint-mow-platform",
+        "url": "https://github.com/davidyeh51/acmepoint-mow-platform"
+      },
+      {
+        "description": "進金生能源 6692｜太陽光電巡檢報告智能自動化平台 (CF-086 標準規範 ✕ AI 自然語言生成 ✕ 現場照片直傳 ✕ 審核派送 ✕ Supabase BaaS ✕ GitHub Pages)",
+        "fullName": "davidyeh51/acmepoint-inspection-platform",
+        "url": "https://github.com/davidyeh51/acmepoint-inspection-platform"
+      }
+    ]
+  },
+  {
+    "query": "solar aicup in:readme",
+    "results": [
+      {
+        "description": "",
+        "fullName": "xup6193193/Predicting_Solar_Power_Generation_Using_Microclimate_Data",
+        "url": "https://github.com/xup6193193/Predicting_Solar_Power_Generation_Using_Microclimate_Data"
+      },
+      {
+        "description": "A project focused on forecasting solar photovoltaic (PV) power generation using regional microclimate data. Implements machine learning models like CatBoost, LightGBM, and XGBoost for predictions, leveraging environmental features like temperature, humidity, wind speed, and solar radiation.",
+        "fullName": "shengwei-peng/PV-Power-Generation-Forecasting",
+        "url": "https://github.com/shengwei-peng/PV-Power-Generation-Forecasting"
+      },
+      {
+        "description": "Predict power generation based on regional microclimate data",
+        "fullName": "mellamochiao/AI-CUP-2024",
+        "url": "https://github.com/mellamochiao/AI-CUP-2024"
+      },
+      {
+        "description": "",
+        "fullName": "beelleed/aicup-2024-solar-prediction",
+        "url": "https://github.com/beelleed/aicup-2024-solar-prediction"
+      },
+      {
+        "description": "",
+        "fullName": "ruien0412/AICUP",
+        "url": "https://github.com/ruien0412/AICUP"
+      },
+      {
+        "description": "TEAM_5701  AICUP2024 發電量預測競賽source code",
+        "fullName": "davidteng00000/AICUP2024_electricity_prediction",
+        "url": "https://github.com/davidteng00000/AICUP2024_electricity_prediction"
+      },
+      {
+        "description": "",
+        "fullName": "ccJolene/AICUP_Power",
+        "url": "https://github.com/ccJolene/AICUP_Power"
+      },
+      {
+        "description": "",
+        "fullName": "DanielWang2002/aicup2024",
+        "url": "https://github.com/DanielWang2002/aicup2024"
+      }
+    ]
+  },
+  {
+    "query": "\"root cause\" \"solar\" in:readme",
+    "results": [
+      {
+        "description": "Control for Tapo cameras as a Home Assistant component",
+        "fullName": "JurajNyiri/HomeAssistant-Tapo-Control",
+        "url": "https://github.com/JurajNyiri/HomeAssistant-Tapo-Control"
+      },
+      {
+        "description": "IoT DC3 — Connect the Physical World to AI. An open-source Industrial IoT Runtime for Physical AI: 36 protocol drivers, edge-to-cloud data delivery, and an MCP tool gateway so AI agents act on devices in a safe, controllable, traceable loop.",
+        "fullName": "pnoker/iot-dc3",
+        "url": "https://github.com/pnoker/iot-dc3"
+      },
+      {
+        "description": "Grafana panel plugin to visualize status of multiple objects over time",
+        "fullName": "flant/grafana-statusmap",
+        "url": "https://github.com/flant/grafana-statusmap"
+      },
+      {
+        "description": "",
+        "fullName": "SatyamPandey-07/WorkSphere",
+        "url": "https://github.com/SatyamPandey-07/WorkSphere"
+      },
+      {
+        "description": "Gonzo! The Go based TUI log analysis tool",
+        "fullName": "control-theory/gonzo",
+        "url": "https://github.com/control-theory/gonzo"
+      },
+      {
+        "description": "",
+        "fullName": "hazardscarn/energyagentai",
+        "url": "https://github.com/hazardscarn/energyagentai"
+      },
+      {
+        "description": "This was an independent project implemented to help the world transition to a sustainable form of energy. In this project, data was gathered from the sensors in the solar plant and used to implement predictive models. The models implemented were able to predict the power generated and identify the need for maintenance in the plant.",
+        "fullName": "Vigneshsab/Solar-Power-Generation-Prediction-and-Maintenance",
+        "url": "https://github.com/Vigneshsab/Solar-Power-Generation-Prediction-and-Maintenance"
+      },
+      {
+        "description": "",
+        "fullName": "z0r0z/majeur",
+        "url": "https://github.com/z0r0z/majeur"
+      },
+      {
+        "description": "[TPAMI 2024] Awesome Resources of GNNs for Time Series Analysis (GNN4TS)",
+        "fullName": "KimMeen/Awesome-GNN4TS",
+        "url": "https://github.com/KimMeen/Awesome-GNN4TS"
+      },
+      {
+        "description": "🛰️ ESP32 Based GPS Navigator with OSM offline maps.  Multi GNSS",
+        "fullName": "jgauchia/IceNav-v3",
+        "url": "https://github.com/jgauchia/IceNav-v3"
+      },
+      {
+        "description": "Inspection equipment for the semiconductor industry saves companies millions of dollars. This project uses the MIR-WM811K Corpus» of wafer maps to build a CNN classifier to automate classification of wafer defect patterns.",
+        "fullName": "chrisshaffer/wafer-defect-maps",
+        "url": "https://github.com/chrisshaffer/wafer-defect-maps"
+      },
+      {
+        "description": "",
+        "fullName": "haran2001/open-smart-grid",
+        "url": "https://github.com/haran2001/open-smart-grid"
+      },
+      {
+        "description": "HACKaMINeD '26",
+        "fullName": "MLinej/SuryaKiran",
+        "url": "https://github.com/MLinej/SuryaKiran"
+      },
+      {
+        "description": "",
+        "fullName": "Mindinventory/circular_rotation",
+        "url": "https://github.com/Mindinventory/circular_rotation"
+      },
+      {
+        "description": "Documentation and code for predictive maintenance data and assess scripts.",
+        "fullName": "autonlab/pmx_data",
+        "url": "https://github.com/autonlab/pmx_data"
+      },
+      {
+        "description": "Turn notes, memories, and relationships into an explorable star system — 3D near-focus, 2D orrery, and a community-clustered Galaxy View. React + three.js, backend-agnostic.",
+        "fullName": "Eridanus-Multiverse/Observatory-Ridge",
+        "url": "https://github.com/Eridanus-Multiverse/Observatory-Ridge"
+      },
+      {
+        "description": "HackMind Project ",
+        "fullName": "mann-prajapati05/HackMind_SolarGaurd",
+        "url": "https://github.com/mann-prajapati05/HackMind_SolarGaurd"
+      },
+      {
+        "description": "This is the code base and hardware design files for the Lora pico tracker to be flown around the world",
+        "fullName": "ImperialSpaceSociety/picotracker-Lora",
+        "url": "https://github.com/ImperialSpaceSociety/picotracker-Lora"
+      },
+      {
+        "description": "A list of space exploration related books (some are online, some are on paper)",
+        "fullName": "Hunter-Github/awesome-space-books",
+        "url": "https://github.com/Hunter-Github/awesome-space-books"
+      },
+      {
+        "description": "Solar Power Generation Analysis and Forecasting using fb-Prophet",
+        "fullName": "shethkajal7/Performance_Analysis_of_Solar_Power_Generation_Systems",
+        "url": "https://github.com/shethkajal7/Performance_Analysis_of_Solar_Power_Generation_Systems"
+      },
+      {
+        "description": "📚 A collection of awesome Causality in ST data papers.",
+        "fullName": "yutong-xia/CausalST_Papers",
+        "url": "https://github.com/yutong-xia/CausalST_Papers"
+      },
+      {
+        "description": "",
+        "fullName": "PARTHDESHMUKH2005/sustainability_project",
+        "url": "https://github.com/PARTHDESHMUKH2005/sustainability_project"
+      },
+      {
+        "description": "Causal Inference for Multi-Fault Satellite Failures",
+        "fullName": "atixwasfound/aethelix",
+        "url": "https://github.com/atixwasfound/aethelix"
+      },
+      {
+        "description": "Method-agnostic smart garden companion built with React Native, Expo, and TypeScript. Adapts to soil, hydro, container, or indoor setups with location-aware intelligence, OpenWeather integration, and privacy-first, on-device Gemini AI plant diagnostics.",
+        "fullName": "AhmadHassan-BTed/GardenPulse",
+        "url": "https://github.com/AhmadHassan-BTed/GardenPulse"
+      },
+      {
+        "description": "Automatic long-term logging for remote ESP32 IoT devices, by the Web Browser or an CURL script",
+        "fullName": "WolfgangFranke/ESP32_remote_longterm_logging",
+        "url": "https://github.com/WolfgangFranke/ESP32_remote_longterm_logging"
+      },
+      {
+        "description": "This repo is for the Hackthon project",
+        "fullName": "ZijiaHuang1234/OC_19-Six_Sigma_hackthon",
+        "url": "https://github.com/ZijiaHuang1234/OC_19-Six_Sigma_hackthon"
+      },
+      {
+        "description": "Real-time space situational awareness, with an AI agent at the front door.",
+        "fullName": "PremaanshVyas/satlas",
+        "url": "https://github.com/PremaanshVyas/satlas"
+      },
+      {
+        "description": "Solar Performance Investigator Fullstack Agents using ADK and Gemini 2.5 ",
+        "fullName": "liongkj/solarinvestigatoradk",
+        "url": "https://github.com/liongkj/solarinvestigatoradk"
+      },
+      {
+        "description": "LLM-powered OpenFOAM MCP server for intelligent CFD education with Socratic questioning and expert error resolution",
+        "fullName": "webworn/openfoam-mcp-server",
+        "url": "https://github.com/webworn/openfoam-mcp-server"
+      },
+      {
+        "description": "Gemini SDK for .NET and ASP.NET Core enables developers to use Google's state-of-the-art generative AI models to build AI-powered features and applications.",
+        "fullName": "mscraftsman/generative-ai",
+        "url": "https://github.com/mscraftsman/generative-ai"
+      }
+    ]
+  },
+  {
+    "query": "\"太陽能板\" \"2026\" in:readme",
+    "results": [
+      {
+        "description": "MATLAB-based RIoT-2 CubeSat digital twin integrating TLE orbit propagation, telemetry, ADCS quaternion attitude reconstruction, Zhongli ground-station access, thermal analysis, RSSI evaluation, and power/SOC prediction, with automated figures, CSV summaries, and reports.",
+        "fullName": "tcvnrhhrjh-bit/CubeSat-Orbit-Attitude-Digital-Twin",
+        "url": "https://github.com/tcvnrhhrjh-bit/CubeSat-Orbit-Attitude-Digital-Twin"
+      },
+      {
+        "description": "To connect EE with AI ",
+        "fullName": "brian10420/NCUE_EE_2026_AI_Class",
+        "url": "https://github.com/brian10420/NCUE_EE_2026_AI_Class"
+      },
+      {
+        "description": "",
+        "fullName": "Jolawater/hackathon-2026CSGO",
+        "url": "https://github.com/Jolawater/hackathon-2026CSGO"
+      },
+      {
+        "description": "",
+        "fullName": "stevenke1981/sketchup-mcp",
+        "url": "https://github.com/stevenke1981/sketchup-mcp"
+      },
+      {
+        "description": "",
+        "fullName": "eco-chcdrew/tanbao-island",
+        "url": "https://github.com/eco-chcdrew/tanbao-island"
+      },
+      {
+        "description": "個人網站 tun9i.com — 六個主題、三種語言，Vite + vanilla JS，跑在一個 Cloudflare Worker 上",
+        "fullName": "Tunai-0511/tun9i-site",
+        "url": "https://github.com/Tunai-0511/tun9i-site"
+      },
+      {
+        "description": "",
+        "fullName": "nonoivan1234/SolarPotentialMapping",
+        "url": "https://github.com/nonoivan1234/SolarPotentialMapping"
+      },
+      {
+        "description": "",
+        "fullName": "WellWells/single-page-conclusion",
+        "url": "https://github.com/WellWells/single-page-conclusion"
+      },
+      {
+        "description": "澳門政策與城市數據島 — Three.js 3D 互動微縮城市模型 (Macao 3D Civic Island)",
+        "fullName": "poepoe33/macao-3d-civic-island",
+        "url": "https://github.com/poepoe33/macao-3d-civic-island"
+      },
+      {
+        "description": "",
+        "fullName": "yun0655/--1004",
+        "url": "https://github.com/yun0655/--1004"
+      },
+      {
+        "description": "",
+        "fullName": "tarotw/play.kidsci.app",
+        "url": "https://github.com/tarotw/play.kidsci.app"
+      },
+      {
+        "description": "",
+        "fullName": "anshaer/Sky",
+        "url": "https://github.com/anshaer/Sky"
+      },
+      {
+        "description": "Hsinchu Guanxin Park, Gazebo world",
+        "fullName": "Labujuice/Hsinchu-Guanxin-Park",
+        "url": "https://github.com/Labujuice/Hsinchu-Guanxin-Park"
+      },
+      {
+        "description": "",
+        "fullName": "GavinLou/aicup2026-solar-vlm-fewshot",
+        "url": "https://github.com/GavinLou/aicup2026-solar-vlm-fewshot"
+      },
+      {
+        "description": "",
+        "fullName": "111b15175/AI_CUP",
+        "url": "https://github.com/111b15175/AI_CUP"
+      }
+    ]
+  },
+  {
+    "query": "\"3c8ec48b-0dff-4b14-9b5e-d91bbb98c699\" in:readme",
+    "results": []
+  }
+]

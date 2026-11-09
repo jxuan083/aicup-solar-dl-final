@@ -1,0 +1,92 @@
+[
+  {
+    "query": "\"F1_TIoU\"",
+    "results": [
+      {
+        "path": "docs/results/2026-10-11_v2_text_instance.json",
+        "repository": {
+          "id": "MDEwOlJlcG9zaXRvcnkxNDE1NDY0MzU0",
+          "isFork": false,
+          "isPrivate": true,
+          "nameWithOwner": "jxuan083/aicup-solar-panel-final",
+          "url": "https://github.com/jxuan083/aicup-solar-panel-final"
+        },
+        "url": "https://github.com/jxuan083/aicup-solar-panel-final/blob/e0627de3b418c521339fef558ae8056edd5afe1a/docs/results/2026-10-11_v2_text_instance.json"
+      },
+      {
+        "path": "artifacts/submissions/forecast_v2_text_instance_medoid.json",
+        "repository": {
+          "id": "MDEwOlJlcG9zaXRvcnkxNDE1NDY0MzU0",
+          "isFork": false,
+          "isPrivate": true,
+          "nameWithOwner": "jxuan083/aicup-solar-panel-final",
+          "url": "https://github.com/jxuan083/aicup-solar-panel-final"
+        },
+        "url": "https://github.com/jxuan083/aicup-solar-panel-final/blob/e0627de3b418c521339fef558ae8056edd5afe1a/artifacts/submissions/forecast_v2_text_instance_medoid.json"
+      }
+    ]
+  },
+  {
+    "query": "\"9_16_train_set\"",
+    "results": [
+      {
+        "path": "src/mask_baseline.py",
+        "repository": {
+          "id": "MDEwOlJlcG9zaXRvcnkxNDE1NDY0MzU0",
+          "isFork": false,
+          "isPrivate": true,
+          "nameWithOwner": "jxuan083/aicup-solar-panel-final",
+          "url": "https://github.com/jxuan083/aicup-solar-panel-final"
+        },
+        "url": "https://github.com/jxuan083/aicup-solar-panel-final/blob/e0627de3b418c521339fef558ae8056edd5afe1a/src/mask_baseline.py"
+      }
+    ]
+  },
+  {
+    "query": "\"aicup2026.solardefect\"",
+    "results": []
+  },
+  {
+    "query": "\"TIoU_solar_panel\"",
+    "results": [
+      {
+        "path": "docs/results/2026-10-11_v2_text_instance.json",
+        "repository": {
+          "id": "MDEwOlJlcG9zaXRvcnkxNDE1NDY0MzU0",
+          "isFork": false,
+          "isPrivate": true,
+          "nameWithOwner": "jxuan083/aicup-solar-panel-final",
+          "url": "https://github.com/jxuan083/aicup-solar-panel-final"
+        },
+        "url": "https://github.com/jxuan083/aicup-solar-panel-final/blob/e0627de3b418c521339fef558ae8056edd5afe1a/docs/results/2026-10-11_v2_text_instance.json"
+      },
+      {
+        "path": "artifacts/submissions/forecast_v2_text_instance_medoid.json",
+        "repository": {
+          "id": "MDEwOlJlcG9zaXRvcnkxNDE1NDY0MzU0",
+          "isFork": false,
+          "isPrivate": true,
+          "nameWithOwner": "jxuan083/aicup-solar-panel-final",
+          "url": "https://github.com/jxuan083/aicup-solar-panel-final"
+        },
+        "url": "https://github.com/jxuan083/aicup-solar-panel-final/blob/e0627de3b418c521339fef558ae8056edd5afe1a/artifacts/submissions/forecast_v2_text_instance_medoid.json"
+      }
+    ]
+  },
+  {
+    "query": "\"9_30_test_set\"",
+    "results": [
+      {
+        "path": "src/mask_baseline.py",
+        "repository": {
+          "id": "MDEwOlJlcG9zaXRvcnkxNDE1NDY0MzU0",
+          "isFork": false,
+          "isPrivate": true,
+          "nameWithOwner": "jxuan083/aicup-solar-panel-final",
+          "url": "https://github.com/jxuan083/aicup-solar-panel-final"
+        },
+        "url": "https://github.com/jxuan083/aicup-solar-panel-final/blob/e0627de3b418c521339fef558ae8056edd5afe1a/src/mask_baseline.py"
+      }
+    ]
+  }
+]

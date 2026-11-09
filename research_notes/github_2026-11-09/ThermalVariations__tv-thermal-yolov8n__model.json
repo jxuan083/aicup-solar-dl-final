@@ -1,0 +1,13 @@
+{
+  "id": "ThermalVariations/tv-thermal-yolov8n",
+  "sha": "6c9894351ec5db7c483e6d6f854d55d1d485142f",
+  "gated": false,
+  "private": false,
+  "license": "agpl-3.0",
+  "files": [
+    ".gitattributes",
+    "README.md",
+    "best.pt",
+    "data.yaml"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "repo": "Nivedhaasai/Solar-PV-defect-detection",
+  "url": "https://github.com/Nivedhaasai/Solar-PV-defect-detection",
+  "default_branch": "main",
+  "pushed_at": "2026-02-15T11:27:36Z",
+  "stars": 0,
+  "license": null,
+  "archived": false,
+  "tree_truncated": false,
+  "file_count": 31,
+  "source_files": [
+    "README.md",
+    "frontend/app.py",
+    "frontend/models_interface.py",
+    "frontend/requirements.txt",
+    "models/Faster_R_CNN_Solar_PV_Hotspot.ipynb",
+    "models/train2/args.yaml"
+  ],
+  "weight_files": [
+    "models/train2/weights/best.pt",
+    "models/train2/weights/last.pt"
+  ]
+}

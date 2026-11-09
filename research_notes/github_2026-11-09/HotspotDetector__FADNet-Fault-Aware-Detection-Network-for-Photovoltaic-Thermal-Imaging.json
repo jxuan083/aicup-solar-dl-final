@@ -1,0 +1,28 @@
+{
+  "repo": "HotspotDetector/FADNet-Fault-Aware-Detection-Network-for-Photovoltaic-Thermal-Imaging",
+  "url": "https://github.com/HotspotDetector/FADNet-Fault-Aware-Detection-Network-for-Photovoltaic-Thermal-Imaging",
+  "default_branch": "main",
+  "pushed_at": "2026-06-08T07:00:46Z",
+  "stars": 4,
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "archived": false,
+  "tree_truncated": false,
+  "file_count": 1050,
+  "source_files": [
+    "LICENSE",
+    "README.md",
+    "YOLO Offline Demo/Demo/Dataset/data.yaml",
+    "YOLO Offline Demo/offline_inference.py",
+    "app.py",
+    "fadnet_base.ipynb",
+    "fadnet_trainingv1.ipynb",
+    "requirements.txt"
+  ],
+  "weight_files": []
+}

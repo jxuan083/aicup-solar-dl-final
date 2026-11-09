@@ -1,0 +1,14 @@
+{
+  "repo": "111b15175/AI_CUP",
+  "url": "https://github.com/111b15175/AI_CUP",
+  "branch": "main",
+  "pushed_at": "2026-11-01T12:20:16Z",
+  "license": null,
+  "file_count": 8,
+  "source_files": [
+    "README.md",
+    "make_submission.py",
+    "setup.ipynb"
+  ],
+  "weight_files": []
+}

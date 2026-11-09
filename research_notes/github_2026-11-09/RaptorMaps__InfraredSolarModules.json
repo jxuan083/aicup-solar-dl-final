@@ -1,0 +1,22 @@
+{
+  "repo": "RaptorMaps/InfraredSolarModules",
+  "url": "https://github.com/RaptorMaps/InfraredSolarModules",
+  "default_branch": "master",
+  "pushed_at": "2020-04-26T17:50:09Z",
+  "stars": 69,
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "archived": false,
+  "tree_truncated": false,
+  "file_count": 3,
+  "source_files": [
+    "LICENSE",
+    "README.md"
+  ],
+  "weight_files": []
+}

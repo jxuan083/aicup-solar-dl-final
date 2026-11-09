@@ -1,0 +1,20 @@
+{
+  "id": "4keles/solar-panel-od",
+  "sha": "52ab71a2c019f5efa38b56cfd7549f39b65bc1d1",
+  "gated": false,
+  "private": false,
+  "license": "mit",
+  "files": [
+    ".gitattributes",
+    "README.md",
+    "thermal-v1.0.4/best.onnx",
+    "thermal-v1.0.4/best.pt",
+    "thermal-v1.0.4/metadata.json",
+    "v1.2.0/best.onnx",
+    "v1.2.0/best.pt",
+    "v1.2.0/metadata.json",
+    "v1.2.1/best.onnx",
+    "v1.2.1/best.pt",
+    "v1.2.1/metadata.json"
+  ]
+}

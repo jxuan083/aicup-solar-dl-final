@@ -1,3 +1,5 @@
+> 2026-11-09更新：已找到同場社群repo收錄的10/12 kit詳細說明，與本地舊proxy在定位及文字彙整上不同；尚待官方原檔核驗。最新查核見[來源與差異](../research_notes/github_2026-11-09/summary.md)。下文10/08～10/09段落為歷史，不能繼續將「未找到kit」當當前已查證狀態。
+
 # 官方公式與優化切入點
 
 查證：2026-10-08。來源：[AIdea 官方競賽頁，Evaluation Criteria Guidelines／Evaluation Criteria](https://www.aidea-web.tw/topic/3c8ec48b-0dff-4b14-9b5e-d91bbb98c699)。

@@ -1,0 +1,29 @@
+{
+  "source": "User pasted AIdea leaderboard result",
+  "account": "xuan940830",
+  "uploaded_at": "2026-11-09 15:23:28 Asia/Taipei",
+  "submission_display_name": "submit_best_2026...json",
+  "intended_file": "submissions/submit_best_2026-11-09.json",
+  "intended_sha256": "c23a1fe35d9b91cc85a4942d21615d3c7353e68475c9fa1a5387459c7e6420b8",
+  "uploaded_bytes_independently_verified": false,
+  "rank": "194/204",
+  "actual": {
+    "total": 0.1287978,
+    "F1_TEXT": 0.0,
+    "F1_TIoU": 0.18399,
+    "TIoU_crack": 0.02898,
+    "TIoU_hotspot": 0.00843,
+    "TIoU_solar_panel": 0.51457
+  },
+  "prior_best_total": 0.0649634,
+  "delta_total_vs_prior_best": 0.0638344,
+  "local_development_macro_tiou": 0.8099894191199768,
+  "audit": {
+    "test_images": 1392,
+    "test_crack": 137,
+    "test_hotspot": 15,
+    "blank_anomaly_reasons": 0,
+    "IR_images_with_hotspot": 14
+  },
+  "status": "Official result poor; stop recommending this candidate as a validated strong submission"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "wcahca/solar-panel-inspection",
+  "sha": "4683db384dc0d5d4de0b8d63a1ff98526e7e58ca",
+  "gated": false,
+  "private": false,
+  "license": "cc-by-4.0",
+  "files": [
+    ".gitattributes",
+    "README.md",
+    "stage1_panel.pt",
+    "stage2_defect_v2.pt"
+  ]
+}

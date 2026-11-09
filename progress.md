@@ -179,3 +179,13 @@
 - 下一步先看官方新成績，再決定自動訓練迴圈；不要把0.8100當官方總分。重要分布差異：原EO model-free test只5537候選，最新EO定位37054候選；尚無test GT，不能依數量直接判勝負。後續若需拆解EO定位與分類，應固定分類器做新舊幾何對照，不能將full50分類與新定位的混合改動全歸因單一因素。
 
 - 全部產物回收並本機驗證後，已刪除本次 `pl-solar-submit-1109` 容器；`zb status` 確認workload清單為空。既有持久磁碟與其他專案資料保留。
+
+
+## 2026-11-09 15:23:28 官網回報與 GitHub／開放權重查核
+
+- 使用者貼回 `submit_best_2026...json`：**0.1287978，194/204**；F1_TIoU0.18399、F1_TEXT0、crack0.02898、hotspot0.00843、normal0.51457。原始紀錄 `docs/results/2026-11-09_best_development.json`；上傳bytes未獨立取得，依使用者檔名對應本輪候選。
+- 雖高於舊平台最佳0.0649634，仍遠低於baseline0.6523，不能將倍增當成功。舊本地0.8100不是有效的官網能力證據。提交前已看到test僅15個hotspot、EO候選5537對照新定位37054，仍用舊代理排名推薦，是本輪決策錯誤；不能只補一句「非官網分數」就把它當可靠選模依據。
+- 靜態核對：1392keys正確、152個異常reason均非空、15個hotspot分布於14張IR圖。文字零分不是漏寫reason；確切成因尚未證明。
+- 使用者要求查同場GitHub方案及可下載模型。找到同場 `GavinLou/aicup2026-solar-vlm-fewshot`（commit500a9bba449c388b680e223ee81711b33c638561）及 `111b15175/AI_CUP`（commit128bb5c2f71f75812fb9717c89f2633bf0d82393），均收錄標示為官方kit的詳細說明；屬社群鏡像，尚未與官方下載原件核驗。
+- 該說明描述的定位不是舊proxy的IoU≥.5一對一greedy：按最大交集獨立計recall／precision並處理重複；IoU≥.5只用於文字配對。文字按隱藏成因類別平均後做調和平均，任一成因缺配對可令全項為0。Gavin另有社群aicup_eval.py；不是官方評測原碼。細節見 `research_notes/github_2026-11-09/summary.md`。
+- 同場repo未找到已訓練權重（檔案列表無checkpoint，Gavin releases空）。已核對HF實際檔案與公開狀態：IR候選 `avinashreddy09/solar-defect-models/thermal_yolov8n_best.pt`、面板分割候選 `wcahca/solar-panel-inspection/stage1_panel.pt`；均不是本賽已驗證模型，尚未下載或推論。本輪只查資料，沒有重新開H100或新提交。

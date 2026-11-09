@@ -1,0 +1,17 @@
+{
+  "repo": "GavinLou/aicup2026-solar-vlm-fewshot",
+  "url": "https://github.com/GavinLou/aicup2026-solar-vlm-fewshot",
+  "branch": "main",
+  "pushed_at": "2026-10-26T10:33:56Z",
+  "license": null,
+  "file_count": 5589,
+  "source_files": [
+    "README.md",
+    "code/aicup_eval.py",
+    "code/find_best_reasons.py",
+    "code/make_splits.py",
+    "make_submission.py",
+    "requirements.txt"
+  ],
+  "weight_files": []
+}

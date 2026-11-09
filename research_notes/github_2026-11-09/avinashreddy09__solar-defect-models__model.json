@@ -1,0 +1,13 @@
+{
+  "id": "avinashreddy09/solar-defect-models",
+  "sha": "fcdfa627bb3aac51980c0461af17c6ebf5d68ace",
+  "gated": false,
+  "private": false,
+  "license": "mit",
+  "files": [
+    ".gitattributes",
+    "README.md",
+    "micro_crack_el_detector.onnx",
+    "thermal_yolov8n_best.pt"
+  ]
+}
