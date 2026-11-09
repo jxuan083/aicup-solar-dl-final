@@ -155,3 +155,5 @@
 - 預定以 EO／IR 20 epochs 最後定位權重、原主分支 quad（960px、conf .25、iou .7、max_det500）接最新分類模型，先評估固定530張val，再跑1392張test。文字沿用train-only scene-medoid；偽色IR保留raw RGB，不宣稱已解決domain shift。
 - 新入口 `scripts/h100_submission_runner.py`：傳輸雜湊驗證、凍結模型與門檻、完整coverage、官方checker與官方CSV核對、明確FAILED／COMPLETED狀態。語法與whitespace檢查通過；實際GPU推論尚未啟動，資料仍在傳輸。
 - 訓練資料離線包已核對並解壓；推論venv已備妥（ultralytics8.3.230、OpenCV4.12）。測試影像逐檔下載太慢，改傳單一tar；尚無本輪新分數、提交檔或平台提交。
+
+- 2026-11-09 15:02 Taipei：逐檔下載太慢，改為19個24MiB區塊（最後一塊約6MiB），全數傳送及SHA256通過並完成解壓；舊逐檔傳輸已明確停止。12個既有測試通過（幾何1、凍結分類2、CNN9）。背景推論已啟動PID4886，輸出 `/data/solar-inference-1109/project/outputs/submission-1109/`，state／pipeline.log；這是實際啟動，尚不能稱完成。
