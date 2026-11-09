@@ -119,7 +119,7 @@ def main():
         if set(merged) != ids or len(ids) != 1392:
             raise ValueError('Incomplete test keys')
         submission = out/'submit.json'
-        write(submission, merged)
+        submission.write_text(json.dumps(merged, ensure_ascii=False, separators=(',', ':')))
         spec = importlib.util.spec_from_file_location('official', root/'9_16_train_set/make_submission.py')
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
