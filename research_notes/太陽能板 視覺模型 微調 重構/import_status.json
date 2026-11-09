@@ -1,0 +1,43 @@
+{
+  "as_of_date": "2026-11-09",
+  "source": "Parent agent operational verification",
+  "model": "Qwen/Qwen3.8-27B",
+  "precision": "BF16",
+  "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "status": "not_imported",
+  "custom_model_count": 0,
+  "download_started": false,
+  "registered": false,
+  "deployed": false,
+  "visual_smoke_test_completed": false,
+  "cpu_attempt": {
+    "status": "failed_and_removed",
+    "reason": "Network is unreachable"
+  },
+  "gpu_connectivity_probe": {
+    "hugging_face_http_status": 200,
+    "status": "removed"
+  },
+  "shared_model_volume_gb": 1,
+  "s3_attempt": {
+    "job": "import-qwen3-8-27b-vision-bf16-0ee6",
+    "node": "node19",
+    "last_phase": "PENDING",
+    "reason": "FailedMount",
+    "volume": "pv-s3-s3-pvc-system-1794210883-vdtt-1794210883",
+    "message": "rpc error: code = Unknown desc = Timeout waiting for mount",
+    "event_count": 4,
+    "first_event_utc": "2026-11-09T07:55:23Z",
+    "last_event_utc": "2026-11-09T07:57:02Z",
+    "final_state": "stopped_and_deleted"
+  },
+  "workloads": [],
+  "retained_cache": {
+    "name": "qwen38-model-cache",
+    "size_gb": 100
+  },
+  "retry_prerequisites": [
+    "Fix and verify S3 volume mount, OR provide shared model space of at least 70GB together with CPU-node outbound download connectivity."
+  ],
+  "platform_repair_completed": false
+}

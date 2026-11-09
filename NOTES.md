@@ -165,3 +165,19 @@
 - 使用者要求查「讓agent調整權重」的論文。候選為 MIT SEAL《Self-Adapting Language Models》（https://arxiv.org/abs/2506.10943）：LLM產生self-edit訓練資料與更新指令，內層SFT更新權重、外層RL以更新後任務表現學習self-edit策略；論文以語言模型知識吸收與少樣本任務驗證，不能直接當本影像任務有效的證據。
 - 更貼近本競賽的工程路線為 AIDE《AI-Driven Exploration in the Space of Code》（https://arxiv.org/abs/2502.13138）：agent搜尋ML程式與實驗方案。可由agent控制資料增強、loss、架構、超參數與評估，實際神經網路權重由H100上的梯度下降更新；這與agent逐一生成所有權重不同。
 - 本輪先產生最新凍結模型的提交基準；後續自動優化以train-scene OOF選擇、固定外層val診斷，避免依競賽test或Public榜反覆調參。尚未啟動SEAL重現或額外自動訓練搜尋。
+
+
+## 2026-11-09：視覺底座與驗證重構研究完成，尚未實作
+
+- 決策稿：`reports/太陽能板 視覺模型 微調 重構.md`；詳細證據：`research_notes/太陽能板 視覺模型 微調 重構/`。主實驗建議 C-RADIOv4-H＋EO／IR 分開 LoRA／head，DINOv3-L 強對照；定位器獨立重建，不以 VLM 排名代替 TIoU 證據。新架構及新訓練尚未執行。
+- 前置工作：重建 `kit_mirror_20261012` 評分與手算 fixtures；原官方 kit 尚未取得。鏡像 12 組與本地 ID 對上，但分組來源未官方認證；裂痕只分布三組，需外層場景隔離及折內定位／裁圖／校準／原因庫。舊0.8100不能繼續當繳交選模依據。
+- 同場 repo 可借評分與資料邏輯，未見已訓練權重或明確 root license。AnomalyVFM 使用 RADIOv2.5-L；HF no_grad wrapper 不可直接拿來 LoRA 訓練。全板標籤不可冒充缺陷像素遮罩。
+- Qwen3.8-27B BF16 官方權重匯入：CPU 下載因無網路失敗並移除；GPU 可連 HF，惟共享模型磁碟僅1GB，改用 S3＋100GB cache＋H100、TTL2h 背景匯入。此刻新匯入剛啟動，尚未確認註冊、部署或實圖推論；操作結果由主工作流程續記。Qwen 定位為成因／文字支線。
+- 下一步依序完成 evaluator 契約、分組基準、固定分類器的定位對照、frozen vs LoRA 底座實驗，再比較文字支線；鎖定 recipe 後才全資料訓練及產 test，不承諾官網分數。
+
+
+### 2026-11-09：Qwen 匯入最終狀態更正
+
+- S3 匯入 `import-qwen3-8-27b-vision-bf16-0ee6` 排到 node19，但 S3 PV 掛載逾時（FailedMount）而停在 PENDING，模型下載從未開始；已停止並刪除，`zb status` 為空，目前沒有 GPU workload。自訂模型數仍為0，未完成匯入／註冊／部署／視覺 smoke test。
+- CPU helper 先前因無法連外失敗；一般 GPU box 可連 HF（HTTP200），共享模型磁碟僅1GB。專用100GB cache `qwen38-model-cache` 已建立並保留。
+- 下一次重試先驗證 S3 掛載正常，或具備至少70GB共享空間且CPU節點可連外下載。平台修復尚未完成；已選定官方 BF16 revision 不等於已取得模型。詳細事實存 `research_notes/太陽能板 視覺模型 微調 重構/import_status.json`。

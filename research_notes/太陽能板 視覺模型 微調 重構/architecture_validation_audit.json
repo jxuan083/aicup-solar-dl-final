@@ -1,0 +1,142 @@
+{
+  "audit_date": "2026-11-09",
+  "provenance": "Static metadata and local GT audit; public derived fold table not authenticated official train_groups.csv",
+  "mirror_fold_source": "https://github.com/GavinLou/aicup2026-solar-vlm-fewshot/blob/500a9bba449c388b680e223ee81711b33c638561/splits/folds.csv",
+  "mirror_fold_sha256": "b04aaf152dbfc3763f36162950fd59dc0ee77d6a0630383e0442cd734256baee",
+  "historical_split_sha256": "464b1b4f19689d6f8c2aee3316cba8d2775d11e3461bbcef700e9d8f4ee0eaaa",
+  "frame_count": 1046,
+  "unique_frame_count": 1046,
+  "frame_ids_match": true,
+  "overlap_groups": [
+    "G04",
+    "G01",
+    "G02",
+    "G07",
+    "G10"
+  ],
+  "historical_partition_by_mirror_group": {
+    "G04": {
+      "train": 301,
+      "val": 4
+    },
+    "G01": {
+      "val": 61,
+      "train": 227
+    },
+    "G02": {
+      "val": 143,
+      "train": 54
+    },
+    "G07": {
+      "val": 37,
+      "train": 21
+    },
+    "G10": {
+      "train": 56,
+      "val": 16
+    },
+    "G09": {
+      "train": 18
+    },
+    "G12": {
+      "train": 23
+    },
+    "G11": {
+      "train": 40
+    },
+    "G03": {
+      "train": 23
+    },
+    "G05": {
+      "train": 11
+    },
+    "G08": {
+      "train": 7
+    },
+    "G06": {
+      "val": 4
+    }
+  },
+  "group_label_support": {
+    "G04": {
+      "pairs": 305,
+      "EO_crack_instances": 310,
+      "IR_hotspot_instances": 216
+    },
+    "G01": {
+      "pairs": 288,
+      "EO_crack_instances": 34,
+      "IR_hotspot_instances": 7
+    },
+    "G02": {
+      "pairs": 197,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 190
+    },
+    "G07": {
+      "pairs": 58,
+      "EO_crack_instances": 8,
+      "IR_hotspot_instances": 0
+    },
+    "G10": {
+      "pairs": 72,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    },
+    "G09": {
+      "pairs": 18,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    },
+    "G12": {
+      "pairs": 23,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    },
+    "G11": {
+      "pairs": 40,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    },
+    "G03": {
+      "pairs": 23,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 31
+    },
+    "G05": {
+      "pairs": 11,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    },
+    "G08": {
+      "pairs": 7,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    },
+    "G06": {
+      "pairs": 4,
+      "EO_crack_instances": 0,
+      "IR_hotspot_instances": 0
+    }
+  },
+  "template_audit": {
+    "hotspot_instances": 444,
+    "unique_reasons": 80,
+    "selected_hotspot_sentence": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。",
+    "selected_sentence_train_count": 2,
+    "selected_sentence_val_count": 0,
+    "diode_term_count": 31,
+    "internal_electrical_term_count": 207
+  },
+  "original_file_search": {
+    "roots": [
+      "/Users/pl/Downloads",
+      "/Users/pl/Library/Mobile Documents/com~apple~CloudDocs/課業"
+    ],
+    "exact_train_groups_csv_found": false,
+    "competition_kit_named_files_found": false,
+    "zip_candidate_filename_pattern": "solar|aicup|9_16|9_30|author|1012|train|補充",
+    "matching_zip_candidates": 0,
+    "limitation": "Does not cover other directories or differently named archive contents; no credential/account access used"
+  }
+}

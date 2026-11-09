@@ -189,3 +189,19 @@
 - 使用者要求查同場GitHub方案及可下載模型。找到同場 `GavinLou/aicup2026-solar-vlm-fewshot`（commit500a9bba449c388b680e223ee81711b33c638561）及 `111b15175/AI_CUP`（commit128bb5c2f71f75812fb9717c89f2633bf0d82393），均收錄標示為官方kit的詳細說明；屬社群鏡像，尚未與官方下載原件核驗。
 - 該說明描述的定位不是舊proxy的IoU≥.5一對一greedy：按最大交集獨立計recall／precision並處理重複；IoU≥.5只用於文字配對。文字按隱藏成因類別平均後做調和平均，任一成因缺配對可令全項為0。Gavin另有社群aicup_eval.py；不是官方評測原碼。細節見 `research_notes/github_2026-11-09/summary.md`。
 - 同場repo未找到已訓練權重（檔案列表無checkpoint，Gavin releases空）。已核對HF實際檔案與公開狀態：IR候選 `avinashreddy09/solar-defect-models/thermal_yolov8n_best.pt`、面板分割候選 `wcahca/solar-panel-inspection/stage1_panel.pt`；均不是本賽已驗證模型，尚未下載或推論。本輪只查資料，沒有重新開H100或新提交。
+
+
+## 2026-11-09：視覺底座與驗證重構研究完成，尚未實作
+
+- 決策稿：`reports/太陽能板 視覺模型 微調 重構.md`；詳細證據：`research_notes/太陽能板 視覺模型 微調 重構/`。主實驗建議 C-RADIOv4-H＋EO／IR 分開 LoRA／head，DINOv3-L 強對照；定位器獨立重建，不以 VLM 排名代替 TIoU 證據。新架構及新訓練尚未執行。
+- 前置工作：重建 `kit_mirror_20261012` 評分與手算 fixtures；原官方 kit 尚未取得。鏡像 12 組與本地 ID 對上，但分組來源未官方認證；裂痕只分布三組，需外層場景隔離及折內定位／裁圖／校準／原因庫。舊0.8100不能繼續當繳交選模依據。
+- 同場 repo 可借評分與資料邏輯，未見已訓練權重或明確 root license。AnomalyVFM 使用 RADIOv2.5-L；HF no_grad wrapper 不可直接拿來 LoRA 訓練。全板標籤不可冒充缺陷像素遮罩。
+- Qwen3.8-27B BF16 官方權重匯入：CPU 下載因無網路失敗並移除；GPU 可連 HF，惟共享模型磁碟僅1GB，改用 S3＋100GB cache＋H100、TTL2h 背景匯入。此刻新匯入剛啟動，尚未確認註冊、部署或實圖推論；操作結果由主工作流程續記。Qwen 定位為成因／文字支線。
+- 下一步依序完成 evaluator 契約、分組基準、固定分類器的定位對照、frozen vs LoRA 底座實驗，再比較文字支線；鎖定 recipe 後才全資料訓練及產 test，不承諾官網分數。
+
+
+### 2026-11-09：Qwen 匯入最終狀態更正
+
+- S3 匯入 `import-qwen3-8-27b-vision-bf16-0ee6` 排到 node19，但 S3 PV 掛載逾時（FailedMount）而停在 PENDING，模型下載從未開始；已停止並刪除，`zb status` 為空，目前沒有 GPU workload。自訂模型數仍為0，未完成匯入／註冊／部署／視覺 smoke test。
+- CPU helper 先前因無法連外失敗；一般 GPU box 可連 HF（HTTP200），共享模型磁碟僅1GB。專用100GB cache `qwen38-model-cache` 已建立並保留。
+- 下一次重試先驗證 S3 掛載正常，或具備至少70GB共享空間且CPU節點可連外下載。平台修復尚未完成；已選定官方 BF16 revision 不等於已取得模型。詳細事實存 `research_notes/太陽能板 視覺模型 微調 重構/import_status.json`。

@@ -1,0 +1,93 @@
+[
+  {
+    "id": "nvidia/C-RADIOv4-H",
+    "sha": "0057b339059c0b9e1b4ba996f975410ebbfdfcc8",
+    "gated": false,
+    "license": "other",
+    "weights": [
+      {
+        "name": "model.safetensors",
+        "bytes": 2606626368,
+        "sha256": "851f283468118830a08e70173f1ab9a30f613c704958fc0b3c8e638aef738f81"
+      }
+    ]
+  },
+  {
+    "id": "nvidia/C-RADIOv4-SO400M",
+    "sha": "c0457f5dc26ca145f954cd4fc5bb6114e5705ad8",
+    "gated": false,
+    "license": "other",
+    "weights": [
+      {
+        "name": "model.safetensors",
+        "bytes": 1724986512,
+        "sha256": "23e0c117de49d4ce909150fe6658d470829e6639647c7a5b035ce82e0d5b763c"
+      }
+    ]
+  },
+  {
+    "id": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+    "sha": "ea8dc2863c51be0a264bab82070e3e8836b02d51",
+    "gated": "manual",
+    "license": "other",
+    "weights": [
+      {
+        "name": "model.safetensors",
+        "bytes": 1212559808,
+        "sha256": "dcb2e45127cccbf1601e5f42fef165eea275c8e5213197e8dcf3f48822718179"
+      }
+    ]
+  },
+  {
+    "id": "facebook/dinov3-vitl16-pretrain-sat493m",
+    "sha": "f692fa42da72c6797b67cd73494a168d1120d3ee",
+    "gated": "manual",
+    "license": "other",
+    "weights": [
+      {
+        "name": "model.safetensors",
+        "bytes": 1212559808,
+        "sha256": "4e6356d992c1301b5e7c275f465e47296c5c4ad17052e262b29fc21e82ccc698"
+      }
+    ]
+  },
+  {
+    "id": "robbyant/lingbot-vision-vit-large",
+    "sha": "5e0370623d4fa5db945d00bc47a8545eed407d6b",
+    "gated": false,
+    "license": "apache-2.0",
+    "weights": [
+      {
+        "name": "model.pt",
+        "bytes": 1213035142,
+        "sha256": "5b5eb67ebbf990b747658ecf90f1cf2b93f5b0e8dfdfbceb060ae1fc364deb8f"
+      }
+    ]
+  },
+  {
+    "id": "robbyant/lingbot-vision-vit-base",
+    "sha": "f606f8c6c4002234ea68038f4d7c7cf57da96dfa",
+    "gated": false,
+    "license": "apache-2.0",
+    "weights": [
+      {
+        "name": "model.pt",
+        "bytes": 342852282,
+        "sha256": "783dfb59014c34e9f0013db60bf6f5cc3c6b0604eb9528fb5df65e80769c5825"
+      }
+    ]
+  },
+  {
+    "id": "robbyant/lingbot-vision-vit-giant",
+    "sha": "f87d0865a0ae06e640a09be153cb0ba2bda5156d",
+    "gated": false,
+    "license": "apache-2.0",
+    "weights": [
+      {
+        "name": "model.pt",
+        "bytes": 4538103510,
+        "sha256": "ba9d0b3058b12166c491079b09a67aae6c9cd4cc46299717524c58ba6a4fe8bf"
+      }
+    ]
+  }
+]
