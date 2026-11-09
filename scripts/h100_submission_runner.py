@@ -115,14 +115,17 @@ def main():
         spec = importlib.util.spec_from_file_location('official', root/'9_16_train_set/make_submission.py')
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
-        errors = checker.check(str(submission), sorted(ids))
+        official_ids = checker.load_test_list(str(root/'9_30_test_set/test_images.csv'))
+        if len(official_ids) != len(set(official_ids)) or set(official_ids) != ids:
+            raise ValueError('Organizer test list differs from test image files')
+        errors = checker.check(str(submission), official_ids)
         if errors:
             raise ValueError(errors)
         counts = Counter(o['label'] for objects in merged.values() for o in objects)
         if any(not o.get('reason', '').strip() for objects in merged.values() for o in objects if o['label'] != 'solar_panel'):
             raise ValueError('Missing anomaly reason')
         state('COMPLETED', images=len(merged), counts=dict(counts), sha256=sha(submission),
-              official_format_check='passed', test_list_source='exact image enumeration; organizer CSV unavailable',
+              official_format_check='passed', test_list_source='organizer test_images.csv, cross-checked against image files',
               official_submission='not uploaded', official_score=None)
     except Exception as error:
         state('FAILED', error_type=type(error).__name__, error=str(error))
