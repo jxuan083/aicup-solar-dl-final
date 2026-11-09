@@ -158,3 +158,10 @@
 - v2 instance總分0.0643389，L0.09191，T／crack／hotspot皆0，normal0.27573，72/72。比probe1降低0.0006245，平台最佳仍probe1。
 - 原0.22點預估錯誤，條件BERTScore0.51不可直接當平台文字分，正常倍率套hotspot失敗。不推薦再提交只換句子的同框版本；先修異常配對與定位。
 - 原預測不覆寫，回報與反饋見docs/PUBLIC_V2_REVIEW.md與docs/results/2026-10-11_v2_text_instance.json。
+
+
+## Agent 管理權重更新的論文與適用性（2026-11-09）
+
+- 使用者要求查「讓agent調整權重」的論文。候選為 MIT SEAL《Self-Adapting Language Models》（https://arxiv.org/abs/2506.10943）：LLM產生self-edit訓練資料與更新指令，內層SFT更新權重、外層RL以更新後任務表現學習self-edit策略；論文以語言模型知識吸收與少樣本任務驗證，不能直接當本影像任務有效的證據。
+- 更貼近本競賽的工程路線為 AIDE《AI-Driven Exploration in the Space of Code》（https://arxiv.org/abs/2502.13138）：agent搜尋ML程式與實驗方案。可由agent控制資料增強、loss、架構、超參數與評估，實際神經網路權重由H100上的梯度下降更新；這與agent逐一生成所有權重不同。
+- 本輪先產生最新凍結模型的提交基準；後續自動優化以train-scene OOF選擇、固定外層val診斷，避免依競賽test或Public榜反覆調參。尚未啟動SEAL重現或額外自動訓練搜尋。

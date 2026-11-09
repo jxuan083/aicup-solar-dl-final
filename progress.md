@@ -146,3 +146,12 @@
 - 依既定規則（只看原色 OOF F1）暫選 EO_full50、IR_full50（provisional）；25%→50% 抽樣在 OOF F1 上差異極小（EO +0.004、IR +0.001），不足以宣稱有效。val／TIoU 尚未讀取。
 - 四個 global-local arm 全部失敗，原因：容器 `/dev/shm` 不足，`DataLoader worker ... unable to allocate shared memory ... No space left on device`。屬環境問題，不是方法結果。修法：`num_workers=0` 或 `torch.multiprocessing.set_sharing_strategy("file_system")`，或開 box 時加大 shm。
 - 其餘 20 組仍 QUEUED。
+
+
+## 2026-11-09：最新模型提交檔準備（進行中）
+
+- 使用者授權使用 H100 跑最新成果並準備比賽提交檔。已啟動 `pl-solar-submit-1109`，掛既有 `pl-aspire-work:/data`；TTL 至 2026-11-09 16:40 Taipei。
+- 已確認 11/02 原色 train-scene OOF 暫選仍為 `EO_full50`／`IR_full50`，門檻分別 0.7240905762／0.8499711752。權重與原報告已回收 `outputs/latest-models-1109/` 並通過 SHA256；不重新校正門檻。
+- 預定以 EO／IR 20 epochs 最後定位權重、原主分支 quad（960px、conf .25、iou .7、max_det500）接最新分類模型，先評估固定530張val，再跑1392張test。文字沿用train-only scene-medoid；偽色IR保留raw RGB，不宣稱已解決domain shift。
+- 新入口 `scripts/h100_submission_runner.py`：傳輸雜湊驗證、凍結模型與門檻、完整coverage、官方checker與官方CSV核對、明確FAILED／COMPLETED狀態。語法與whitespace檢查通過；實際GPU推論尚未啟動，資料仍在傳輸。
+- 訓練資料離線包已核對並解壓；推論venv已備妥（ultralytics8.3.230、OpenCV4.12）。測試影像逐檔下載太慢，改傳單一tar；尚無本輪新分數、提交檔或平台提交。
