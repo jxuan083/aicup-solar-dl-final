@@ -23,6 +23,7 @@ def main():
     import numpy as np
     import torch
     from ultralytics import YOLO
+    import ultralytics
     from mask_baseline import fit_quad
     if not torch.cuda.is_available():
         raise RuntimeError('CUDA required')
@@ -39,10 +40,17 @@ def main():
     def run(parts):
         subprocess.run([sys.executable, '-u', *map(str, parts)], check=True)
     try:
+        input_hashes = json.loads((root.parent/'input-hashes.json').read_text())
+        for name, expected in input_hashes.items():
+            if sha(root/name) != expected:
+                raise ValueError(f'Transfer checksum mismatch: {name}')
         manifest = {'classifier_selection': 'EO_full50 and IR_full50: provisional original-color train-scene OOF winners, selected before this run',
                     'geometry': 'last epoch 20, quad, imgsz960/conf0.25/iou0.7/max_det500; predeclared primary branch',
                     'pseudocolor': 'raw RGB, identical to validation; real palette robustness not established',
-                    'gpu': torch.cuda.get_device_name(0), 'sha256': {}}
+                    'gpu': torch.cuda.get_device_name(0),
+                    'versions': {'torch': torch.__version__, 'ultralytics': ultralytics.__version__,
+                                 'opencv': cv2.__version__, 'numpy': np.__version__},
+                    'verified_transfer_files': len(input_hashes), 'sha256': {}}
         for modality in ('EO', 'IR'):
             arm = args.models/f'{modality}_full50'
             weight = arm/'model.pt'
