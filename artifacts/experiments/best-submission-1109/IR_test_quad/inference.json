@@ -1,0 +1,24 @@
+{
+  "modality": "IR",
+  "partition": "test",
+  "images": 696,
+  "counts": {
+    "solar_panel": 33364,
+    "hotspot": 13
+  },
+  "view_mode": "full",
+  "pooling": "max",
+  "threshold": 0.998498797416687,
+  "threshold_source": "Frozen train-scene OOF checkpoint; no recalibration",
+  "input_sha256": {
+    "/tmp/ir-original-1022.pt": "1adab554b9854cfcd368665e7b750980b3d23c9a5afbc02f9d14299beb94a19b",
+    "/data/solar-inference-1109/project/outputs/submission-1109/IR_test_quad.json": "7b407e4b5412d4d1397b3e1fd2d3e933fc190a5516bb303367b410e19a7bd3b3",
+    "/data/solar-inference-1109/project/outputs/text-full-1022/deployment_templates.json": "fefd296de5f3b2143229a3f661a2219bd098e3202c845a90f1121f913fe927a9"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "warnings": [
+    "No GT labels read; incoming candidate labels ignored.",
+    "Automatic-crop distribution shift is not corrected by this script.",
+    "Raw RGB is preserved; pseudocolor IR robustness is not established."
+  ]
+}

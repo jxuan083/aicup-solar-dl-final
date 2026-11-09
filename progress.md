@@ -168,3 +168,12 @@
 - 最新test1392張推論完成：70,431物件（normal70,147／crack124／hotspot160）。`outputs/submission-1109/submit.json` 8.27MB，官方CSV／checker於H100及本機均通過，SHA256 `e62c82fd2db530269b821b0dc8367a5f94451d1afd6b4940ebd82c66ee4ed0df`。完整非快取產物已取回並核對，尚未上傳官網。
 - 使用者接著要求可上傳目前較高成果，因此另重現10/22原始CNN權重：EO模型`a88173...`、IR模型`1adab55...`，不是11/02重訓權重。EO使用原model-free連通區幾何；IR使用20epoch last。主分支quad歷史0.7915947，foreground_quad診斷歷史0.8112681，後者曾看val，不能稱獨立泛化證據。
 - 入口 `scripts/h100_best_submission_runner.py`；輸出容器暫存 `/tmp/solar-best-1109/`，與full50檔分開。會先完整重現val，再產兩個test提交候選；不得將較高歷史分數套到尚未驗證的新檔。
+
+
+## 2026-11-09 15:18 Taipei：可繳交候選已完成並回收
+
+- 主分支 **0.7915947382** 精確重現；foreground分支本輪 **0.8099894191**，是本輪較高候選。歷史0.8112681略高；本輪val hotspot預測128而舊紀錄129，成因未隔離，明確採本輪分數而不冒稱精確重現。
+- 建議繳交 `submissions/submit_best_2026-11-09.json`：4.92MB、1392張／38955物件（normal38803、crack137、hotspot15），SHA256 `c23a1fe35d9b91cc85a4942d21615d3c7353e68475c9fa1a5387459c7e6420b8`。備份主分支 `submissions/submit_primary_2026-11-09.json`，SHA256 `fcbe395c8aa2a8c477844ed836ad48325411b05da7cbc27dcd5d208555937c1e`。
+- 兩份官方CSV coverage／官方checker於H100與本機全部通過；異常reason無空白；完整archive回收SHA256核對，best archive `1e29b89bd49bbe1cbe35da75b5a766336a57e1fe52708e2f5e0aa6fc3d8eea47`。尚未上傳官網，使用者要自己繳交。
+- 本機非快取產物在 `outputs/best-submission-1109/`；持久磁碟備份 `/data/solar-inference-1109/final-artifacts-1109/`，本次暫存symlink已還原成持久的非快取結果。權重本機原始副本與11/02最新模型備份均保留。
+- 下一步先看官方新成績，再決定自動訓練迴圈；不要把0.8100當官方總分。重要分布差異：原EO model-free test只5537候選，最新EO定位37054候選；尚無test GT，不能依數量直接判勝負。後續若需拆解EO定位與分類，應固定分類器做新舊幾何對照，不能將full50分類與新定位的混合改動全歸因單一因素。

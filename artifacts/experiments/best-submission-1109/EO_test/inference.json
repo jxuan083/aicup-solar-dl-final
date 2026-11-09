@@ -1,0 +1,24 @@
+{
+  "modality": "EO",
+  "partition": "test",
+  "images": 696,
+  "counts": {
+    "solar_panel": 5400,
+    "crack": 137
+  },
+  "view_mode": "full",
+  "pooling": "max",
+  "threshold": 0.9899863600730896,
+  "threshold_source": "Frozen train-scene OOF checkpoint; no recalibration",
+  "input_sha256": {
+    "/tmp/eo-original-1022.pt": "a88173abc0bdbccab2c7119e0e836024ce65077c759de088cb5668e7f0512760",
+    "/tmp/solar-best-1109/EO_test_geometry.json": "14e4e8a8f0873cdb5451f1eaf69dd1864b2a99b4c4f0177a7869e7c80fef1070",
+    "/data/solar-inference-1109/project/outputs/text-full-1022/deployment_templates.json": "fefd296de5f3b2143229a3f661a2219bd098e3202c845a90f1121f913fe927a9"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "warnings": [
+    "No GT labels read; incoming candidate labels ignored.",
+    "Automatic-crop distribution shift is not corrected by this script.",
+    "Raw RGB is preserved; pseudocolor IR robustness is not established."
+  ]
+}

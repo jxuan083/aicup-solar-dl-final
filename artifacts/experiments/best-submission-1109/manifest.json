@@ -1,0 +1,12 @@
+{
+  "model_sha256": {
+    "EO": "a88173abc0bdbccab2c7119e0e836024ce65077c759de088cb5668e7f0512760",
+    "IR": "1adab554b9854cfcd368665e7b750980b3d23c9a5afbc02f9d14299beb94a19b"
+  },
+  "EO_geometry": "Original model-free foreground connected components, mask_baseline.predict_image",
+  "IR_geometry": "20-epoch last checkpoint; quad primary and foreground_quad diagnostic",
+  "selection": "User requests highest historical development result; foreground branch was inspected on val, not independent generalization evidence",
+  "thresholds": "Original 2026-10-22 train-scene OOF checkpoints; unchanged",
+  "text": "Frozen train-only scene-medoid deployment templates; no official text score",
+  "official_score": null
+}

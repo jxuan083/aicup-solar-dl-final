@@ -1,0 +1,26 @@
+{
+  "status": "COMPLETED",
+  "utc": "2026-11-09T07:18:16Z",
+  "files": {
+    "quad": {
+      "macro_tiou": 0.7915947381565919,
+      "sha256": "fcbe395c8aa2a8c477844ed836ad48325411b05da7cbc27dcd5d208555937c1e",
+      "counts": {
+        "solar_panel": 38764,
+        "crack": 137,
+        "hotspot": 13
+      }
+    },
+    "foreground_quad": {
+      "macro_tiou": 0.8099894191199768,
+      "sha256": "c23a1fe35d9b91cc85a4942d21615d3c7353e68475c9fa1a5387459c7e6420b8",
+      "counts": {
+        "solar_panel": 38803,
+        "crack": 137,
+        "hotspot": 15
+      }
+    }
+  },
+  "official_score": null,
+  "official_submission": "not uploaded"
+}
