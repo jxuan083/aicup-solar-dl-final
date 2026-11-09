@@ -1,0 +1,15 @@
+{
+  "status": "COMPLETED",
+  "utc": "2026-11-09T07:07:47Z",
+  "images": 1392,
+  "counts": {
+    "solar_panel": 70147,
+    "crack": 124,
+    "hotspot": 160
+  },
+  "sha256": "e62c82fd2db530269b821b0dc8367a5f94451d1afd6b4940ebd82c66ee4ed0df",
+  "official_format_check": "passed",
+  "test_list_source": "organizer test_images.csv, cross-checked against image files",
+  "official_submission": "not uploaded",
+  "official_score": null
+}

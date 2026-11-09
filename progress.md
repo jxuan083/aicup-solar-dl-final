@@ -160,3 +160,11 @@
 
 - 本輪首跑已完成 EO／IR val 定位與 EO 分類；IR 建裁切快取時 SIGBUS，實測 `/data` 94GB／100% 僅剩4MiB，`/tmp` 容器本地磁碟尚有14TB。這是快取磁碟問題，不是模型方法失敗。只移動本輪 `outputs/submission-1109` 至 `/tmp/solar-submission-1109` 並保留symlink，清除本輪已驗證的重複傳輸包；其他專案資料不動。權重與門檻不變，修復後重跑。
 - macOS tar 夾帶的 AppleDouble `._*` metadata 已按magic驗證後從本輪工作副本移除；實際test EO／IR各696張。原始資料與本機檔案未修改。
+
+
+## 2026-11-09 最新 full50 組合完成；轉產歷史較佳版本
+
+- 最新完整530張val三類macro TIoU **0.7542058288**，normal0.8950201／crack0.4871696／hotspot0.8804278。裂痕27個預測、val9個GT，是本輪主要下降來源；不將原色OOF小幅增益當成實測泛化改善。
+- 最新test1392張推論完成：70,431物件（normal70,147／crack124／hotspot160）。`outputs/submission-1109/submit.json` 8.27MB，官方CSV／checker於H100及本機均通過，SHA256 `e62c82fd2db530269b821b0dc8367a5f94451d1afd6b4940ebd82c66ee4ed0df`。完整非快取產物已取回並核對，尚未上傳官網。
+- 使用者接著要求可上傳目前較高成果，因此另重現10/22原始CNN權重：EO模型`a88173...`、IR模型`1adab55...`，不是11/02重訓權重。EO使用原model-free連通區幾何；IR使用20epoch last。主分支quad歷史0.7915947，foreground_quad診斷歷史0.8112681，後者曾看val，不能稱獨立泛化證據。
+- 入口 `scripts/h100_best_submission_runner.py`；輸出容器暫存 `/tmp/solar-best-1109/`，與full50檔分開。會先完整重現val，再產兩個test提交候選；不得將較高歷史分數套到尚未驗證的新檔。

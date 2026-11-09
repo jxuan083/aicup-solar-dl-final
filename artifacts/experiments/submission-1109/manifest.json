@@ -1,0 +1,20 @@
+{
+  "classifier_selection": "EO_full50 and IR_full50: provisional original-color train-scene OOF winners, selected before this run",
+  "geometry": "last epoch 20, quad, imgsz960/conf0.25/iou0.7/max_det500; predeclared primary branch",
+  "pseudocolor": "raw RGB, identical to validation; real palette robustness not established",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "versions": {
+    "torch": "2.13.0a0+8145d630e8.nv26.06",
+    "ultralytics": "8.3.230",
+    "opencv": "4.12.0",
+    "numpy": "2.1.0"
+  },
+  "verified_transfer_files": 1458,
+  "sha256": {
+    "/data/solar-results/EO_full50/model.pt": "14d8b48b6347e37b365f4472cebc861b068d16a1fb3a2f744ab360e2b8b0bd25",
+    "/data/solar-inference-1109/project/outputs/full-loc-eo-1022/last.pt": "a640fd3a53b1d073b6b9dfae63512ccb3663109274a0c5172509b8e1cc552326",
+    "/data/solar-results/IR_full50/model.pt": "a5eefc797a7789b9073f2dac48fe29251d0a4333bd6aec8dab582da0ceb29341",
+    "/data/solar-inference-1109/project/outputs/full-loc-ir-1022/last.pt": "6419dfd2fd58a9efcd7ed1d338d7bbcfb5cd0de8c2844f2ccdb2869d2ef40d80",
+    "/data/solar-inference-1109/project/outputs/text-full-1022/deployment_templates.json": "fefd296de5f3b2143229a3f661a2219bd098e3202c845a90f1121f913fe927a9"
+  }
+}
