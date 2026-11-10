@@ -187,7 +187,7 @@ def main():
         (args.out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         baseline = {k: predict_image(str(source / "image" / f"{Path(k).stem}.jpg")) for k in gt}
         report = {"metric": f"Approximate geometry-only TIoU; not official score; same {len(gt)} keys in every arm",
-                  "manifest": manifest, "gpu": gpu, "versions": {p: importlib.metadata.version(p) for p in ("ultralytics", "numpy", "opencv-python", "shapely")},
+                  "manifest": manifest, "gpu": gpu, "versions": {**{p: importlib.metadata.version(p) for p in ("ultralytics", "numpy", "shapely")}, "opencv-python": cv2.__version__},
                   "arms": {"mask_baseline": evaluate(gt, baseline, list(gt))}, "latency_seconds": {}}
         (args.out / "mask_baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
 
