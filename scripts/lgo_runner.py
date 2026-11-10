@@ -235,6 +235,17 @@ def main():
                         # mask_baseline.fit_quad and image-boundary clipping.
                         shutil.copyfile(loc / 'finetuned_last_quad.json', candidates)
                     stage(f'{fold}_{modality}_localization', directory, [candidates, loc / 'report.json'], localization)
+                    # rectify() rejects sub-pixel quads; drop them so one bad detection cannot abort a fold.
+                    import cv2
+                    import numpy as np
+                    raw = read(candidates)
+                    kept = {key: [obj for obj in objects if len(obj['points']) >= 3 and min(
+                        cv2.minAreaRect(np.asarray(obj['points'], dtype=np.float32))[1]) >= 0.25]
+                        for key, objects in raw.items()}
+                    dropped = sum(map(len, raw.values())) - sum(map(len, kept.values()))
+                    print(utc(), 'DEGENERATE_DROPPED', fold, modality, dropped, flush=True)
+                    candidates = directory / 'candidates_valid.json'
+                    write(candidates, kept)
                     cnn = directory / 'classifier'
                     def classifier():
                         command = ['src/eo_cnn_probe.py', '--modality', modality, '--split', split_path,
