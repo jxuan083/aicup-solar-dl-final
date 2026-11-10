@@ -69,6 +69,7 @@ def normalize_polygon(points, width, height):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--split", type=Path, default=Path("data/split.json"))
     parser.add_argument("--modality", choices=("EO", "IR"), default="IR")
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=4)
@@ -123,7 +124,7 @@ def main():
     cv2.setNumThreads(1)
     settings.update({k: False for k in ("sync", "wandb", "mlflow") if k in settings})
     source = Path("9_16_train_set/train") / args.modality
-    split = read("data/split.json")
+    split = read(args.split)
     train_ids = sample_scenes(split, "train", args.train_count, 20261012)
     val_ids = sample_scenes(split, "val", args.val_count, 20261013)
     assert not set(train_ids) & set(val_ids)
@@ -137,7 +138,7 @@ def main():
                 "train_ids": train_ids, "val_ids": val_ids,
                 "train_scenes": len({split["groups"][i] for i in train_ids}),
                 "val_scenes": len({split["groups"][i] for i in val_ids}),
-                "split_sha256": hashlib.sha256(Path("data/split.json").read_bytes()).hexdigest(),
+                "split_sha256": hashlib.sha256(args.split.read_bytes()).hexdigest(),
                 "source_checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 "source": "https://imr.ciirc.cvut.cz/uploads/Datasets/PV_YOLOv8_models.zip",
                 "epochs": args.epochs, "imgsz": args.imgsz, "batch": args.batch,
