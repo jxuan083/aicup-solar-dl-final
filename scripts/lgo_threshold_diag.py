@@ -7,10 +7,11 @@ spec = importlib.util.spec_from_file_location('ev', P / 'outputs/github-research
 ev = importlib.util.module_from_spec(spec); spec.loader.exec_module(ev)
 read = lambda p: json.loads(Path(p).read_text(encoding='utf-8-sig'))
 DEF = {'EO': 'crack', 'IR': 'hotspot'}
+MODS = sys.argv[3].split(',') if len(sys.argv) > 3 else ['EO', 'IR']
 units = {}
 for f in 'ABC':
     split = read(P / f'data/lgo/fold_{f}.json')
-    for m in ('EO', 'IR'):
+    for m in MODS:
         d = O / f'fold_{f}' / m; c = DEF[m]
         cand = read(d / 'candidates_valid.json')
         z = np.load(d / 'applied/scores.npz')
@@ -46,7 +47,7 @@ for name, u in units.items():
     print(name, json.dumps({k: v for k, v in res[name].items() if k != 'curve'}), flush=True)
     print('   curve', {k: (round(v[0], 3), v[1]) for k, v in curve.items()}, flush=True)
 # pooled F1 per modality for a single shared fraction (selectable on validation) and train-prevalence rule
-for m in ('EO', 'IR'):
+for m in MODS:
     us = [units[f + m] for f in 'ABC']; c = DEF[m]
     gt = {k: v for u in us for k, v in u['gt'].items()}; keys = sorted(gt)
     def pooled(ts):
