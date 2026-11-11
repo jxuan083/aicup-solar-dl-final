@@ -75,7 +75,12 @@ def score_objects(model, objects, image_dir, imgsz):
         path = image_dir / f'{fid}.jpg'
         if not path.is_file():
             raise FileNotFoundError(path)
-        polygons = [polygon(o['points'], f'{fid}:{i}') for i, o in enumerate(objects[fid])]
+        polygons = []
+        for i, o in enumerate(objects[fid]):
+            try:
+                polygons.append(polygon(o['points'], f'{fid}:{i}'))
+            except ValueError:
+                polygons.append(None)  # degenerate panel: score 0, row order kept
         if not polygons:
             continue
         results = model.predict(str(path), device=0, imgsz=imgsz, **PREDICT)
@@ -105,7 +110,7 @@ def score_objects(model, objects, image_dir, imgsz):
                 continue  # degenerate predicted mask; GT/candidate polygons stay strict
         for i, candidate in enumerate(polygons):
             primary, best_iou, best_conf = 0., 0., 0.
-            for detection, confidence in detections:
+            for detection, confidence in (detections if candidate is not None else []):
                 intersection = candidate.intersection(detection).area if candidate.intersects(detection) else 0.
                 union = candidate.area + detection.area - intersection
                 iou = float(intersection / union) if union else 0.
