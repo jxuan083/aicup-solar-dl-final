@@ -205,3 +205,18 @@
 - S3 匯入 `import-qwen3-8-27b-vision-bf16-0ee6` 排到 node19，但 S3 PV 掛載逾時（FailedMount）而停在 PENDING，模型下載從未開始；已停止並刪除，`zb status` 為空，目前沒有 GPU workload。自訂模型數仍為0，未完成匯入／註冊／部署／視覺 smoke test。
 - CPU helper 先前因無法連外失敗；一般 GPU box 可連 HF（HTTP200），共享模型磁碟僅1GB。專用100GB cache `qwen38-model-cache` 已建立並保留。
 - 下一次重試先驗證 S3 掛載正常，或具備至少70GB共享空間且CPU節點可連外下載。平台修復尚未完成；已選定官方 BF16 revision 不等於已取得模型。詳細事實存 `research_notes/太陽能板 視覺模型 微調 重構/import_status.json`。
+
+
+## 2026-11-10：官方分組留出驗證（LGO）完成
+
+- 目的：舊 `data/split.json` 有分組洩漏（265 張驗證圖中 261 張的官方組別也出現在訓練集），舊的 0.7551／0.8156 不能拿來選模。改用官方 `train_groups.csv` 做三折留出：A=G04+G05+G09、B=G02+G07+G10+G12、C=G01+G03+G06+G08+G11。full50 recipe 不變，在 H100 `pl-solar-lgo` 上跑。程式：`scripts/make_group_folds.py`、`scripts/lgo_runner.py`、`scripts/lgo_threshold_diag.py`；結果在 H100 `/data/solar-lgo-1110/`（`summary.json`、`fold_*/result.json`、`threshold_diag.json`、各折 `scores_with_gt.npz`）。
+- 第二折 EO 定位器吐出 1 個退化框，分類器裁圖時崩潰；runner 改成在分類前先濾掉這類框（commit 5bc7f1b），第一折濾掉 0 個，結果不受影響。
+- 三折合併 F1_TIoU（固定門檻）：0.394。solar_panel 0.845、hotspot 0.272、crack 0.066。各折：A 0.318、B 0.497、C 0.298。這次本地數字重現了官網的崩盤（11/09 官網 crack 0.029、hotspot 0.008）。
+- 定位器不是瓶頸，各折 solar_panel F1 都在 0.82–0.89 之間。
+- 離線門檻診斷只用驗證 GT 做診斷，不碰 test：
+  - 固定門檻會跨場景失效。C 折 IR 門檻選到 0.999，hotspot 一個都沒報；A 折 EO 在 4411 個框中只報 10 個 crack。
+  - crack 盛行率在組間落差極大：A 折驗證集約 7% 的框是 crack，同折訓練集只有 0.16%。
+  - 改用排名規則（每個模態取分數前 x% 的框，三折共用同一個 x）：crack 在 x=2% 時合併 F1 0.162，hotspot 在 x=1.5–2% 時合併 F1 0.331。估計 F1_TIoU 從約 0.394 升到約 0.445。用訓練集盛行率當 x 效果較差（crack 0.023、hotspot 0.312）。
+  - 有兩格的分數排序本身就壞了，門檻怎麼調都救不回來：A 折 hotspot 的 oracle F1 只有 0.017，C 折 crack 的 oracle F1 為 0。這是特徵泛化問題，就是換視覺底座（C-RADIOv4／DINOv3＋LoRA）要解的部分。
+- 規則確認：在 test 上用排名門檻屬於自動、直推式的校準，不是人工標註。採用前要核對官方規則原文中「禁止人工標註或修改測試資料與預測」的完整措辭。
+- 下一步：(1) 用排名門檻規則產生下一個提交候選；(2) 在同一組三折上跑底座替換實驗（先做 EO crack 與 IR hotspot 分類器，定位器沿用），用同一組 LGO 數字比較；(3) 文字／VLM 支線排在缺陷 F1 改善之後，因為異常沒配對到時文字分數一定是 0。
