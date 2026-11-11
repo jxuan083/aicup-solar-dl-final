@@ -118,11 +118,23 @@ def main():
     parser.add_argument('--folds', nargs='+', choices=['A', 'B', 'C'], default=['A', 'B', 'C'])
     parser.add_argument('--out', type=Path, default=Path('outputs/lgo-1110'))
     parser.add_argument('--modalities', nargs='+', choices=['EO', 'IR'], default=['EO', 'IR'])
+    parser.add_argument('--classifier', choices=['mobilenet', 'vfm'], default='mobilenet')
+    parser.add_argument('--backbone', choices=['c-radio-v4-h', 'dinov3-l'], default='c-radio-v4-h')
+    parser.add_argument('--input-size', default='224x384', help='VFM WIDTHxHEIGHT, multiples of patch16')
+    parser.add_argument('--feature-batch-size', type=int, default=8)
+    parser.add_argument('--feature-cache', type=Path, help='VFM shared cache; default: OUT/feature-cache')
     parser.add_argument('--smoke', action='store_true', help='1 epoch, 1 CNN step, small scene sample; separate --out required')
     args = parser.parse_args()
     root = args.root.resolve()
     os.chdir(root)
     out = args.out.resolve()
+    if args.classifier == 'vfm':
+        sys.path.insert(0, str(root / 'src'))
+        from vfm_panel_probe import input_size
+        input_size(args.input_size)
+        if args.feature_batch_size < 1:
+            parser.error('Feature batch size must be positive')
+    feature_cache = args.feature_cache.resolve() if args.feature_cache else out / 'feature-cache'
     if args.smoke and out == root / 'outputs/lgo-1110':
         parser.error('Smoke must use a separate output, e.g. outputs/lgo-1110/smoke')
     if len(set(args.folds)) != len(args.folds) or len(set(args.modalities)) != len(args.modalities):
@@ -181,12 +193,20 @@ def main():
         spec.loader.exec_module(evaluator)
         sources = ['scripts/lgo_runner.py', 'src/pilot_localization.py', 'src/eo_cnn_probe.py',
                    'src/apply_panel_cnn.py', 'src/defect_linear_probe.py', 'src/evaluate.py',
-                   'src/mask_baseline.py', 'src/panel_labels.py', 'outputs/github-research-1109/aicup_eval.py',
-                   'outputs/panel-batch-1027-offline/mobilenet_v3_small-047dcff4.pth']
+                   'src/mask_baseline.py', 'src/panel_labels.py', 'outputs/github-research-1109/aicup_eval.py']
+        if args.classifier == 'mobilenet':
+            sources.append('outputs/panel-batch-1027-offline/mobilenet_v3_small-047dcff4.pth')
+        else:
+            sources += ['src/vfm_panel_probe.py', 'src/apply_vfm_probe.py',
+                        'research_notes/太陽能板 視覺模型 微調 重構/backbones_checkpoint_metadata.json']
         sources += [f'outputs/pilot-1012/models/YOLOv8n_pv_module_{s}.pt' for s in ('rgb', 'thermo')]
         sources += [f'data/lgo/fold_{f}.json' for f in args.folds]
         identity = {'sha256': {p: sha(root / p) for p in sources}, 'smoke': args.smoke,
-                    'folds': args.folds, 'modalities': args.modalities}
+                    'folds': args.folds, 'modalities': args.modalities, 'classifier': args.classifier,
+                    'backbone': args.backbone if args.classifier == 'vfm' else None}
+        if args.classifier == 'vfm':
+            identity['vfm'] = {'input_size': args.input_size, 'feature_batch_size': args.feature_batch_size,
+                               'feature_cache': str(feature_cache)}
         identity_path = out / 'identity.json'
         if identity_path.exists() and read(identity_path) != identity:
             raise RuntimeError('Resume identity mismatch; use a new output directory')
@@ -256,6 +276,14 @@ def main():
                                    '--loss', 'bce', '--augmentation', 'standard']
                         if modality == 'IR':
                             command.append('--palette-diagnostics')
+                        if args.classifier == 'vfm':
+                            command[0] = 'src/vfm_panel_probe.py'
+                            index = command.index('--weights')
+                            del command[index:index+2]
+                            command += ['--backbone', args.backbone, '--input-size', args.input_size,
+                                        '--feature-batch-size', args.feature_batch_size, '--feature-cache', feature_cache]
+                            if args.smoke:
+                                command.append('--smoke')
                         run(command, directory / 'classifier.log')
                     stage(f'{fold}_{modality}_classifier', directory,
                           [cnn / p for p in ('model.pt', 'report.json', 'selection.json', 'oof_scores.npz',
@@ -269,12 +297,15 @@ def main():
                                   '太陽能板表面有裂痕。' if modality == 'EO' else '太陽能板出現局部熱點。')
                     write(templates, {'templates': {defect: reason}})
                     applied = directory / 'applied'
+                    apply_script = 'src/apply_vfm_probe.py' if args.classifier == 'vfm' else 'src/apply_panel_cnn.py'
+                    apply_options = (['--feature-cache', feature_cache, '--batch-size', args.feature_batch_size]
+                                     + (['--smoke'] if args.smoke else [])) if args.classifier == 'vfm' else []
                     stage(f'{fold}_{modality}_apply', directory,
                           [applied / f'{modality}_predictions.json', applied / 'scores.npz', applied / 'inference.json'],
-                          lambda: run(['src/apply_panel_cnn.py', '--modality', modality, '--partition', 'val',
+                          lambda: run([apply_script, '--modality', modality, '--partition', 'val',
                                        '--weights', cnn / 'model.pt', '--candidates', candidates, '--split', split_path,
                                        '--image-dir', root / '9_16_train_set/train' / modality / 'image',
-                                       '--templates', templates, '--out', applied], directory / 'apply.log'))
+                                       '--templates', templates, '--out', applied, *apply_options], directory / 'apply.log'))
                     gt = {f'train/{modality}/image/{fid}.jpg': read(root / '9_16_train_set/train' / modality / 'label' / f'{fid}.json')['shapes']
                           for fid in val}
                     pred = read(applied / f'{modality}_predictions.json')
