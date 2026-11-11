@@ -236,3 +236,13 @@
   - `submit_c4h_irstrat015_2026-11-11.json`：C4-H，IR 分層前 1.5%，EO 不變（hotspot 503 個，與 full50 原 160 個重疊 101 個）。
   - `submit_c4h_eo033_irstrat015_2026-11-11.json`：再把 EO crack 換成 C4-H 前 124 個（與 MobileNet 只重疊 33 個）。
 - 下一步：偽色不變性（用已抽好的 inferno／jet 合成特徵一起訓練分類頭）、輸入解析度、SO400M／DINOv3-L 對照、MLP 頭，全部在 LGO 上並行跑。
+
+### 2026-11-11 下午：hotspot 改善實驗（三台 H100：`pl-solar-vfm`、`pl-solar-crack`、`pl-solar-loc`）
+
+- 合成偽色一起訓練 IR 分類頭（`--palette-train`）：灰階 LGO hotspot 從 0.404 降到 0.353（B 折 0.283→0.165），test 前段仍有 97% 落在偽色影像。無效，放棄。
+- test 偽色色表：最接近 OpenCV INFERNO，但平均色差 23.6，色相分布較像 ironbow。轉回灰階的兩種做法：亮度＋直方圖對齊到 train IR，偽色在前段佔比從 99% 降到約 91%；INFERNO 反查表變成 100%，淘汰。test 灰階 IR 的平均機率高達 0.47，表示整個 test IR 都有分布偏移。候選檔 `submit_c4hlum_ir015_2026-11-11.json`。
+- C4-H 輸入解析度（LGO 合併最佳）：224×384 的 hotspot 0.404／crack 0.250；320×544 為 0.356／0.252；448×768 為 0.344／0.253。放大沒有幫助，維持 224×384。
+- 影像內相對分數（面板分數減去同圖中位數後排名）：hotspot 0.425；與全域排名各半混合時 0.441（取前 3%）。crack 反而下降（0.234–0.240）。
+- 定位器篩選（只跑 A 折）：YOLOv8n PV 1280／40 epoch 與 YOLO11m-seg COCO 1280／40 epoch，正在跑。
+- 已派 Codex 撰寫：C4-H LoRA 微調分類器、YOLO 雙類別（正常／缺陷面板）整圖偵測器。
+- 結論：門檻和排名規則的增益已接近上限（hotspot 約 0.40→0.44）。要達到 0.75，需要更強的 hotspot 模型。
