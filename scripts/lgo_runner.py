@@ -123,6 +123,7 @@ def main():
     parser.add_argument('--input-size', default='224x384', help='VFM WIDTHxHEIGHT, multiples of patch16')
     parser.add_argument('--feature-batch-size', type=int, default=8)
     parser.add_argument('--feature-cache', type=Path, help='VFM shared cache; default: OUT/feature-cache')
+    parser.add_argument('--palette-train', action='store_true', help='VFM IR head also fits synthetic palettes')
     parser.add_argument('--smoke', action='store_true', help='1 epoch, 1 CNN step, small scene sample; separate --out required')
     args = parser.parse_args()
     root = args.root.resolve()
@@ -206,6 +207,7 @@ def main():
                     'backbone': args.backbone if args.classifier == 'vfm' else None}
         if args.classifier == 'vfm':
             identity['vfm'] = {'input_size': args.input_size, 'feature_batch_size': args.feature_batch_size,
+                               'palette_train': args.palette_train,
                                'feature_cache': str(feature_cache)}
         identity_path = out / 'identity.json'
         if identity_path.exists() and read(identity_path) != identity:
@@ -284,6 +286,8 @@ def main():
                                         '--feature-batch-size', args.feature_batch_size, '--feature-cache', feature_cache]
                             if args.smoke:
                                 command.append('--smoke')
+                            if args.palette_train and modality == 'IR':
+                                command.append('--palette-train')
                         run(command, directory / 'classifier.log')
                     stage(f'{fold}_{modality}_classifier', directory,
                           [cnn / p for p in ('model.pt', 'report.json', 'selection.json', 'oof_scores.npz',
