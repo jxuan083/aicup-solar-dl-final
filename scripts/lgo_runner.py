@@ -124,6 +124,10 @@ def main():
     parser.add_argument('--feature-batch-size', type=int, default=8)
     parser.add_argument('--feature-cache', type=Path, help='VFM shared cache; default: OUT/feature-cache')
     parser.add_argument('--palette-train', action='store_true', help='VFM IR head also fits synthetic palettes')
+    parser.add_argument('--loc-imgsz', type=int, default=960)
+    parser.add_argument('--loc-epochs', type=int, default=20)
+    parser.add_argument('--loc-batch', type=int, default=8)
+    parser.add_argument('--loc-checkpoint', nargs=2, metavar=('EO', 'IR'), help='Localizer start weights relative to root')
     parser.add_argument('--smoke', action='store_true', help='1 epoch, 1 CNN step, small scene sample; separate --out required')
     args = parser.parse_args()
     root = args.root.resolve()
@@ -200,10 +204,14 @@ def main():
         else:
             sources += ['src/vfm_panel_probe.py', 'src/apply_vfm_probe.py',
                         'research_notes/太陽能板 視覺模型 微調 重構/backbones_checkpoint_metadata.json']
-        sources += [f'outputs/pilot-1012/models/YOLOv8n_pv_module_{s}.pt' for s in ('rgb', 'thermo')]
+        loc_start = dict(zip(('EO', 'IR'), args.loc_checkpoint or
+                             [f'outputs/pilot-1012/models/YOLOv8n_pv_module_{s}.pt' for s in ('rgb', 'thermo')]))
+        sources += sorted(set(loc_start.values()))
         sources += [f'data/lgo/fold_{f}.json' for f in args.folds]
         identity = {'sha256': {p: sha(root / p) for p in sources}, 'smoke': args.smoke,
                     'folds': args.folds, 'modalities': args.modalities, 'classifier': args.classifier,
+                    'localizer': {'imgsz': args.loc_imgsz, 'epochs': args.loc_epochs, 'batch': args.loc_batch,
+                                  'start': loc_start},
                     'backbone': args.backbone if args.classifier == 'vfm' else None}
         if args.classifier == 'vfm':
             identity['vfm'] = {'input_size': args.input_size, 'feature_batch_size': args.feature_batch_size,
@@ -241,12 +249,11 @@ def main():
                     assert not {official[k] for k in train} & {official[k] for k in val}
                     loc = directory / 'localization'
                     candidates = directory / 'candidates.json'
-                    suffix = {'EO': 'rgb', 'IR': 'thermo'}[modality]
                     def localization():
                         run(['src/pilot_localization.py', '--split', split_path, '--modality', modality,
-                             '--train-count', len(train), '--val-count', len(val), '--epochs', 1 if args.smoke else 20,
-                             '--imgsz', 960, '--batch', 8, '--source-checkpoint',
-                             root / f'outputs/pilot-1012/models/YOLOv8n_pv_module_{suffix}.pt', '--out', loc],
+                             '--train-count', len(train), '--val-count', len(val), '--epochs', 1 if args.smoke else args.loc_epochs,
+                             '--imgsz', args.loc_imgsz, '--batch', args.loc_batch, '--source-checkpoint',
+                             root / loc_start[modality], '--out', loc],
                             directory / 'localization.log')
                         report = read(loc / 'report.json')
                         last = [p for p in (loc / 'runs').glob('*/weights/last.pt')
