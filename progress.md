@@ -220,3 +220,19 @@
   - 有兩格的分數排序本身就壞了，門檻怎麼調都救不回來：A 折 hotspot 的 oracle F1 只有 0.017，C 折 crack 的 oracle F1 為 0。這是特徵泛化問題，就是換視覺底座（C-RADIOv4／DINOv3＋LoRA）要解的部分。
 - 規則確認：在 test 上用排名門檻屬於自動、直推式的校準，不是人工標註。採用前要核對官方規則原文中「禁止人工標註或修改測試資料與預測」的完整措辭。
 - 下一步：(1) 用排名門檻規則產生下一個提交候選；(2) 在同一組三折上跑底座替換實驗（先做 EO crack 與 IR hotspot 分類器，定位器沿用），用同一組 LGO 數字比較；(3) 文字／VLM 支線排在缺陷 F1 改善之後，因為異常沒配對到時文字分數一定是 0。
+
+
+## 2026-11-11：官網 full50 0.6312；凍結 C-RADIOv4-H 分類器 LGO 驗證
+
+- 官網 `submit_full50_2026-11-10.json`：0.6312（F1_TIoU 0.473、TEXT 1.0、solar_panel 0.823、crack 0.464、hotspot 0.131），排名 138/208；baseline 0.6523。TEXT 已滿（raw≥0.70 被 clip），文字／VLM 支線沒有增益空間。要超過 baseline，F1_TIoU 需 ≥0.503，槓桿在 hotspot。
+- 凍結 C-RADIOv4-H（224×384，summary＋patch mean／max，線性頭；`src/vfm_panel_probe.py`、`src/apply_vfm_probe.py`，runner `--classifier vfm`），定位沿用 LGO 1110。H100 跑三折共 12 分鐘。結果在 `qwen38-model-cache:/solar-lgo-vfm-c4h`。
+  - 固定門檻 F1_TIoU：0.467（MobileNet 0.394）。crack 0.368（0.066）、hotspot 0.195（0.272）、solar_panel 0.839。
+  - 排名門檻合併最佳：crack 0.250（MobileNet 0.162），hotspot 0.404（0.331）。兩者排名平均時 hotspot 0.415，crack 0.209。
+  - 各折上限（oracle）：A 折 hotspot 0.889（MobileNet 0.017），C 折 crack 0.556（0）。MobileNet 的特徵死角被修好；B 折 hotspot 反而較差（0.283 vs 0.562）。
+  - hotspot 盛行率在組間 0.9%–4.8%，所以三折共用同一比例時，排名門檻離上限仍遠。
+- test：三折模型排名平均（`outputs/test-vfm-c4h/*_c4h_scores.npz`）。C4-H 排名前 1.5% 的框有 99% 落在偽色 IR 影像上（偽色只佔全部框的 65%，MobileNet 為 70–82%），屬於色表造成的分布偏移。改為灰階／偽色分層排名（`relabel_rank_threshold.py --strata`）。
+- 今日候選（皆通過官方檢查）：
+  - `submit_full50_hot015_2026-11-11.json`：MobileNet，IR 全域前 1.5%。
+  - `submit_c4h_irstrat015_2026-11-11.json`：C4-H，IR 分層前 1.5%，EO 不變（hotspot 503 個，與 full50 原 160 個重疊 101 個）。
+  - `submit_c4h_eo033_irstrat015_2026-11-11.json`：再把 EO crack 換成 C4-H 前 124 個（與 MobileNet 只重疊 33 個）。
+- 下一步：偽色不變性（用已抽好的 inferno／jet 合成特徵一起訓練分類頭）、輸入解析度、SO400M／DINOv3-L 對照、MLP 頭，全部在 LGO 上並行跑。
