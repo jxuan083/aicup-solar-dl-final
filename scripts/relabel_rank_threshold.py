@@ -19,6 +19,7 @@ def main():
     parser.add_argument('--scores', type=Path, required=True)
     parser.add_argument('--modality', choices=DEFECT, required=True)
     parser.add_argument('--fraction', type=float, required=True)
+    parser.add_argument('--strata', type=Path, help='JSON {image stem: group}; rank within each group')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     sub = json.loads(args.submission.read_text(encoding='utf-8'))
@@ -27,7 +28,12 @@ def main():
     keys = [k for k in sub if f'/{args.modality}/' in k]
     if len(by_row) != sum(len(sub[k]) for k in keys):
         raise ValueError('Score/object count mismatch')
-    threshold = float(np.quantile(z['scores'], 1 - args.fraction))
+    strata = json.loads(args.strata.read_text(encoding='utf-8')) if args.strata else {}
+    group = {(str(f), int(i)): str(strata.get(str(f), 'all')) for f, i in zip(z['file_ids'], z['indices'])}
+    thresholds = {}
+    for g in sorted(set(group.values())):
+        values = np.asarray([s for row, s in by_row.items() if group[row] == g])
+        thresholds[g] = float(np.quantile(values, 1 - args.fraction))
     defect = DEFECT[args.modality]
     for key in keys:
         stem = Path(key).stem
@@ -35,10 +41,10 @@ def main():
             if obj['label'] not in ('solar_panel', defect):
                 raise ValueError(f'Unexpected label {obj["label"]}')
             sub[key][i] = {'label': defect, 'points': obj['points'], 'reason': REASON[args.modality]} \
-                if by_row[stem, i] >= threshold else {'label': 'solar_panel', 'points': obj['points']}
+                if by_row[stem, i] >= thresholds[group[stem, i]] else {'label': 'solar_panel', 'points': obj['points']}
     args.out.write_text(json.dumps(sub, ensure_ascii=False), encoding='utf-8')
     n = sum(o['label'] == defect for k in keys for o in sub[k])
-    print(json.dumps({'threshold': threshold, 'fraction': args.fraction, defect: n, 'out': str(args.out)}, ensure_ascii=False))
+    print(json.dumps({'thresholds': thresholds, 'fraction': args.fraction, defect: n, 'out': str(args.out)}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
