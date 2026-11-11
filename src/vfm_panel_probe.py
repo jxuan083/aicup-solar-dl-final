@@ -251,12 +251,15 @@ def main():
     parser.add_argument('--loss', choices=['bce'], default='bce')
     parser.add_argument('--augmentation', choices=['standard'], default='standard')
     parser.add_argument('--palette-diagnostics', action='store_true')
+    parser.add_argument('--palette-train', action='store_true', help='Also fit the head on synthetic-palette features')
     parser.add_argument('--smoke', action='store_true', help='1 epoch, 1 head step; use runner for scene subsampling')
     args = parser.parse_args()
     if args.smoke:
         args.epochs, args.steps_per_epoch = 1, 1
     if min(args.epochs, args.steps_per_epoch, args.batch_size, args.feature_batch_size) < 1 or not 0 < args.positive_sampling < 1:
         parser.error('Positive training sizes and 0 < positive-sampling < 1 required')
+    if args.palette_train and not args.palette_diagnostics:
+        parser.error('Palette training needs --palette-diagnostics')
     if args.palette_diagnostics and args.modality != 'IR':
         parser.error('Palette diagnostics are IR-only')
     require_cuda()
@@ -288,10 +291,16 @@ def main():
         palettes = {}
         if args.palette_diagnostics:
             palettes = {name: extract(train_objects, f'train_{name}', name)[0] for name in ('inferno', 'jet')}
+        train_x, train_y = features, y
+        expand = lambda ids: ids
+        if args.palette_train:
+            train_x = np.concatenate([np.asarray(features)] + [np.asarray(v) for v in palettes.values()])
+            train_y = np.tile(y, 1+len(palettes))
+            expand = lambda ids: np.concatenate([ids + k*len(y) for k in range(1+len(palettes))])
         oof = np.full(len(y), np.nan); folds = []
         oof_palettes = {name: np.full(len(y), np.nan) for name in palettes}
         for n, (fit_ids, hold_ids) in enumerate(inner_folds):
-            head, history = fit(features, y, fit_ids, args, f'fold{n+1}')
+            head, history = fit(train_x, train_y, expand(fit_ids), args, f'fold{n+1}')
             oof[hold_ids] = predict(head, features, hold_ids)
             for name, values in palettes.items():
                 oof_palettes[name][hold_ids] = predict(head, values, hold_ids)
@@ -305,7 +314,7 @@ def main():
                   'crop': f'{args.input_size[0]}x{args.input_size[1]} canonical',
                   'pooling': args.pooling, 'loss': args.loss, 'augmentation': 'none; frozen deterministic features',
                   'head': 'linear; fit-only feature standardization', 'features': config,
-                  'palette_diagnostics': args.palette_diagnostics, 'smoke_only': args.smoke}
+                  'palette_diagnostics': args.palette_diagnostics, 'palette_train': args.palette_train, 'smoke_only': args.smoke}
         selection = {'threshold': threshold, 'source': 'Train-scene 3-fold OOF F1 only',
                      'train_oof': classification_metrics(y, oof, threshold, groups), 'folds': folds, 'fixed_recipe': recipe,
                      'synthetic_palette_oof': {name: classification_metrics(y, scores, threshold, groups)
@@ -313,7 +322,7 @@ def main():
         write(args.out/'selection.json', selection)
         np.savez_compressed(args.out/'oof_scores.npz', scores=oof, labels=y, groups=groups,
                             **{f'palette_{name}': scores for name, scores in oof_palettes.items()})
-        head, history = fit(features, y, np.arange(len(y)), args, 'final')
+        head, history = fit(train_x, train_y, expand(np.arange(len(y))), args, 'final')
         checkpoint = {**head, 'kind': 'vfm-linear-v1', 'threshold': threshold, 'modality': args.modality,
                       'identity': identity, 'recipe': recipe, 'feature_config': config}
         torch.save(checkpoint, args.out/'model.pt')
