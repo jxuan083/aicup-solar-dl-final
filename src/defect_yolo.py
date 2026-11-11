@@ -168,7 +168,10 @@ def build_dataset(objects, source, out, defect, positive_repeat):
         height, width = image.shape[:2]
         lines = []
         for i, obj in enumerate(objects[fid]):
-            polygon(obj['points'], f'{fid}:{i}')
+            try:
+                polygon(obj['points'], f'{fid}:{i}')
+            except ValueError:
+                continue  # degenerate GT panel cannot form a YOLO segment
             points = normalize_polygon(obj['points'], width, height)
             lines.append(str(int(obj['label'] == defect)) + ' ' + ' '.join(f'{v:.10f}' for v in points.ravel()))
         copies = repeat if any(o['label'] == defect for o in objects[fid]) else 1
