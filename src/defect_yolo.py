@@ -95,8 +95,14 @@ def score_objects(model, objects, image_dir, imgsz):
         contours = result.masks.xy if result.masks is not None else []
         if len(contours) != len(conf):
             raise RuntimeError('Segmentation mask/box alignment mismatch (missing masks)')
-        detections = [(polygon(contours[i], f'{fid}:mask:{i}'), float(conf[i]))
-                      for i in range(len(conf)) if classes[i] == 1]
+        detections = []
+        for i in range(len(conf)):
+            if classes[i] != 1:
+                continue
+            try:
+                detections.append((polygon(contours[i], f'{fid}:mask:{i}'), float(conf[i])))
+            except ValueError:
+                continue  # degenerate predicted mask; GT/candidate polygons stay strict
         for i, candidate in enumerate(polygons):
             primary, best_iou, best_conf = 0., 0., 0.
             for detection, confidence in detections:
@@ -237,7 +243,12 @@ def main():
         defect = {'EO': 'crack', 'IR': 'hotspot'}[args.modality]
         objects = {f: read(source / 'label' / f'{f}.json')['shapes'] for f in train_ids}
         model = load_yolo(args.weights)
-        yaml, repeat = build_dataset(objects, source, args.out, defect, args.positive_repeat)
+        previous = sorted((args.out / 'runs').glob('defect*/weights/last.pt'))
+        reuse = len(previous) == 1 and (args.out / 'dataset/manifest.json').is_file()
+        if reuse:
+            repeat = read(args.out / 'dataset/manifest.json')['positive_repeat']
+        else:
+            yaml, repeat = build_dataset(objects, source, args.out, defect, args.positive_repeat)
         train_options = dict(epochs=args.epochs, imgsz=args.imgsz, batch=args.batch, device=0,
                              workers=0, cache=False, amp=args.amp, val=False, plots=False,
                              seed=SEED, deterministic=True, mosaic=args.mosaic, close_mosaic=0,
@@ -254,9 +265,13 @@ def main():
                   'imbalance': 'Repeat positive images; all panel labels retained; no per-class loss reweighting'}
         identity = {'split_sha256': sha(args.split), 'candidates_sha256': sha(args.candidates),
                     'source_sha256': sha(__file__), 'start_weights_sha256': sha(args.weights)}
-        model.train(data=str(yaml), project=str(args.out / 'runs'), name='defect', exist_ok=False, **train_options)
-        recipe['effective_amp'] = bool(model.trainer.amp)
-        last = Path(model.trainer.last).resolve()
+        recipe['reused_training'] = reuse
+        if reuse:
+            last = previous[0].resolve()
+        else:
+            model.train(data=str(yaml), project=str(args.out / 'runs'), name='defect', exist_ok=False, **train_options)
+            recipe['effective_amp'] = bool(model.trainer.amp)
+            last = Path(model.trainer.last).resolve()
         if not last.is_file():
             raise RuntimeError('Ultralytics trainer.last did not produce last.pt')
         weights_sha = sha(last)
