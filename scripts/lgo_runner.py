@@ -118,7 +118,16 @@ def main():
     parser.add_argument('--folds', nargs='+', choices=['A', 'B', 'C'], default=['A', 'B', 'C'])
     parser.add_argument('--out', type=Path, default=Path('outputs/lgo-1110'))
     parser.add_argument('--modalities', nargs='+', choices=['EO', 'IR'], default=['EO', 'IR'])
-    parser.add_argument('--classifier', choices=['mobilenet', 'vfm'], default='mobilenet')
+    parser.add_argument('--classifier', choices=['mobilenet', 'vfm', 'yolo', 'lora'], default='mobilenet')
+    parser.add_argument('--lora-rank', type=int, default=16)
+    parser.add_argument('--lora-blocks', type=int, default=8)
+    parser.add_argument('--lora-epochs', type=int, default=3)
+    parser.add_argument('--lora-steps', type=int, default=60)
+    parser.add_argument('--yolo-weights', nargs=2, metavar=('EO', 'IR'), help='YOLO defect start weights relative to root')
+    parser.add_argument('--yolo-imgsz', type=int, default=1280)
+    parser.add_argument('--yolo-epochs', type=int, default=60)
+    parser.add_argument('--yolo-batch', type=int, default=8)
+    parser.add_argument('--yolo-amp', action='store_true')
     parser.add_argument('--backbone', choices=['c-radio-v4-h', 'dinov3-l'], default='c-radio-v4-h')
     parser.add_argument('--input-size', default='224x384', help='VFM WIDTHxHEIGHT, multiples of patch16')
     parser.add_argument('--feature-batch-size', type=int, default=8)
@@ -133,6 +142,13 @@ def main():
     root = args.root.resolve()
     os.chdir(root)
     out = args.out.resolve()
+    if args.classifier == 'lora':
+        if min(args.lora_rank, args.lora_blocks, args.lora_epochs, args.lora_steps) < 1:
+            parser.error('LoRA rank, blocks, epochs and steps must be positive')
+        if args.backbone != 'c-radio-v4-h' or args.input_size != '224x384' or args.palette_train:
+            parser.error('LoRA requires C-RADIOv4-H, 224x384 and actual RGB (no --palette-train)')
+    if args.classifier == 'yolo' and min(args.yolo_imgsz, args.yolo_epochs, args.yolo_batch) < 1:
+        parser.error('YOLO image size, epochs and batch must be positive')
     if args.classifier == 'vfm':
         sys.path.insert(0, str(root / 'src'))
         from vfm_panel_probe import input_size
@@ -201,12 +217,20 @@ def main():
                    'src/mask_baseline.py', 'src/panel_labels.py', 'outputs/github-research-1109/aicup_eval.py']
         if args.classifier == 'mobilenet':
             sources.append('outputs/panel-batch-1027-offline/mobilenet_v3_small-047dcff4.pth')
+        elif args.classifier == 'yolo':
+            sources += ['src/defect_yolo.py', 'src/apply_defect_yolo.py']
         else:
             sources += ['src/vfm_panel_probe.py', 'src/apply_vfm_probe.py',
                         'research_notes/太陽能板 視覺模型 微調 重構/backbones_checkpoint_metadata.json']
         loc_start = dict(zip(('EO', 'IR'), args.loc_checkpoint or
                              [f'outputs/pilot-1012/models/YOLOv8n_pv_module_{s}.pt' for s in ('rgb', 'thermo')]))
         sources += sorted(set(loc_start.values()))
+        if args.classifier == 'lora':
+            sources += ['src/vfm_lora_probe.py', 'src/apply_vfm_lora.py']
+        if args.classifier == 'yolo':
+            yolo_start = dict(zip(('EO', 'IR'), args.yolo_weights or
+                                  [f'outputs/pilot-1012/models/YOLOv8n_pv_module_{s}.pt' for s in ('rgb', 'thermo')]))
+            sources += sorted(set(yolo_start.values()))
         sources += [f'data/lgo/fold_{f}.json' for f in args.folds]
         identity = {'sha256': {p: sha(root / p) for p in sources}, 'smoke': args.smoke,
                     'folds': args.folds, 'modalities': args.modalities, 'classifier': args.classifier,
@@ -218,6 +242,14 @@ def main():
                                'palette_train': args.palette_train,
                                'feature_cache': str(feature_cache)}
         identity_path = out / 'identity.json'
+        if args.classifier == 'lora':
+            identity['lora'] = {'rank': args.lora_rank, 'blocks': args.lora_blocks,
+                                'epochs': args.lora_epochs, 'steps': args.lora_steps,
+                                'backbone': args.backbone, 'input_size': args.input_size,
+                                'batch_size': 32, 'oof_folds': 0}
+        if args.classifier == 'yolo':
+            identity['yolo'] = {'start': yolo_start, 'imgsz': args.yolo_imgsz,
+                                'epochs': args.yolo_epochs, 'batch': args.yolo_batch, 'amp': args.yolo_amp}
         if identity_path.exists() and read(identity_path) != identity:
             raise RuntimeError('Resume identity mismatch; use a new output directory')
         write(identity_path, identity)
@@ -295,6 +327,22 @@ def main():
                                 command.append('--smoke')
                             if args.palette_train and modality == 'IR':
                                 command.append('--palette-train')
+                        if args.classifier == 'yolo':
+                            command = ['src/defect_yolo.py', '--modality', modality, '--split', split_path,
+                                       '--weights', root / yolo_start[modality], '--candidates', candidates,
+                                       '--out', cnn, '--imgsz', args.yolo_imgsz, '--epochs', args.yolo_epochs,
+                                       '--batch', args.yolo_batch]
+                            if args.yolo_amp:
+                                command.append('--amp')
+                            if args.smoke:
+                                command.append('--smoke')
+                        if args.classifier == 'lora':
+                            command = ['src/vfm_lora_probe.py', '--modality', modality, '--split', split_path,
+                                       '--candidates', candidates, '--out', cnn,
+                                       '--lora-rank', args.lora_rank, '--lora-blocks', args.lora_blocks,
+                                       '--epochs', args.lora_epochs, '--steps-per-epoch', args.lora_steps]
+                            if args.smoke:
+                                command.append('--smoke')
                         run(command, directory / 'classifier.log')
                     stage(f'{fold}_{modality}_classifier', directory,
                           [cnn / p for p in ('model.pt', 'report.json', 'selection.json', 'oof_scores.npz',
@@ -311,6 +359,12 @@ def main():
                     apply_script = 'src/apply_vfm_probe.py' if args.classifier == 'vfm' else 'src/apply_panel_cnn.py'
                     apply_options = (['--feature-cache', feature_cache, '--batch-size', args.feature_batch_size]
                                      + (['--smoke'] if args.smoke else [])) if args.classifier == 'vfm' else []
+                    if args.classifier == 'lora':
+                        apply_script = 'src/apply_vfm_lora.py'
+                        apply_options = ['--batch-size', 32] + (['--smoke'] if args.smoke else [])
+                    if args.classifier == 'yolo':
+                        apply_script = 'src/apply_defect_yolo.py'
+                        apply_options = ['--smoke'] if args.smoke else []
                     stage(f'{fold}_{modality}_apply', directory,
                           [applied / f'{modality}_predictions.json', applied / 'scores.npz', applied / 'inference.json'],
                           lambda: run([apply_script, '--modality', modality, '--partition', 'val',
