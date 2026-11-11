@@ -249,3 +249,5 @@
 - C4-H LoRA（`--classifier lora`，r16、最後 8 個 block、6×200 步）：IR hotspot 合併最佳 0.465（凍結版 0.404），B 折上限 0.452（0.283）；EO crack 0.241，不如凍結版的 0.250。設定掃描：12×200 步 0.473（取前 2%，目前最佳）；r32／16 個 block 0.449；LoRA 加影像內相對排名 0.467，沒有幫助。
 - LoRA 在 test IR 上的機率校準正常：灰階平均 0.0056，偽色轉灰階後 0.0082（凍結 C4-H 為 0.47）。轉灰階後，排名前段的偽色佔比約 76%（偽色佔全部框 65%）。候選檔 `submit_loralum_ir020_2026-11-11.json`（hotspot 668 個，與 full50 原本的 160 個重疊 98 個）。
 - 定位器 n@1280／40 epoch（A 折）：solar_panel EO 0.896→0.901、IR 0.891→0.900。
+- **官網 `submit_loralum_ir020_2026-11-11.json`：0.6747**（排名 107/213，超過 baseline 0.6523）。hotspot 0.131→0.317，crack 0.464、solar_panel 0.824、TEXT 1.0。驗證集推估是 hotspot 約 0.33、總分約 0.678，和官網一致，LGO 的方向可以信任。
+- 今日剩下兩次上傳：`submit_loralum_ir020_c4heo033_2026-11-11.json`（只把 crack 換成凍結 C4-H 前 124 個）、`submit_loralum_ir030_2026-11-11.json`（hotspot 比例改為 3%）。加倍步數版 LoRA 的 hotspot 與原版重疊 619/668，資訊量太少，不送。
