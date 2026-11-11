@@ -54,6 +54,6 @@ for m in ('EO', 'IR'):
         for u, t in zip(us, ts): p.update(pred(u, t))
         _, per = ev.score_tiou(gt, p, keys); return round(per[c]['F1'], 4), per[c]['n_pred']
     print(m, 'pooled train_prev_rule', pooled([at_frac(u, u['q']) for u in us]))
-    for fr in [0.001, 0.002, 0.004, 0.007, 0.01, 0.015, 0.02, 0.03]:
+    for fr in [0.001, 0.002, 0.004, 0.007, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.07]:
         print(m, 'pooled shared_frac', fr, pooled([at_frac(u, fr) for u in us]), flush=True)
 json.dump(res, open(O / 'threshold_diag.json', 'w'), indent=1)
