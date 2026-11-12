@@ -264,3 +264,13 @@
 - VLM 零樣本（Qwen2.5-VL-7B）IR 候選排序：單獨 hotspot 僅 0.22；加進 C4-H+LoRA+LoRA2 組合把 0.513 拉低到 0.442。確認不用於排序。EO 候選 AUC 更差。VLM 支線關閉。
 - 使用者提案：框邊界由外而內（黑底收縮，近乎精確）與由內而外（面板梯度）雙向逼近，兩者不一致即標記問題框（多為合併框／陰影），丟給 SAM。待 edge/SAM 單獨結果後決定是否加這層 QA。
 - 明日候選：對 0.6824 那份套 dedupe + edge_refine 幾何精修（`submit_ens3lum_dedupe_edge_2026-11-12.json`）。
+
+## 2026-11-12：離線組合掃描（重現已知）＋基礎設施卡點
+- 在 Mac 本機建 venv（shapely 2.2.0）＋從 box 拉候選框與分數，離線重跑組合掃描，驗證 harness 忠實度：
+  - 凍結 C4-H 單獨 IR hotspot **0.409**、EO crack **0.252** → 與 11/11 記錄一字不差，離線重建可信。
+  - `main`（主 run `/data/solar-lgo-1110` 的 applied 分數）其實是**舊 MobileNet 基準**（IR 0.332 / EO 0.163），非已部署組合；已部署 0.6824 的 IR 用 C4-H＋LoRA＋LoRA2＝0.513（11/11 已掃過 11 比例，為此三模型天花板）。
+  - 結論：純排列組合（同一批模型重配）已無新增益。
+- **真正的空間在 crack（0.252）**：F1_TIoU = (panel~0.89 + hotspot~0.51 + crack~0.25)/3；crack 每 +0.1 ≈ 總分 +0.023。crack 最佳只是「凍結 C4-H 單獨」、LoRA 更差、所有組合更差，C 折 crack oracle F1＝0（特徵泛化失敗，非門檻問題）。需要新的 crack 訊號：裂痕是細線 → crack 專用高解析裁切／crack 專用增強，而非已失敗的全域加解析度。
+- 待驗證的免費候選：cache 內已有 `solar-lgo-c4h-448x768`、`solar-lgo-c4h-320x544` 高解析 C4-H，若其 EO crack 分數 > 0.252 即免訓練增益（GPU 回來後先列目錄確認路徑再拉來離線評）。
+- **基礎設施卡點（教訓）**：(1) Codex runtime 連不到 Zettabyte API（`no such host`），無法委派任何 zb/GPU 任務，GPU 工作只能由有 zb 權限的 Mac session 直接帶。(2) box `solar-opt` 的 shell exec 服務退化（cp 通道仍通、exec 持續 rejected），我為換 shell 直接 `zb down` 回收，但租戶 H100 配額（與 ctkuo 共用，僅 1 張）未即時釋放，`zb gpus` 回報 quota unavailable，暫時開不了新 box。教訓：box LIVE 且 cp 可用時不要輕易 down；degraded shell 可改走 cp 通道或等 exec 自行恢復。已掛背景重試（`reclaim.sh`）等配額釋放。
+- GPU 回來後優先序：(1) 列並拉高解析 C4-H crack 分數離線評（最便宜）；(2) SAM 細修 eval（已寫好，panel 幾何小增量）；(3) crack 專用高解析分類器實驗（最大 EV，需訓練）。
