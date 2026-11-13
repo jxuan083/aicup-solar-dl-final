@@ -8,7 +8,8 @@
 #   --env JOB_B64="$(base64 < scripts/job_crack_hr.sh)" --run 'echo "$JOB_B64" | base64 -d > /tmp/job.sh && bash /tmp/job.sh'
 set -euo pipefail
 SIZE=${SIZE:-448x768}
-RUN=${RUN:-solar-crack-c4h-$SIZE}
+BACKBONE=${BACKBONE:-c-radio-v4-h}
+RUN=${RUN:-solar-crack-${BACKBONE}-$SIZE}
 OUT=/cache/$RUN
 LGO=/data/solar-lgo-1110
 TRAIN=/data/solar-inference-1109/project/9_16_train_set
@@ -39,7 +40,7 @@ for F in A B C; do
   python src/vfm_panel_probe.py --modality EO --split data/lgo/fold_$F.json \
     --candidates "$D/candidates_valid.json" --out "$D/classifier" --epochs 6 --steps-per-epoch 150 \
     --batch-size 128 --positive-sampling .5 --view-mode full --pooling max --loss bce \
-    --augmentation standard --backbone c-radio-v4-h --input-size "$SIZE" \
+    --augmentation standard --backbone "$BACKBONE" --input-size "$SIZE" \
     --feature-batch-size 64 --feature-cache /cache/solar-feature-cache
   python - "$D" <<'PY'
 import json, sys
