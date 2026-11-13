@@ -14,6 +14,11 @@ export HF_HOME=/cache/hf PIP_DISABLE_PIP_VERSION_CHECK=1
 python -m pip install -q --retries 15 --timeout 120 'transformers>=4.56' timm einops safetensors open_clip_torch opencv-python-headless shapely
 python -c "import torch;print('torch',torch.__version__,'cuda',torch.cuda.is_available())"
 
+# Persist the PatchCore script to the code volume if the launcher passed it.
+if [ -n "${PATCHCORE_B64:-}" ]; then
+  echo "$PATCHCORE_B64" | base64 -d > "$CODE/src/crack_patchcore.py"
+  echo "wrote $CODE/src/crack_patchcore.py"
+fi
 ROOT=/tmp/proj; mkdir -p "$ROOT"
 for d in scripts src outputs; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
 ln -sfn "$TRAIN" "$ROOT/9_16_train_set"
