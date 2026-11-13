@@ -20,7 +20,7 @@ if [ -n "${PATCHCORE_B64:-}" ]; then
   echo "wrote $CODE/src/crack_patchcore.py"
 fi
 ROOT=/tmp/proj; mkdir -p "$ROOT"
-for d in scripts src outputs; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
+for d in scripts src outputs data; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
 ln -sfn "$TRAIN" "$ROOT/9_16_train_set"
 cd "$ROOT"
 
