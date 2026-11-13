@@ -299,3 +299,8 @@
   - 古典紋理/線偵測（`scripts/crack_classical.py`，black-hat 去格線殘差）：單獨 0.086、相關 0.386、融合 0.214（更差）。裂痕與 busbar/cell 格線在古典濾波下難分。
 - 結論：**沒有「又強又正交」的 crack 訊號**。強訊號（C-RADIO≈DINOv3 底座）互相冗餘；正交訊號（PatchCore/古典）太弱。融合數學上贏不了。crack 演算法路全試盡（底座/解析度/LoRA/異常/古典/VLM/MIL 等效），LGO 封頂 0.25。
 - **唯一剩的 crack 槓桿是經驗性的**：C-RADIO crack（LGO 0.25 > MobileNet 0.16）換進提交，用官網實測是否 > 0.464。LGO 無法回答。crack-swap base 已備（`submit_ens3lum_ir020` EO 換 C-RADIO 分數，frac 0.0034≈126 / 0.010≈372 兩版）。
+
+## 2026-11-13（續三）：今晚兩份可交檔備妥（本機 CPU 全程）
+- crack-swap 實驗版產出：`submit_ens3lum_ir020` EO crack 以 C-RADIO 分數 frac 0.0034 重標（126 個）→ 本機 geom dedupe（70431→65186）→ edge_refine（最佳設定 w0.04/penalty0.05/rotation/black）→ `submissions/submit_c4hcrack126_dedupe_edge_2026-11-13.json`。結構驗證過（1392 keys、crack 126、hotspot 647、無缺 reason、無退化框）。與安全版 crack 只重疊 34/126，C-RADIO 換掉 92 個。
+- 整條管線（relabel→dedupe→edge→驗證）全在 Mac CPU 完成，未開 GPU（test 影像 696×2 在本機）。
+- 今晚兩份：安全版 `submit_ens3lum_dedupe_edge_2026-11-12.json`（crack=MobileNet，~0.69）；實驗版 `submit_c4hcrack126_dedupe_edge_2026-11-13.json`（crack=C-RADIO，測官網 crack 是否 >0.464）。先交安全鎖分、再交實驗讀 crack、最後交高者收尾。
