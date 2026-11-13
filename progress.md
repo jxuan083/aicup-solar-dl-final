@@ -286,3 +286,9 @@
 - 關鍵診斷：候選框（面板定位輸出）對 crack GT 的覆蓋 = **99.4%、中位 best-IoU 0.98**（fold A 308/310、B 8/8、C 34/34）。→ **crack 的瓶頸不是定位、不是框尺寸、也不需要專用偵測器**；定位已經把能貼合裂痕的框都提出來了。問題純粹是分類器在 ~7 萬候選中分不出那 0.5%（352 個）裂痕，是極度不平衡的細粒度分類。
 - 已排除的 crack 槓桿：高解析（0.2532≈0.2521）、LoRA（0.241<0.250）、組合（更差）、換定位器（覆蓋已 99%）、專用偵測器（定位已覆蓋）。唯一剩的方向＝更能分辨裂痕的分類器特徵。
 - DINOv3-L 換底座：token 有效但帳號未獲 gated 授權（403 not in authorized list），需本人到 HF repo request access 等 Meta 核准。待解。
+
+## 2026-11-13（續）：DINOv3 未破 crack 天花板；LGO 低估官方 crack
+- DINOv3-L（gated，已獲授權）EO crack，224×384 三折：pooled F1 0.2536，與 C-RADIO 0.2521 同在雜訊內；C-RADIO+DINOv3 rank-average 0.2566。→ **所有強自監督底座的 crack 都卡 ~0.25，backbone 不是 crack 槓桿**（解析度、LoRA、換底座全試盡）。
+- 疑惑解開：LGO 的 crack 評分用的就是官方 `aicup_eval.score_tiou`，0.25 vs 官網 0.46 不是算法差異，是**LGO 折對 crack 遠比官方測試集難**——同一個 MobileNet，LGO crack 0.16、官網 0.46。LGO 系統性低估 crack 約 0.3。
+- 推論：(1) crack 在真排行榜沒 LGO 看起來那麼爛；(2) LGO 相對排序仍有參考性（C-RADIO/DINOv3 0.25 > MobileNet 0.16，相對 +56%）；(3) **部署中的 crack 一直是 MobileNet（官網 0.464），從沒換過 → 換成 C-RADIO+DINOv3 combo crack 是活的、只能用一次提交驗證的槓桿**。
+- 下一步：把 crack 換成 C-RADIO+DINOv3 combo 疊到 dedupe+edge 那份，用一次提交測官網 crack 是否 > 0.464；LGO 再跑無法回答此問題。
