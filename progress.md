@@ -274,3 +274,9 @@
 - 待驗證的免費候選：cache 內已有 `solar-lgo-c4h-448x768`、`solar-lgo-c4h-320x544` 高解析 C4-H，若其 EO crack 分數 > 0.252 即免訓練增益（GPU 回來後先列目錄確認路徑再拉來離線評）。
 - **基礎設施卡點（教訓）**：(1) Codex runtime 連不到 Zettabyte API（`no such host`），無法委派任何 zb/GPU 任務，GPU 工作只能由有 zb 權限的 Mac session 直接帶。(2) box `solar-opt` 的 shell exec 服務退化（cp 通道仍通、exec 持續 rejected），我為換 shell 直接 `zb down` 回收，但租戶 H100 配額（與 ctkuo 共用，僅 1 張）未即時釋放，`zb gpus` 回報 quota unavailable，暫時開不了新 box。教訓：box LIVE 且 cp 可用時不要輕易 down；degraded shell 可改走 cp 通道或等 exec 自行恢復。已掛背景重試（`reclaim.sh`）等配額釋放。
 - GPU 回來後優先序：(1) 列並拉高解析 C4-H crack 分數離線評（最便宜）；(2) SAM 細修 eval（已寫好，panel 幾何小增量）；(3) crack 專用高解析分類器實驗（最大 EV，需訓練）。
+
+## 2026-11-13：crack 高解析無效；下一步換底座
+- 凍結 C-RADIOv4-H EO crack 改用 448×768（`scripts/job_crack_hr.sh`，一次性 zb job，三折）：pooled crack F1 0.2532，與 224×384 的 0.2521 差在雜訊內；224+448 排名平均 0.2524。**解析度不是 crack 的瓶頸**，凍結 C-RADIO 底座對裂痕特徵分不開（與 11/11 的「特徵泛化問題」判斷一致）。
+- 評分腳本 `scripts/score_combo.py`（多來源排名平均 pooled F1，已用已知 0.2521/0.409 驗證）。
+- 基礎設施：改用一次性 `zb launch -k job`（跑完即止、有 TTL、`--max-restarts 0`），程式碼放持久卷 `/data/solar-work` 由 `--env CODE` 讀取，避開 `--workdir` 的 S3 掛載逾時。昨日 `dev` box 無 TTL 空轉 21 小時的問題不再。
+- 下一張牌：換視覺底座 DINOv3-L（`--backbone dinov3-l`，HF gated 需 token）做 EO crack，對照凍結 C-RADIO。
