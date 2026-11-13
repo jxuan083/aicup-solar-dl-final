@@ -4,6 +4,8 @@
 # Launch: zb launch -k job --image pytorch --gpu h100:1 --ttl 3h --workdir STAGE_DIR \
 #   --volume pl-aspire-work:/data --volume qwen38-model-cache:/cache \
 #   --env SIZE=448x768 --run 'bash /workspace/scripts/job_crack_hr.sh'
+# Without --workdir (its S3 mount can time out): --env CODE=/data/solar-work \
+#   --env JOB_B64="$(base64 < scripts/job_crack_hr.sh)" --run 'echo "$JOB_B64" | base64 -d > /tmp/job.sh && bash /tmp/job.sh'
 set -euo pipefail
 SIZE=${SIZE:-448x768}
 RUN=${RUN:-solar-crack-c4h-$SIZE}
@@ -20,10 +22,11 @@ python -m pip install -q --retries 15 --timeout 120 'transformers>=4.56' timm ei
   open_clip_torch opencv-python-headless shapely scikit-learn
 python -c "import torch, transformers; print('torch', torch.__version__, 'tf', transformers.__version__, 'cuda', torch.cuda.is_available())"
 
-# Writable project root: code from /workspace (read-only), data via symlinks.
+# Writable project root: code from $CODE (repo copy on a volume or --workdir), data via symlinks.
+CODE=${CODE:-/workspace}
 ROOT=/tmp/proj
 mkdir -p "$ROOT"
-for d in scripts src data outputs; do ln -sfn "/workspace/$d" "$ROOT/$d"; done
+for d in scripts src data outputs; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
 ln -sfn "$TRAIN" "$ROOT/9_16_train_set"
 cd "$ROOT"
 
