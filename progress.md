@@ -280,3 +280,9 @@
 - 評分腳本 `scripts/score_combo.py`（多來源排名平均 pooled F1，已用已知 0.2521/0.409 驗證）。
 - 基礎設施：改用一次性 `zb launch -k job`（跑完即止、有 TTL、`--max-restarts 0`），程式碼放持久卷 `/data/solar-work` 由 `--env CODE` 讀取，避開 `--workdir` 的 S3 掛載逾時。昨日 `dev` box 無 TTL 空轉 21 小時的問題不再。
 - 下一張牌：換視覺底座 DINOv3-L（`--backbone dinov3-l`，HF gated 需 token）做 EO crack，對照凍結 C-RADIO。
+
+## 2026-11-13：crack 瓶頸定位＝分類器，非定位／尺寸
+- 裂痕標註實況（EO train）：352 個裂痕散在 258/1046 張（24.7%），幾乎全是四點四邊形（349/352），bbox 中位約 380×380、長短比中位 1.5（不是細線）。crack 框與 solar_panel 框幾乎不重合（IoU≥0.5 只 0.3%），是跨多格的大區域（面板每圖約 28 小格）。
+- 關鍵診斷：候選框（面板定位輸出）對 crack GT 的覆蓋 = **99.4%、中位 best-IoU 0.98**（fold A 308/310、B 8/8、C 34/34）。→ **crack 的瓶頸不是定位、不是框尺寸、也不需要專用偵測器**；定位已經把能貼合裂痕的框都提出來了。問題純粹是分類器在 ~7 萬候選中分不出那 0.5%（352 個）裂痕，是極度不平衡的細粒度分類。
+- 已排除的 crack 槓桿：高解析（0.2532≈0.2521）、LoRA（0.241<0.250）、組合（更差）、換定位器（覆蓋已 99%）、專用偵測器（定位已覆蓋）。唯一剩的方向＝更能分辨裂痕的分類器特徵。
+- DINOv3-L 換底座：token 有效但帳號未獲 gated 授權（403 not in authorized list），需本人到 HF repo request access 等 Meta 核准。待解。
