@@ -292,3 +292,10 @@
 - 疑惑解開：LGO 的 crack 評分用的就是官方 `aicup_eval.score_tiou`，0.25 vs 官網 0.46 不是算法差異，是**LGO 折對 crack 遠比官方測試集難**——同一個 MobileNet，LGO crack 0.16、官網 0.46。LGO 系統性低估 crack 約 0.3。
 - 推論：(1) crack 在真排行榜沒 LGO 看起來那麼爛；(2) LGO 相對排序仍有參考性（C-RADIO/DINOv3 0.25 > MobileNet 0.16，相對 +56%）；(3) **部署中的 crack 一直是 MobileNet（官網 0.464），從沒換過 → 換成 C-RADIO+DINOv3 combo crack 是活的、只能用一次提交驗證的槓桿**。
 - 下一步：把 crack 換成 C-RADIO+DINOv3 combo 疊到 dedupe+edge 那份，用一次提交測官網 crack 是否 > 0.464；LGO 再跑無法回答此問題。
+
+## 2026-11-13（續二）：crack 專家系統失敗；演算法路到頂
+- 建了兩個正交專家想融合 C-RADIO：
+  - PatchCore 異常偵測（`src/crack_patchcore.py`，正常面板 patch memory bank）：單獨 0.103、與 C-RADIO Spearman 0.005（完全正交）、融合 0.169（更差）。異常偵測抓到污漬/反光/陰影等非裂痕異常，正交但不針對裂痕。
+  - 古典紋理/線偵測（`scripts/crack_classical.py`，black-hat 去格線殘差）：單獨 0.086、相關 0.386、融合 0.214（更差）。裂痕與 busbar/cell 格線在古典濾波下難分。
+- 結論：**沒有「又強又正交」的 crack 訊號**。強訊號（C-RADIO≈DINOv3 底座）互相冗餘；正交訊號（PatchCore/古典）太弱。融合數學上贏不了。crack 演算法路全試盡（底座/解析度/LoRA/異常/古典/VLM/MIL 等效），LGO 封頂 0.25。
+- **唯一剩的 crack 槓桿是經驗性的**：C-RADIO crack（LGO 0.25 > MobileNet 0.16）換進提交，用官網實測是否 > 0.464。LGO 無法回答。crack-swap base 已備（`submit_ens3lum_ir020` EO 換 C-RADIO 分數，frac 0.0034≈126 / 0.010≈372 兩版）。
