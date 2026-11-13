@@ -48,12 +48,13 @@ def collect(objects_by_image, image_dir, size, want):
     """Yield (file_id, index, crop) for objects whose label is in `want` (or all if None)."""
     for f in sorted(objects_by_image):
         objs = objects_by_image[f]
-        img = cv2.imread(str(image_dir / f'{f}.jpg'))
+        stem = Path(f).stem  # candidate keys are full paths; bank keys are already stems
+        img = cv2.imread(str(image_dir / f'{stem}.jpg'))
         if img is None:
-            raise FileNotFoundError(image_dir / f'{f}.jpg')
+            raise FileNotFoundError(image_dir / f'{stem}.jpg')
         for i, o in enumerate(objs):
             if want is None or o.get('label') in want:
-                yield f, i, rectify_crop(img, np.asarray(o['points'], np.float32), size)
+                yield stem, i, rectify_crop(img, np.asarray(o['points'], np.float32), size)
 
 
 def coreset(bank, k, seed=0):
