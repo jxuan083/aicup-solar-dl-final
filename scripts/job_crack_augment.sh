@@ -18,10 +18,11 @@ export HF_HOME=/cache/hf PIP_DISABLE_PIP_VERSION_CHECK=1
 python -m pip install -q --retries 15 --timeout 120 'transformers>=4.56' timm einops safetensors open_clip_torch opencv-python-headless shapely
 python -c "import torch;print('torch',torch.__version__,'cuda',torch.cuda.is_available())"
 
-if [ -n "${AUGMENT_B64:-}" ]; then echo "$AUGMENT_B64" | base64 -d > "$CODE/src/crack_augment.py"; echo "wrote crack_augment.py"; fi
 ROOT=/tmp/proj; mkdir -p "$ROOT"
-for d in scripts src outputs data; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
+cp -r "$CODE/src" "$ROOT/src"
+for d in scripts outputs data; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
 ln -sfn "$TRAIN" "$ROOT/9_16_train_set"
+if [ -n "${AUGMENT_B64:-}" ]; then echo "$AUGMENT_B64" | base64 -d > "$ROOT/src/crack_augment.py"; echo "wrote crack_augment.py (private)"; fi
 cd "$ROOT"
 
 for F in A B C; do

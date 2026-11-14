@@ -24,12 +24,13 @@ export HF_HOME=/cache/hf PIP_DISABLE_PIP_VERSION_CHECK=1
 python -m pip install -q --retries 15 --timeout 120 'transformers>=4.56' timm einops safetensors peft open_clip_torch opencv-python-headless shapely scikit-learn
 python -c "import torch,peft;print('torch',torch.__version__,'cuda',torch.cuda.is_available(),'peft',peft.__version__)"
 
-# Push latest source files from the launcher (base64 env), so the box runs this session's code.
-if [ -n "${LORA_B64:-}" ]; then echo "$LORA_B64" | base64 -d > "$CODE/src/lora_finetune.py"; echo "wrote lora_finetune.py"; fi
-if [ -n "${AUGMENT_B64:-}" ]; then echo "$AUGMENT_B64" | base64 -d > "$CODE/src/crack_augment.py"; echo "wrote crack_augment.py"; fi
+# Private per-job src copy (never overwrite the shared volume: concurrent jobs race on it).
 ROOT=/tmp/proj; mkdir -p "$ROOT"
-for d in scripts src outputs data; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
+cp -r "$CODE/src" "$ROOT/src"
+for d in scripts outputs data; do ln -sfn "$CODE/$d" "$ROOT/$d"; done
 ln -sfn "$TRAIN" "$ROOT/9_16_train_set"
+if [ -n "${LORA_B64:-}" ]; then echo "$LORA_B64" | base64 -d > "$ROOT/src/lora_finetune.py"; echo "wrote lora_finetune.py (private)"; fi
+if [ -n "${AUGMENT_B64:-}" ]; then echo "$AUGMENT_B64" | base64 -d > "$ROOT/src/crack_augment.py"; echo "wrote crack_augment.py (private)"; fi
 cd "$ROOT"
 
 for F in A B C; do
