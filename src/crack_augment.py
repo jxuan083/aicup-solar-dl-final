@@ -1,0 +1,152 @@
+"""Crack classifier with defect-copy-paste / augmentation (H100 only).
+
+The frozen-feature linear probe trains on the ~352 real crack GT modules with NO
+augmentation. This script enriches the crack-positive set three ways, re-extracts
+C-RADIO features for the new crops, and trains the head on the enriched positives:
+  1. geometric+photometric augmentation of each real crack crop (per-crop copy of
+     "paste the crack module in a varied view"),
+  2. copy-paste: alpha-blend a real crack's dark-line residual onto normal panel
+     crops, giving new positives with varied panel backgrounds + real crack texture.
+Negatives (normal panels) are unchanged. Output is a runner-compatible applied/scores.npz
+on the fold's validation candidates. No validation GT informs training.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vfm_panel_probe import Encoder, feature_config, fit, predict, features_for_objects
+from defect_linear_probe import read, rectify, validate_split, validate_candidates
+
+
+def crop_of(image, points, size):
+    return rectify(image, points, size=size)[:, :, ::-1].transpose(2, 0, 1)  # CHW RGB
+
+
+def geo_photo_aug(chw, rng):
+    """One random geometric + photometric variant of a CHW uint8 crop."""
+    img = chw.transpose(1, 2, 0).astype(np.float32)  # HWC
+    if rng.random() < .5: img = img[:, ::-1]
+    if rng.random() < .5: img = img[::-1, :]
+    k = rng.integers(0, 4)
+    if k: img = np.rot90(img, k)
+    # brightness / contrast / gamma
+    img = img * rng.uniform(.8, 1.2) + rng.uniform(-18, 18)
+    img = np.clip(img, 0, 255)
+    g = rng.uniform(.8, 1.25)
+    img = 255.0 * (img / 255.0) ** g
+    return np.clip(img, 0, 255).astype(np.uint8).transpose(2, 0, 1)
+
+
+def crack_residual(crack_chw):
+    """Dark-line residual (black-hat) of a crack crop, as a [H,W] 0..1 alpha mask."""
+    gray = cv2.cvtColor(crack_chw.transpose(1, 2, 0), cv2.COLOR_RGB2GRAY)
+    bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    m = bh.astype(np.float32)
+    m = m / (m.max() + 1e-6)
+    return np.clip((m - .25) / .5, 0, 1)  # keep only strong dark lines
+
+
+def copy_paste(normal_chw, crack_chw, rng):
+    """Blend a crack's dark-line residual onto a normal panel crop."""
+    a = crack_residual(crack_chw)
+    if rng.random() < .5: a = a[:, ::-1]
+    if rng.random() < .5: a = a[::-1, :]
+    out = normal_chw.astype(np.float32)
+    darkness = rng.uniform(.5, 1.0)
+    for c in range(3):
+        out[c] = out[c] * (1 - a * darkness)  # darken along the crack line
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def collect_crops(objects_by_image, image_dir, size, want):
+    crops, src = [], []
+    for f in sorted(objects_by_image):
+        img = cv2.imread(str(image_dir / f'{f}.jpg'))
+        if img is None:
+            raise FileNotFoundError(image_dir / f'{f}.jpg')
+        for o in objects_by_image[f]:
+            if o['label'] in want:
+                crops.append(crop_of(img, np.asarray(o['points'], np.float32), size))
+                src.append(f)
+    return crops, src
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--modality', default='EO')
+    ap.add_argument('--candidates', type=Path, required=True)
+    ap.add_argument('--split', type=Path, required=True)
+    ap.add_argument('--train-dir', type=Path, required=True)
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--input-size', default='224x384')
+    ap.add_argument('--aug-per-crack', type=int, default=8, help='geometric/photometric variants per real crack')
+    ap.add_argument('--paste-count', type=int, default=1500, help='copy-paste positives')
+    ap.add_argument('--epochs', type=int, default=6)
+    ap.add_argument('--steps-per-epoch', type=int, default=150)
+    ap.add_argument('--batch-size', type=int, default=128)
+    ap.add_argument('--positive-sampling', type=float, default=.5)
+    ap.add_argument('--feature-batch-size', type=int, default=64)
+    ap.add_argument('--feature-cache', type=Path)
+    ap.add_argument('--seed', type=int, default=0)
+    args = ap.parse_args()
+    w, h = map(int, args.input_size.lower().split('x')); size = (w, h)
+    defect = {'EO': 'crack', 'IR': 'hotspot'}[args.modality]
+    rng = np.random.default_rng(args.seed)
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    split = read(args.split); train_ids, val_ids = validate_split(split)
+    source = args.train_dir / args.modality
+    train_objects = {f: read(source / 'label' / f'{f}.json')['shapes'] for f in train_ids}
+    enc = Encoder(feature_config('c-radio-v4-h', size), args.feature_batch_size)
+
+    # Base features over all real train GT modules (positives = defect, negatives = solar_panel).
+    base, rows = features_for_objects(enc, train_objects, source / 'image', args.out / 'train_features.npy',
+                                      args.modality, args.feature_cache)
+    base = np.asarray(base)
+    y = np.asarray([int(train_objects[f][i]['label'] == defect) for f, i in rows])
+    print(f'base modules {len(y)}  real {defect} positives {int(y.sum())}', flush=True)
+
+    # Real crack crops and normal crops for augmentation.
+    crack_crops, _ = collect_crops(train_objects, source / 'image', size, {defect})
+    normal_crops, _ = collect_crops(train_objects, source / 'image', size, {'solar_panel'})
+    print(f'collected {len(crack_crops)} crack crops, {len(normal_crops)} normal crops', flush=True)
+
+    aug_crops = []
+    for c in crack_crops:
+        for _ in range(args.aug_per_crack):
+            aug_crops.append(geo_photo_aug(c, rng))
+    for _ in range(args.paste_count):
+        n = normal_crops[rng.integers(len(normal_crops))]
+        cr = crack_crops[rng.integers(len(crack_crops))]
+        aug_crops.append(copy_paste(n, cr, rng))
+    print(f'augmented positives: {len(aug_crops)}  ({len(crack_crops)*args.aug_per_crack} aug + {args.paste_count} paste)', flush=True)
+
+    t0 = time.time()
+    aug_feats = enc.encode(aug_crops)
+    print(f'encoded augmented positives in {time.time()-t0:.0f}s', flush=True)
+
+    train_x = np.concatenate([base, np.asarray(aug_feats)])
+    train_y = np.concatenate([y, np.ones(len(aug_feats), dtype=y.dtype)])
+    head, _ = fit(train_x, train_y, np.arange(len(train_y)), args, 'final')
+
+    # Apply to validation candidates.
+    candidates = read(args.candidates); validate_candidates(candidates, val_ids, args.modality)
+    val_feats, val_rows = features_for_objects(enc, candidates, source / 'image', args.out / 'val_features.npy',
+                                               args.modality, args.feature_cache)
+    scores = predict(head, np.asarray(val_feats))
+    file_ids = np.asarray([Path(f).stem for f, _ in val_rows])
+    indices = np.asarray([i for _, i in val_rows], dtype=np.int64)
+    (args.out / 'applied').mkdir(exist_ok=True)
+    np.savez_compressed(args.out / 'applied/scores.npz', scores=scores, file_ids=file_ids, indices=indices)
+    (args.out / 'candidates_valid.json').write_text(json.dumps(candidates))
+    print('DONE', len(scores), flush=True)
+
+
+if __name__ == '__main__':
+    main()
