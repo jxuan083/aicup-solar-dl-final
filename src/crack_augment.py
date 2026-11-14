@@ -29,18 +29,21 @@ def crop_of(image, points, size):
 
 
 def geo_photo_aug(chw, rng):
-    """One random geometric + photometric variant of a CHW uint8 crop."""
+    """One random geometric + photometric variant of a CHW uint8 crop (shape preserved)."""
+    c, h0, w0 = chw.shape
     img = chw.transpose(1, 2, 0).astype(np.float32)  # HWC
     if rng.random() < .5: img = img[:, ::-1]
     if rng.random() < .5: img = img[::-1, :]
-    k = rng.integers(0, 4)
-    if k: img = np.rot90(img, k)
+    k = int(rng.integers(0, 4))
+    if k: img = np.rot90(img, k)  # 90/270 swaps H/W; resize back below
+    if img.shape[:2] != (h0, w0):
+        img = cv2.resize(img, (w0, h0), interpolation=cv2.INTER_LINEAR)
     # brightness / contrast / gamma
     img = img * rng.uniform(.8, 1.2) + rng.uniform(-18, 18)
     img = np.clip(img, 0, 255)
     g = rng.uniform(.8, 1.25)
     img = 255.0 * (img / 255.0) ** g
-    return np.clip(img, 0, 255).astype(np.uint8).transpose(2, 0, 1)
+    return np.ascontiguousarray(np.clip(img, 0, 255).astype(np.uint8).transpose(2, 0, 1))
 
 
 def crack_residual(crack_chw):
