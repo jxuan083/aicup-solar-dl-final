@@ -310,3 +310,16 @@
 - 實作 `src/crack_augment.py`：真實裂痕 crop 幾何/光度增強 + copy-paste 暗線殘差貼到正常面板，增生正例特徵重訓 head。3 變體並行（full/augonly/paste）。
 - 結果（LGO crack pooled F1）：純幾何增強 0.2525≈基準 0.2521；完整 0.2316；**純 copy-paste 0.1650（大幅更差，合成假裂痕讓模型學錯）**；最佳組合 c4h+augonly 0.2532（雜訊內）。
 - **結論：資料增強也沒破 0.25。** crack 在 LGO 上對一切方法不敏感（底座/解析度/LoRA/異常/古典/增強全 0.25），且 LGO 低估官方 crack → **LGO 對 crack 是死路，crack 只能靠提交實證**。今晚交 C-RADIO 取代版測官網 crack 是否 >0.464。
+
+## 2026-11-14 23:03：官方實證——安全版新高 0.6959，C-RADIO crack 災難性失敗
+官方三類（private 榜，提交當下）：
+
+| 版本 | 總分 | F1_TIoU | panel | hotspot | crack | F1_TEXT |
+|---|---|---|---|---|---|---|
+| 安全版 ens3lum（MobileNet crack） | **0.6959** | 0.5656 | 0.8479 | 0.3742 | 0.4747 | **1.000** |
+| 實驗版 c4hcrack126（C-RADIO crack） | 0.2848 | 0.4069 | 0.8464 | 0.3742 | **0.0** | **0.0** |
+
+- **安全版 0.6959 是新高**（前高 0.6824）。設為當天最後一筆（補傳一次）鎖 final。
+- **C-RADIO crack 真實測試 crack TIoU=0.0**：126 顆預測沒一顆在 IoU≥0.5 對上 GT。LGO 看 0.25、真實 0.0——整組選錯面板。連帶 F1_TEXT 被拖成 0（crack 文字組空→任一組 0→全 0）。**C-RADIO crack 永久砍除**；再證 LGO 對 crack 完全不可信。
+- **F1_TEXT 已 1.000（滿分）**：0.3 文字項到頂、零 headroom。**往後每一分只能從 0.7·F1_TIoU 來**。換算 class F1 每 +0.01 → 總分 +0.0023。
+- **優先序定案**：hotspot 0.3742 最低、headroom 最大（→0.45 約 +0.018 總分）；panel 0.848 次之；crack 0.475 無可驗證提升路徑，維持 MobileNet。hotspot 增強方向正確。
