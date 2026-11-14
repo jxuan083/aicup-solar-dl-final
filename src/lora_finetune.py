@@ -45,7 +45,7 @@ def collect(objects_by_image, image_dir, size, want):
 class LoraClassifier:
     """DINOv3/C-RADIO backbone with LoRA adapters + a linear defect head on pooled features."""
 
-    def __init__(self, backbone, size, lora_r, lora_alpha, lora_dropout):
+    def __init__(self, backbone, size, lora_r, lora_alpha, lora_dropout, full=False):
         import torch
         from transformers import AutoModel
         require_cuda()
@@ -55,10 +55,15 @@ class LoraClassifier:
         self.count = (size[0] // 16) * (size[1] // 16)
         base = AutoModel.from_pretrained(cfg['id'], revision=cfg['revision'],
                                          trust_remote_code=self.is_cradio, torch_dtype=torch.bfloat16)
-        from peft import LoraConfig, get_peft_model
-        lc = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout,
-                        target_modules='all-linear', bias='none')
-        self.model = get_peft_model(base, lc).cuda()
+        if full:
+            for p in base.parameters():
+                p.requires_grad_(True)
+            self.model = base.cuda()  # full-parameter fine-tune (no adapters)
+        else:
+            from peft import LoraConfig, get_peft_model
+            lc = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout,
+                            target_modules='all-linear', bias='none')
+            self.model = get_peft_model(base, lc).cuda()
         if not self.is_cradio:
             self.registers = int(getattr(base.config, 'num_register_tokens', 0))
             hidden = int(base.config.hidden_size)
@@ -110,6 +115,7 @@ def main():
     ap.add_argument('--lora-r', type=int, default=16)
     ap.add_argument('--lora-alpha', type=int, default=32)
     ap.add_argument('--lora-dropout', type=float, default=0.05)
+    ap.add_argument('--full', type=int, default=0, help='1=full-parameter fine-tune (no LoRA); use a small --lr')
     ap.add_argument('--lr', type=float, default=2e-4)
     ap.add_argument('--epochs', type=int, default=10)
     ap.add_argument('--steps-per-epoch', type=int, default=120)
@@ -136,7 +142,7 @@ def main():
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
 
-    clf = LoraClassifier(args.backbone, size, args.lora_r, args.lora_alpha, args.lora_dropout)
+    clf = LoraClassifier(args.backbone, size, args.lora_r, args.lora_alpha, args.lora_dropout, full=bool(args.full))
     # Build head once (infer pooled dim from a single forward).
     with torch.autocast('cuda', dtype=torch.bfloat16):
         clf.forward_logits(pos_crops[:1])
