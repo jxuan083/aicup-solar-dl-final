@@ -1,0 +1,187 @@
+"""LoRA fine-tune a VFM backbone end-to-end for defect ranking (H100 only).
+
+The frozen linear-probe plateaus because the backbone never adapts to the defect
+task. This trains LoRA adapters on the backbone + a linear head on the pooled
+(summary + patch-mean + patch-max) features, over the real train GT modules
+(positives = defect, negatives = solar_panel), then applies the trained model to
+the fold's validation candidates. Output is a runner-compatible applied/scores.npz
+scored off-box by scripts/score_combo.py. No validation GT informs training.
+
+Default backbone is DINOv3-L (a standard transformers ViT, so peft target_modules
+"all-linear" attaches cleanly); C-RADIO uses trust_remote_code and is not peft-safe.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vfm_panel_probe import BACKBONES, feature_config, require_cuda
+from defect_linear_probe import read, rectify, validate_split, validate_candidates
+from crack_augment import geo_photo_aug
+
+
+def crop_of(image, points, size):
+    return rectify(image, points, size=size)[:, :, ::-1].transpose(2, 0, 1)  # CHW RGB uint8
+
+
+def collect(objects_by_image, image_dir, size, want):
+    crops, keys = [], []
+    for f in sorted(objects_by_image):
+        img = cv2.imread(str(image_dir / f'{f}.jpg'))
+        if img is None:
+            raise FileNotFoundError(image_dir / f'{f}.jpg')
+        for i, o in enumerate(objects_by_image[f]):
+            if want is None or o['label'] in want:
+                crops.append(crop_of(img, np.asarray(o['points'], np.float32), size))
+                keys.append((f, i, o))
+    return crops, keys
+
+
+class LoraClassifier:
+    """DINOv3/C-RADIO backbone with LoRA adapters + a linear defect head on pooled features."""
+
+    def __init__(self, backbone, size, lora_r, lora_alpha, lora_dropout):
+        import torch
+        from transformers import AutoModel
+        require_cuda()
+        cfg = BACKBONES[backbone]
+        self.backbone, self.size = backbone, size
+        self.is_cradio = backbone == 'c-radio-v4-h'
+        self.count = (size[0] // 16) * (size[1] // 16)
+        base = AutoModel.from_pretrained(cfg['id'], revision=cfg['revision'],
+                                         trust_remote_code=self.is_cradio, torch_dtype=torch.bfloat16)
+        from peft import LoraConfig, get_peft_model
+        lc = LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout,
+                        target_modules='all-linear', bias='none')
+        self.model = get_peft_model(base, lc).cuda()
+        if not self.is_cradio:
+            self.registers = int(getattr(base.config, 'num_register_tokens', 0))
+            hidden = int(base.config.hidden_size)
+        else:
+            hidden = None  # inferred on first forward
+        self.hidden = hidden
+        self.head = None  # built lazily once pooled dim is known
+        self._torch = torch
+
+    def _pool(self, x01):
+        """x01: [B,3,H,W] float in 0..1 on cuda. Returns pooled [B, 3*hidden]."""
+        torch = self._torch
+        if self.is_cradio:
+            summary, patches = self.model(x01.to(torch.bfloat16))
+        else:
+            mean = x01.new_tensor([.485, .456, .406])[None, :, None, None]
+            std = x01.new_tensor([.229, .224, .225])[None, :, None, None]
+            out = self.model(pixel_values=((x01 - mean) / std).to(torch.bfloat16))
+            hidden = out.last_hidden_state
+            summary, patches = hidden[:, 0], hidden[:, 1 + self.registers:]
+        summary, patches = summary.float(), patches.float()
+        return torch.cat([summary, patches.mean(1), patches.amax(1)], dim=1)
+
+    def build_head(self, pooled_dim):
+        torch = self._torch
+        self.head = torch.nn.Linear(pooled_dim, 1).cuda()
+
+    def forward_logits(self, crops_uint8):
+        torch = self._torch
+        x = torch.from_numpy(np.stack(crops_uint8)).cuda().float().div_(255)
+        pooled = self._pool(x)
+        if self.head is None:
+            self.build_head(pooled.shape[1])
+        return self.head(pooled).squeeze(1)
+
+    def trainable_parameters(self):
+        return [p for p in self.model.parameters() if p.requires_grad] + list(self.head.parameters())
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--modality', default='IR')
+    ap.add_argument('--backbone', default='dinov3-l', choices=list(BACKBONES))
+    ap.add_argument('--candidates', type=Path, required=True)
+    ap.add_argument('--split', type=Path, required=True)
+    ap.add_argument('--train-dir', type=Path, required=True)
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--input-size', default='224x384')
+    ap.add_argument('--lora-r', type=int, default=16)
+    ap.add_argument('--lora-alpha', type=int, default=32)
+    ap.add_argument('--lora-dropout', type=float, default=0.05)
+    ap.add_argument('--lr', type=float, default=2e-4)
+    ap.add_argument('--epochs', type=int, default=10)
+    ap.add_argument('--steps-per-epoch', type=int, default=120)
+    ap.add_argument('--batch-size', type=int, default=32)
+    ap.add_argument('--positive-sampling', type=float, default=0.5)
+    ap.add_argument('--augment', type=int, default=1, help='1=random geo/photometric aug on train crops')
+    ap.add_argument('--seed', type=int, default=0)
+    args = ap.parse_args()
+    import torch
+    w, h = map(int, args.input_size.lower().split('x')); size = (w, h)
+    defect = {'EO': 'crack', 'IR': 'hotspot'}[args.modality]
+    rng = np.random.default_rng(args.seed)
+    torch.manual_seed(args.seed)
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    split = read(args.split); train_ids, val_ids = validate_split(split)
+    source = args.train_dir / args.modality
+    train_objects = {f: read(source / 'label' / f'{f}.json')['shapes'] for f in train_ids}
+
+    # Positives = defect modules, negatives = solar_panel modules (the ranking task).
+    pos_crops, _ = collect(train_objects, source / 'image', size, {defect})
+    neg_crops, _ = collect(train_objects, source / 'image', size, {'solar_panel'})
+    print(f'{defect} positives {len(pos_crops)}  panel negatives {len(neg_crops)}', flush=True)
+    if not pos_crops:
+        raise RuntimeError(f'no {defect} positives in this split')
+
+    clf = LoraClassifier(args.backbone, size, args.lora_r, args.lora_alpha, args.lora_dropout)
+    # Build head once (infer pooled dim from a single forward).
+    with torch.autocast('cuda', dtype=torch.bfloat16):
+        clf.forward_logits(pos_crops[:1])
+    opt = torch.optim.AdamW(clf.trainable_parameters(), lr=args.lr, weight_decay=1e-4)
+    bce = torch.nn.BCEWithLogitsLoss()
+    npos = max(1, int(round(args.batch_size * args.positive_sampling)))
+    nneg = args.batch_size - npos
+
+    clf.model.train(); clf.head.train()
+    t0 = time.time()
+    for epoch in range(args.epochs):
+        running = 0.0
+        for _ in range(args.steps_per_epoch):
+            pi = rng.integers(len(pos_crops), size=npos)
+            ni = rng.integers(len(neg_crops), size=nneg)
+            batch = [pos_crops[i] for i in pi] + [neg_crops[i] for i in ni]
+            if args.augment:
+                batch = [geo_photo_aug(c, rng) for c in batch]
+            y = torch.tensor([1.0] * npos + [0.0] * nneg, device='cuda')
+            with torch.autocast('cuda', dtype=torch.bfloat16):
+                logits = clf.forward_logits(batch)
+                loss = bce(logits.float(), y)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            running += float(loss)
+        print(f'epoch {epoch} loss {running/args.steps_per_epoch:.4f} ({time.time()-t0:.0f}s)', flush=True)
+
+    # Apply to validation candidates (keys may be full paths; re-key to stem).
+    raw = read(args.candidates); validate_candidates(raw, val_ids, args.modality)
+    candidates = {Path(k).stem: v for k, v in raw.items()}
+    val_crops, val_keys = collect(candidates, source / 'image', size, None)
+    clf.model.eval(); clf.head.eval()
+    scores = np.empty(len(val_crops), dtype=np.float32)
+    with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
+        for s in range(0, len(val_crops), args.batch_size):
+            logits = clf.forward_logits(val_crops[s:s + args.batch_size])
+            scores[s:s + len(logits)] = torch.sigmoid(logits.float()).cpu().numpy()
+    file_ids = np.asarray([f for f, _, _ in val_keys])
+    indices = np.asarray([i for _, i, _ in val_keys], dtype=np.int64)
+    (args.out / 'applied').mkdir(exist_ok=True)
+    np.savez_compressed(args.out / 'applied/scores.npz', scores=scores, file_ids=file_ids, indices=indices)
+    (args.out / 'candidates_valid.json').write_text(json.dumps(candidates))
+    print('DONE', len(scores), flush=True)
+
+
+if __name__ == '__main__':
+    main()
