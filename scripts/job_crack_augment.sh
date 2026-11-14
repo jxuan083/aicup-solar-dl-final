@@ -3,6 +3,7 @@
 # Variants via env: AUG_PER_CRACK, PASTE_COUNT, RUN.
 set -euo pipefail
 RUN=${RUN:-solar-crack-aug}
+MODALITY=${MODALITY:-EO}
 AUG_PER_CRACK=${AUG_PER_CRACK:-8}
 PASTE_COUNT=${PASTE_COUNT:-1500}
 OUT=/cache/$RUN
@@ -24,11 +25,11 @@ ln -sfn "$TRAIN" "$ROOT/9_16_train_set"
 cd "$ROOT"
 
 for F in A B C; do
-  D=$OUT/fold_$F/EO
+  D=$OUT/fold_$F/$MODALITY
   if [ -f "$D/applied/scores.npz" ]; then echo "skip $F"; continue; fi
   echo "$(date -u +%FT%TZ) FOLD $F"
-  python src/crack_augment.py --modality EO \
-    --candidates "$LGO/fold_$F/EO/candidates_valid.json" \
+  python src/crack_augment.py --modality "$MODALITY" \
+    --candidates "$LGO/fold_$F/$MODALITY/candidates_valid.json" \
     --split data/lgo/fold_$F.json --train-dir 9_16_train_set/train \
     --out "$D" --input-size 224x384 \
     --aug-per-crack "$AUG_PER_CRACK" --paste-count "$PASTE_COUNT" \

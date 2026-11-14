@@ -46,24 +46,29 @@ def geo_photo_aug(chw, rng):
     return np.ascontiguousarray(np.clip(img, 0, 255).astype(np.uint8).transpose(2, 0, 1))
 
 
-def crack_residual(crack_chw):
-    """Dark-line residual (black-hat) of a crack crop, as a [H,W] 0..1 alpha mask."""
-    gray = cv2.cvtColor(crack_chw.transpose(1, 2, 0), cv2.COLOR_RGB2GRAY)
-    bh = cv2.morphologyEx(gray, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
-    m = bh.astype(np.float32)
+def defect_residual(defect_chw, modality):
+    """Residual alpha mask [H,W] 0..1. crack=dark lines (black-hat); hotspot=bright blob (top-hat)."""
+    gray = cv2.cvtColor(defect_chw.transpose(1, 2, 0), cv2.COLOR_RGB2GRAY)
+    op = cv2.MORPH_TOPHAT if modality == 'IR' else cv2.MORPH_BLACKHAT
+    ksize = (25, 25) if modality == 'IR' else (9, 9)  # hotspot blobs are larger than crack lines
+    r = cv2.morphologyEx(gray, op, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, ksize))
+    m = r.astype(np.float32)
     m = m / (m.max() + 1e-6)
-    return np.clip((m - .25) / .5, 0, 1)  # keep only strong dark lines
+    return np.clip((m - .25) / .5, 0, 1)  # keep only the strong response
 
 
-def copy_paste(normal_chw, crack_chw, rng):
-    """Blend a crack's dark-line residual onto a normal panel crop."""
-    a = crack_residual(crack_chw)
+def copy_paste(normal_chw, defect_chw, rng, modality):
+    """Blend a defect's residual onto a normal panel crop. crack darkens; hotspot brightens."""
+    a = defect_residual(defect_chw, modality)
     if rng.random() < .5: a = a[:, ::-1]
     if rng.random() < .5: a = a[::-1, :]
     out = normal_chw.astype(np.float32)
-    darkness = rng.uniform(.5, 1.0)
+    strength = rng.uniform(.5, 1.0)
     for c in range(3):
-        out[c] = out[c] * (1 - a * darkness)  # darken along the crack line
+        if modality == 'IR':
+            out[c] = out[c] + a * strength * (255.0 - out[c])  # brighten toward white (hot)
+        else:
+            out[c] = out[c] * (1 - a * strength)  # darken along the crack line
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -115,27 +120,30 @@ def main():
     y = np.asarray([int(train_objects[f][i]['label'] == defect) for f, i in rows])
     print(f'base modules {len(y)}  real {defect} positives {int(y.sum())}', flush=True)
 
-    # Real crack crops and normal crops for augmentation.
-    crack_crops, _ = collect_crops(train_objects, source / 'image', size, {defect})
+    # Real defect crops and normal crops for augmentation.
+    defect_crops, _ = collect_crops(train_objects, source / 'image', size, {defect})
     normal_crops, _ = collect_crops(train_objects, source / 'image', size, {'solar_panel'})
-    print(f'collected {len(crack_crops)} crack crops, {len(normal_crops)} normal crops', flush=True)
+    print(f'collected {len(defect_crops)} {defect} crops, {len(normal_crops)} normal crops', flush=True)
 
     aug_crops = []
-    for c in crack_crops:
+    for c in defect_crops:
         for _ in range(args.aug_per_crack):
             aug_crops.append(geo_photo_aug(c, rng))
     for _ in range(args.paste_count):
         n = normal_crops[rng.integers(len(normal_crops))]
-        cr = crack_crops[rng.integers(len(crack_crops))]
-        aug_crops.append(copy_paste(n, cr, rng))
-    print(f'augmented positives: {len(aug_crops)}  ({len(crack_crops)*args.aug_per_crack} aug + {args.paste_count} paste)', flush=True)
+        cr = defect_crops[rng.integers(len(defect_crops))]
+        aug_crops.append(copy_paste(n, cr, rng, args.modality))
+    print(f'augmented positives: {len(aug_crops)}  ({len(defect_crops)*args.aug_per_crack} aug + {args.paste_count} paste)', flush=True)
 
-    t0 = time.time()
-    aug_feats = enc.encode(aug_crops)
-    print(f'encoded augmented positives in {time.time()-t0:.0f}s', flush=True)
-
-    train_x = np.concatenate([base, np.asarray(aug_feats)])
-    train_y = np.concatenate([y, np.ones(len(aug_feats), dtype=y.dtype)])
+    if aug_crops:
+        t0 = time.time()
+        aug_feats = np.asarray(enc.encode(aug_crops))
+        print(f'encoded augmented positives in {time.time()-t0:.0f}s', flush=True)
+        train_x = np.concatenate([base, aug_feats])
+        train_y = np.concatenate([y, np.ones(len(aug_feats), dtype=y.dtype)])
+    else:
+        train_x, train_y = base, y  # baseline: plain single head, no augmentation
+        print('no augmentation: plain baseline head', flush=True)
     head, _ = fit(train_x, train_y, np.arange(len(train_y)), args, 'final')
 
     # Apply to validation candidates. Candidate keys are full paths; re-key to stem for image lookup.
