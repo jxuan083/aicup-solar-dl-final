@@ -304,3 +304,9 @@
 - crack-swap 實驗版產出：`submit_ens3lum_ir020` EO crack 以 C-RADIO 分數 frac 0.0034 重標（126 個）→ 本機 geom dedupe（70431→65186）→ edge_refine（最佳設定 w0.04/penalty0.05/rotation/black）→ `submissions/submit_c4hcrack126_dedupe_edge_2026-11-13.json`。結構驗證過（1392 keys、crack 126、hotspot 647、無缺 reason、無退化框）。與安全版 crack 只重疊 34/126，C-RADIO 換掉 92 個。
 - 整條管線（relabel→dedupe→edge→驗證）全在 Mac CPU 完成，未開 GPU（test 影像 696×2 在本機）。
 - 今晚兩份：安全版 `submit_ens3lum_dedupe_edge_2026-11-12.json`（crack=MobileNet，~0.69）；實驗版 `submit_c4hcrack126_dedupe_edge_2026-11-13.json`（crack=C-RADIO，測官網 crack 是否 >0.464）。先交安全鎖分、再交實驗讀 crack、最後交高者收尾。
+
+## 2026-11-14：桌機研究＋資料增強實驗（crack 仍卡 0.25）
+- 桌機交接跑研究 agent（Remote Control），同場 GitHub（GavinLou）是官方 kit＋競爭者工作筆記：證實大家走同樣兩步法、綁鄭文皇 CPVDL 課程；進階想法清單指向 copy-paste／生成式缺陷增強（我們從沒做過的「資料」層）。文獻 SIGAN（生成式 EL 缺陷增強）、LEM-Detector（線性特徵增強）佐證。
+- 實作 `src/crack_augment.py`：真實裂痕 crop 幾何/光度增強 + copy-paste 暗線殘差貼到正常面板，增生正例特徵重訓 head。3 變體並行（full/augonly/paste）。
+- 結果（LGO crack pooled F1）：純幾何增強 0.2525≈基準 0.2521；完整 0.2316；**純 copy-paste 0.1650（大幅更差，合成假裂痕讓模型學錯）**；最佳組合 c4h+augonly 0.2532（雜訊內）。
+- **結論：資料增強也沒破 0.25。** crack 在 LGO 上對一切方法不敏感（底座/解析度/LoRA/異常/古典/增強全 0.25），且 LGO 低估官方 crack → **LGO 對 crack 是死路，crack 只能靠提交實證**。今晚交 C-RADIO 取代版測官網 crack 是否 >0.464。
