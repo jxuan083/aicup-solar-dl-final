@@ -138,8 +138,9 @@ def main():
     train_y = np.concatenate([y, np.ones(len(aug_feats), dtype=y.dtype)])
     head, _ = fit(train_x, train_y, np.arange(len(train_y)), args, 'final')
 
-    # Apply to validation candidates.
-    candidates = read(args.candidates); validate_candidates(candidates, val_ids, args.modality)
+    # Apply to validation candidates. Candidate keys are full paths; re-key to stem for image lookup.
+    raw_candidates = read(args.candidates); validate_candidates(raw_candidates, val_ids, args.modality)
+    candidates = {Path(k).stem: v for k, v in raw_candidates.items()}
     val_feats, val_rows = features_for_objects(enc, candidates, source / 'image', args.out / 'val_features.npy',
                                                args.modality, args.feature_cache)
     scores = predict(head, np.asarray(val_feats))
