@@ -323,3 +323,23 @@
 - **C-RADIO crack 真實測試 crack TIoU=0.0**：126 顆預測沒一顆在 IoU≥0.5 對上 GT。LGO 看 0.25、真實 0.0——整組選錯面板。連帶 F1_TEXT 被拖成 0（crack 文字組空→任一組 0→全 0）。**C-RADIO crack 永久砍除**；再證 LGO 對 crack 完全不可信。
 - **F1_TEXT 已 1.000（滿分）**：0.3 文字項到頂、零 headroom。**往後每一分只能從 0.7·F1_TIoU 來**。換算 class F1 每 +0.01 → 總分 +0.0023。
 - **優先序定案**：hotspot 0.3742 最低、headroom 最大（→0.45 約 +0.018 總分）；panel 0.848 次之；crack 0.475 無可驗證提升路徑，維持 MobileNet。hotspot 增強方向正確。
+
+## 2026-11-15：hotspot 微調 sweep(第一次真的訓練 backbone)
+把凍結探針換成**微調 backbone**(LoRA / 全參數),6 變體上 H100,hotspot(IR)三折 LGO pooled F1:
+
+| 變體 | 底座 | 方式 | 解析 | LGO F1 |
+|---|---|---|---|---|
+| hs-full-c-224 | C-RADIO | 全參數 lr1e-5 | 224x384 | **0.4888** |
+| hs-lora-d-r32 | DINOv3-L | LoRA r32 | 224x384 | 0.4766 |
+| hs-lora-c-224 | C-RADIO | LoRA r16 | 224x384 | 0.3779 |
+| hs-lora-d-224 | DINOv3-L | LoRA r16 | 224x384 | 0.3280 |
+| hs-lora-d-448 | DINOv3-L | LoRA r16 | 448x768 | 0.2139(高解析過擬合) |
+| hs-full-d-224 | DINOv3-L | 全參數 | 224x384 | 失敗(共用 src 競爭,已修 ddc942f) |
+
+組合最佳:**dr32+fullc = 0.5370**、dr32+c224+fullc 0.5194、dr32+c224 0.5101。
+
+結論:
+- **微調 >> 凍結探針**:fullc 全參數 0.489、dr32 0.477,遠高於凍結單頭 ~0.33;組合 0.537 已越過部署用的 0.51 ceiling。**全參數在 254 正例下反而贏 LoRA**。
+- 高解析 448 慘敗(記憶訓練集);train loss 幾 epoch 掉到 0.000,但 LGO F1 仍升 → 有泛化。
+- **下一步(決定性)**:crack 教訓=LGO 會騙人。要把 dr32+fullc 微調後的 hotspot 跑**測試集**→ 重排安全版 hotspot → 提交讀官方 0.3742 有沒有被打上去。只有這個能證實。
+- 工程 bug:多 job 並行 base64 寫共用 /data/solar-work/src 會互相覆蓋(hs-full-d-224 因此掛)。已改成每 job 私有 src 副本(ddc942f)。
