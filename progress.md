@@ -394,3 +394,22 @@
 - 平台狀態:Zettabyte control plane 一度連不到 region(所有 job MISSING,非我方問題);待恢復續跑。
 - 已排 queue:hs/ck-dep-fullc16(C-RADIO 全參數 16ep)擴 ensemble。
 - 下一步頭寸:crack/hotspot 更強(更多 epoch、DINOv3 full-FT、多成員平均)→ **panel 0.85 現在是最大未動 headroom**(砍假框)→ cross-modal(EO-IR 配對)。
+
+## 2026-11-15 明天定稿計畫(Codex 研究核對後重排)
+核心修正(Codex 逐篇核對論文數字得出):
+- **沒有已驗證研究保證 hotspot/crack 各 +0.1**;合成缺陷證據多在 EL、IR 幾乎沒直接證據;SIGAN 只小幅增益;SSL 領域預訓練在 PV 上甚至不如 ImageNet SSL。別盲押生成/SSL。
+- **評分天花板**:panel 固定 0.850 → 總分上限僅 **0.965**;要追 0.975,**panel 非改不可**。兩缺陷各 +0.1 且 TEXT=1 → 總分 +0.0467。
+- 偵測器:無證據最新 YOLO 必勝;建議**保留 crop 分類器,另加整模組框的 RT-DETR 互補分支再融合**(用官方 polygon matching 選模型),不要輸出小熱點框當答案。
+- 模組內:**全域 crop + 高解析 tiles + MIL/attention pooling**(正模組的 tiles 不可一律標正)。
+- TTA +1.4、WBF +0.75(小、非必加、不能融合任意 polygon);SAHI 主要用途是候選 recall。
+
+**執行順序(明天):**
+0. **診斷 oracle(先做,成本低,不需外部資料)**:分場景 OOF,把誤差拆成「漏模組(定位)/ IoU 失敗(幾何)/ 分類 FN-FP」,EO/IR 各自調閾值。**先確認 +0.1 該從定位還是辨識取**,再投 GPU。含 hotspot 候選 recall。
+1. **panel(破天花板必做)**:砍假框分類器 + 補 recall,0.85→0.90+。訊號乾淨可驗證。
+2. **整模組 + 高解析 tiles MIL 分支**:主力分類升級;全程官方 matching 選模型。
+3. **RT-DETR 整模組偵測分支 + 候選聯集融合**:補 crop pipeline 漏掉的模組與互補錯誤。
+4. **單一 AdaBLDM 式局部 diffusion pilot**(需補少量真缺陷 mask、查規則准不准外部權重):先小規模,**未勝過「真圖重抽樣」前不擴量**。
+5. 收尾:TTA/WBF;SSL 後排(證據弱)。
+6. 先清的工程:重 emit fullc16 → 3 成員 ensemble(dr32+fullc+fullc16)重建合併版(/cache 資料還在)。
+
+若只做 3 件:①診斷 oracle+修 panel recall ②整模組高解析 tiles MIL + RT-DETR 融合 ③一條局部 diffusion pilot。
