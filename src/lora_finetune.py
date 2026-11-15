@@ -107,10 +107,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--modality', default='IR')
     ap.add_argument('--backbone', default='dinov3-l', choices=list(BACKBONES))
-    ap.add_argument('--candidates', type=Path, required=True)
-    ap.add_argument('--split', type=Path, required=True)
+    ap.add_argument('--candidates', type=Path, help='fold val candidates (LGO mode)')
+    ap.add_argument('--split', type=Path, help='fold split (LGO mode)')
     ap.add_argument('--train-dir', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--deploy', type=int, default=0, help='1=train on ALL train ids, apply to --quad test candidates')
+    ap.add_argument('--quad', type=Path, help='deploy: test quad candidates json (stem->[{points}])')
+    ap.add_argument('--image-dir', type=Path, help='deploy: test image dir for --quad crops')
     ap.add_argument('--input-size', default='224x384')
     ap.add_argument('--lora-r', type=int, default=16)
     ap.add_argument('--lora-alpha', type=int, default=32)
@@ -131,8 +134,12 @@ def main():
     torch.manual_seed(args.seed)
     args.out.mkdir(parents=True, exist_ok=True)
 
-    split = read(args.split); train_ids, val_ids = validate_split(split)
     source = args.train_dir / args.modality
+    if args.deploy:
+        train_ids = sorted(p.stem for p in (source / 'label').glob('*.json'))  # all train GT
+        val_ids = None
+    else:
+        split = read(args.split); train_ids, val_ids = validate_split(split)
     train_objects = {f: read(source / 'label' / f'{f}.json')['shapes'] for f in train_ids}
 
     # Positives = defect modules, negatives = solar_panel modules (the ranking task).
@@ -171,10 +178,16 @@ def main():
             running += float(loss)
         print(f'epoch {epoch} loss {running/args.steps_per_epoch:.4f} ({time.time()-t0:.0f}s)', flush=True)
 
-    # Apply to validation candidates (keys may be full paths; re-key to stem).
-    raw = read(args.candidates); validate_candidates(raw, val_ids, args.modality)
-    candidates = {Path(k).stem: v for k, v in raw.items()}
-    val_crops, val_keys = collect(candidates, source / 'image', size, None)
+    # Apply to candidates. LGO: fold val candidates on train images. Deploy: test quad on test images.
+    if args.deploy:
+        raw = read(args.quad)
+        candidates = {Path(k).stem: v for k, v in raw.items()}
+        image_dir = args.image_dir
+    else:
+        raw = read(args.candidates); validate_candidates(raw, val_ids, args.modality)
+        candidates = {Path(k).stem: v for k, v in raw.items()}
+        image_dir = source / 'image'
+    val_crops, val_keys = collect(candidates, image_dir, size, None)
     clf.model.eval(); clf.head.eval()
     scores = np.empty(len(val_crops), dtype=np.float32)
     with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
