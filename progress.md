@@ -343,3 +343,9 @@
 - 高解析 448 慘敗(記憶訓練集);train loss 幾 epoch 掉到 0.000,但 LGO F1 仍升 → 有泛化。
 - **下一步(決定性)**:crack 教訓=LGO 會騙人。要把 dr32+fullc 微調後的 hotspot 跑**測試集**→ 重排安全版 hotspot → 提交讀官方 0.3742 有沒有被打上去。只有這個能證實。
 - 工程 bug:多 job 並行 base64 寫共用 /data/solar-work/src 會互相覆蓋(hs-full-d-224 因此掛)。已改成每 job 私有 src 副本(ddc942f)。
+
+## 2026-11-15:hotspot 微調測試集提交檔已產出
+- deploy job(全訓練集微調→套 IR_test_quad 33377 框):hs-dep-dr32(DINOv3 LoRA r32)+ hs-dep-fullc(C-RADIO 全參數),rank 平均。
+- 在 base `submit_ens3lum_ir020_2026-11-11.json`(33377 對齊)relabel IR hotspot(frac 0.020)→ dedupe(--t-iou0.75 --t-contain0.9)→ edge_refine → `submissions/submit_hsft_comb_ir020_2026-11-15.json`。
+- 驗證:keys 1392 同安全版、缺 reason 0、EO crack 124 完全不變、hotspot 652(vs 安全 647)。**只換 hotspot 排序**;跟安全版 hotspot 僅重疊 322/650(換掉約一半)。
+- 待提交讀官方 hotspot:安全版 0.3742 → 看微調後兌現 LGO 的 0.49–0.54 多少。
