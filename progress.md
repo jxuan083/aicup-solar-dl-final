@@ -349,3 +349,11 @@
 - 在 base `submit_ens3lum_ir020_2026-11-11.json`(33377 對齊)relabel IR hotspot(frac 0.020)→ dedupe(--t-iou0.75 --t-contain0.9)→ edge_refine → `submissions/submit_hsft_comb_ir020_2026-11-15.json`。
 - 驗證:keys 1392 同安全版、缺 reason 0、EO crack 124 完全不變、hotspot 652(vs 安全 647)。**只換 hotspot 排序**;跟安全版 hotspot 僅重疊 322/650(換掉約一半)。
 - 待提交讀官方 hotspot:安全版 0.3742 → 看微調後兌現 LGO 的 0.49–0.54 多少。
+
+## 2026-11-15:crack 微調測試集提交檔(全參數,凍結版曾 0.0)
+- crack deploy:ck-dep-dr32(DINOv3 LoRA r32)+ ck-dep-fullc(C-RADIO 全參數)套 EO_test_quad 37054 框,rank 平均。
+- base `submit_ens3lum_ir020_2026-11-11.json` relabel EO crack(frac 0.00335)→ dedupe → edge → `submissions/submit_ckft_comb_eo0034_2026-11-15.json`。
+- 驗證:keys 1392 同、缺 reason 0、crack 125(換 79/125)、**hotspot 645/647 吻合=等同安全版**。只動 crack 排序。
+- 重點:凍結 C-RADIO crack 真實集 0.0;這版是**全參數微調**(從沒在 crack 試過),LGO 對 crack 不可信,只能靠提交。
+- 工程:所有中間檔改放 session 暫存區,專案只留 submissions/ 最終檔(修正先前把 outputs/hs-deploy 丟進專案的亂象)。
+- 讀規格發現未用槓桿:EO/IR 同檔名配對(696/696),module 層級可做 cross-modal;排在地基驗證(hotspot 提交)之後。
