@@ -380,3 +380,17 @@
 - **「crack 是死路」結論正式推翻**:死的是凍結探針(真實 0.0);全參數微調 crack=0.588。LGO 對 crack 完全不可信(說 0.25),真實全參數 0.588。
 - **合併版(hotspot+crack 微調)已建好待交**,預估 F1_TIoU≈0.624 → 總分≈0.737。
 - 下一步:交合併版鎖 ~0.737;之後推更強 crack/hotspot(更多 epoch、兩個全參數平均)+ cross-modal + panel。
+
+## 2026-11-15 16:44:合併版官方 0.7368,排名 94/240(今日第四次新高)
+| 類別 | 安全版 | 合併(hotspot+crack 微調) |
+|---|---|---|
+| crack | 0.4747 | 0.5883 (+0.114) |
+| hotspot | 0.3742 | 0.4342 (+0.060) |
+| panel | 0.8479 | 0.8496 |
+| 總分 | 0.6959 | **0.7368** |
+
+- 今日:0.6824→0.7368,排名 105→94。預估 0.737 vs 實際 0.7368,分數模型校準。
+- **突破=全參數微調取代凍結探針**,crack/hotspot 疊加兌現,F1_TEXT 恆 1.0 故全在 F1_TIoU(0.566→0.624)。
+- 平台狀態:Zettabyte control plane 一度連不到 region(所有 job MISSING,非我方問題);待恢復續跑。
+- 已排 queue:hs/ck-dep-fullc16(C-RADIO 全參數 16ep)擴 ensemble。
+- 下一步頭寸:crack/hotspot 更強(更多 epoch、DINOv3 full-FT、多成員平均)→ **panel 0.85 現在是最大未動 headroom**(砍假框)→ cross-modal(EO-IR 配對)。
