@@ -161,6 +161,10 @@ def main():
             run += float(loss)
         print(f'epoch {epoch} loss {run/args.steps_per_epoch:.4f} ({time.time()-t0:.0f}s)', flush=True)
 
+    # Free training crops before building the (large) candidate view set to cap peak RAM.
+    import gc
+    del pos, neg; gc.collect()
+
     # Apply.
     if args.deploy:
         raw = read(args.quad); candidates = {Path(k).stem: v for k, v in raw.items()}; image_dir = args.image_dir
