@@ -424,3 +424,9 @@ LGO 三折,候選框對缺陷 GT 模組的覆蓋:
 - **砍掉 RT-DETR 偵測分支**(補 recall 無意義,候選已 99%);幾何/edge 也非瓶頸(IoU 0.97)。
 - panel 另案(精度/假框),與缺陷排序不同路。
 - 已寫 `src/mil_finetune.py`(整模組+高解析 tiles+attention-MIL)。fullc16 測試分數已存,待建 3 成員 ensemble。
+
+## 2026-11-16 MIL(整模組+高解析 tiles)= 負面結果
+hotspot LGO:mil 單獨 0.3732(< 純微調 fullc 0.489);dr32+fullc+mil 0.5394 ≈ dr32+fullc 0.5370(雜訊內)。
+- **MIL 幫倒忙**:hotspot 是整模組熱訊號非小區域,切 tiles 稀釋;正例 228 太少、attention head 更過擬合。
+- 結論:**分類器這條在 hotspot 到頂**(LGO 0.537/真實 0.434,MIL 破不了)。crack 同理不樂觀(未驗,但 MIL 傷 hotspot)。
+- 剩餘 hotspot 槓桿:cross-modal(EO+IR)、合成資料(擴正例);或轉攻 panel(破 0.965 天花板、訊號乾淨)。
