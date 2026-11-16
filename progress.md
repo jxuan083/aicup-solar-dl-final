@@ -436,3 +436,10 @@ hotspot LGO:mil 單獨 0.3732(< 純微調 fullc 0.489);dr32+fullc+mil 0.5394 ≈
 - **cross-modal hotspot:失敗**(xmod 0.294、dr32+fullc+xmod 0.514 < 0.537)。配對 EO crop 在 IR 框座標未對齊=雜訊。
 - crack DINOv3 全參數測試分數已存(新成員,待加進 crack ensemble)。
 - **hotspot 分類器確認到頂**:微調 0.537、MIL、cross-modal 全破不了。接受 0.434。
+
+## 2026-11-16 panel pruner 完成 + 提交版
+- EO pruner AUC 0.865、IR pruner AUC 0.836(遠勝幾何 0.694)。
+- LGO 候選級調比例:EO 砍 2% → 近似 F1 0.966→0.972(+0.006);IR 砍 0.5% → +0.001(幾乎無)。增益偏小(假框 EO 6.6%/IR 4.3%),但官方 panel 用 TIoU 一對一、baseline 僅 0.850,官方影響未知。
+- 建 `submit_combo_panelprune_2026-11-16.json`:在 combo(0.7368)base 砍 EO 2%+IR 0.5% 假框 → dedupe → edge。只動 panel(64403→63860),hotspot/crack 不變。待交測官方 panel。
+- crack DINOv3 全參數測試分數已存(新成員,未用)。
+- 今日定論:hotspot/crack 分類器到頂;panel 砍假框是唯一正訊號但 LGO 增益小,靠提交驗證官方影響。
