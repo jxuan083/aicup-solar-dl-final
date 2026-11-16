@@ -443,3 +443,15 @@ hotspot LGO:mil 單獨 0.3732(< 純微調 fullc 0.489);dr32+fullc+mil 0.5394 ≈
 - 建 `submit_combo_panelprune_2026-11-16.json`:在 combo(0.7368)base 砍 EO 2%+IR 0.5% 假框 → dedupe → edge。只動 panel(64403→63860),hotspot/crack 不變。待交測官方 panel。
 - crack DINOv3 全參數測試分數已存(新成員,未用)。
 - 今日定論:hotspot/crack 分類器到頂;panel 砍假框是唯一正訊號但 LGO 增益小,靠提交驗證官方影響。
+
+## 2026-11-16 panel 真正的洞是「重複框」(LGO 實測)
+geom_postprocess --eval(官方式 TIoU panel F1)掃 dedupe t_iou:
+| t_iou | EO panel | IR panel |
+|---|---|---|
+| off | 0.832 | 0.876 |
+| 0.75(現用) | 0.858 | 0.890 |
+| **0.3(最佳)** | **0.866** | **0.895** |
+- **越激進 dedupe panel F1 越高**(精度升 EO 0.866→0.884,recall 幾乎不掉 0.850→0.849)。0.75→0.3:EO +0.0079、IR +0.0045。免費(只改參數)。
+- **panel 真正瓶頸=重複框**(同一 panel 多個預測,官方一對一配對罰),不是假框。pruner(砍假框)在真實指標未驗證、還砍真 panel,**捨棄**。
+- 建 `submit_combo_aggdedupe_2026-11-16.json`:combo + dedupe 0.3:0.8。panel 64403→63282,hotspot/crack 幾乎不動。待交。
+- 下一步 panel 再往上需「源頭減少重複/假框」(改定位器 NMS),工大;geometry 這條已擠到 0.3。
