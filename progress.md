@@ -455,3 +455,9 @@ geom_postprocess --eval(官方式 TIoU panel F1)掃 dedupe t_iou:
 - **panel 真正瓶頸=重複框**(同一 panel 多個預測,官方一對一配對罰),不是假框。pruner(砍假框)在真實指標未驗證、還砍真 panel,**捨棄**。
 - 建 `submit_combo_aggdedupe_2026-11-16.json`:combo + dedupe 0.3:0.8。panel 64403→63282,hotspot/crack 幾乎不動。待交。
 - 下一步 panel 再往上需「源頭減少重複/假框」(改定位器 NMS),工大;geometry 這條已擠到 0.3。
+
+## 2026-11-16 資料層(real-paste Poisson 貼合)= 也失敗
+- hotspot LGO:synth 單獨 0.3793(< fullc 0.489);dr32+fullc+synth 0.4486(< dr32+fullc 0.537)。合成正例一律拖低。
+- 用了正確 cv2.seamlessClone(非之前假塗黑),仍失敗:2000 合成(8× 真實)主導訓練、學到融合假影。
+- **資料層「換」第一招(copy-paste/blend)證實無效**;diffusion 未測(成本高、今天所有資料/架構技巧一致失敗→先驗機率低)。
+- **今日總結:有效的只有①微調(crack +0.114、hotspot +0.060)②aggressive dedupe(panel +0.006)。MIL/cross-modal/合成資料全失敗。pipeline 實務天花板 ~0.74。** 要破需 diffusion 精細生成或換任務定式,是多天低信心研究賭注。
