@@ -413,3 +413,14 @@
 6. 先清的工程:重 emit fullc16 → 3 成員 ensemble(dr32+fullc+fullc16)重建合併版(/cache 資料還在)。
 
 若只做 3 件:①診斷 oracle+修 panel recall ②整模組高解析 tiles MIL + RT-DETR 融合 ③一條局部 diffusion pilot。
+
+## 2026-11-16 診斷 oracle:候選覆蓋率(定位 vs 分類)
+LGO 三折,候選框對缺陷 GT 模組的覆蓋:
+- crack: GT 352,覆蓋 IoU≥0.5 = **99.4%**,中位 IoU 0.976。
+- hotspot: GT 444,覆蓋 IoU≥0.5 = **99.1%**,中位 IoU 0.969,≥0.7 佔 97.5%。
+
+**結論:定位不是瓶頸,hotspot/crack 的洞幾乎全是分類/排序問題。**
+- 主力槓桿=更強的「挑哪個模組」分類器:MIL 高解析 tiles、更強微調、ensemble、cross-modal。
+- **砍掉 RT-DETR 偵測分支**(補 recall 無意義,候選已 99%);幾何/edge 也非瓶頸(IoU 0.97)。
+- panel 另案(精度/假框),與缺陷排序不同路。
+- 已寫 `src/mil_finetune.py`(整模組+高解析 tiles+attention-MIL)。fullc16 測試分數已存,待建 3 成員 ensemble。
