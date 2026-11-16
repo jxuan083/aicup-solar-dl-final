@@ -430,3 +430,9 @@ hotspot LGO:mil 單獨 0.3732(< 純微調 fullc 0.489);dr32+fullc+mil 0.5394 ≈
 - **MIL 幫倒忙**:hotspot 是整模組熱訊號非小區域,切 tiles 稀釋;正例 228 太少、attention head 更過擬合。
 - 結論:**分類器這條在 hotspot 到頂**(LGO 0.537/真實 0.434,MIL 破不了)。crack 同理不樂觀(未驗,但 MIL 傷 hotspot)。
 - 剩餘 hotspot 槓桿:cross-modal(EO+IR)、合成資料(擴正例);或轉攻 panel(破 0.965 天花板、訊號乾淨)。
+
+## 2026-11-16 平行三方向結果
+- **panel pruner:MEAN AUC 0.8646**(vs 幾何 0.694)→ VFM 分得開真/假框,**值得 deploy 砍假框推 panel**(唯一贏的方向)。
+- **cross-modal hotspot:失敗**(xmod 0.294、dr32+fullc+xmod 0.514 < 0.537)。配對 EO crop 在 IR 框座標未對齊=雜訊。
+- crack DINOv3 全參數測試分數已存(新成員,待加進 crack ensemble)。
+- **hotspot 分類器確認到頂**:微調 0.537、MIL、cross-modal 全破不了。接受 0.434。
