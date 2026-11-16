@@ -126,6 +126,7 @@ def main():
     ap.add_argument('--positive-sampling', type=float, default=0.5)
     ap.add_argument('--augment', type=int, default=1, help='1=random geo/photometric aug on train crops')
     ap.add_argument('--synth-paste', type=int, default=0, help='N real-module Poisson-blend synthetic positives to add')
+    ap.add_argument('--synth-bank', type=Path, help='synth_bank.npy of diffusion-generated defect crops to add as positives')
     ap.add_argument('--seed', type=int, default=0)
     args = ap.parse_args()
     import torch
@@ -156,6 +157,12 @@ def main():
             synth.append(real_paste(n, d, args.modality, rng))
         pos_crops = pos_crops + synth
         print(f'added {len(synth)} real-paste synthetic positives -> {len(pos_crops)} total', flush=True)
+    if args.synth_bank and args.synth_bank.exists():
+        bank = np.load(args.synth_bank)  # [N,3,S,S] uint8
+        w0, h0 = input_size
+        resized = [cv2.resize(c.transpose(1, 2, 0), (w0, h0)).transpose(2, 0, 1) for c in bank]
+        pos_crops = pos_crops + resized
+        print(f'added {len(resized)} diffusion synthetic positives -> {len(pos_crops)} total', flush=True)
 
     clf = LoraClassifier(args.backbone, size, args.lora_r, args.lora_alpha, args.lora_dropout, full=bool(args.full))
     # Build head once (infer pooled dim from a single forward).
