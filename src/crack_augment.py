@@ -72,6 +72,36 @@ def copy_paste(normal_chw, defect_chw, rng, modality):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def real_paste(normal_chw, defect_chw, modality, rng):
+    """Poisson-blend a real defect's region onto a normal panel crop (seamless, real texture).
+
+    Unlike copy_paste (crude darkening), this transfers the actual defect pixels within its
+    residual mask onto a different background panel via cv2.seamlessClone. Returns CHW uint8;
+    falls back to the normal crop if the mask is empty or the blend fails.
+    """
+    normal = np.ascontiguousarray(normal_chw.transpose(1, 2, 0))  # HWC RGB uint8
+    defect = np.ascontiguousarray(defect_chw.transpose(1, 2, 0))
+    a = defect_residual(defect_chw, modality)                      # [H,W] 0..1
+    if rng.random() < .5: a = a[:, ::-1]
+    if rng.random() < .5: a = a[::-1, :]
+    mask = (a > 0.10).astype(np.uint8) * 255
+    ys, xs = np.where(mask > 0)
+    if len(xs) < 8:
+        return normal_chw
+    # seamlessClone needs the mask bbox strictly inside the image; inset the center/mask.
+    h, w = mask.shape
+    m = np.zeros_like(mask); m[1:h-1, 1:w-1] = mask[1:h-1, 1:w-1]
+    ys, xs = np.where(m > 0)
+    if len(xs) < 8:
+        return normal_chw
+    center = (int(xs.mean()), int(ys.mean()))
+    try:
+        out = cv2.seamlessClone(defect, normal, m, center, cv2.NORMAL_CLONE)
+    except cv2.error:
+        return normal_chw
+    return np.ascontiguousarray(out.transpose(2, 0, 1))
+
+
 def collect_crops(objects_by_image, image_dir, size, want):
     crops, src = [], []
     for f in sorted(objects_by_image):

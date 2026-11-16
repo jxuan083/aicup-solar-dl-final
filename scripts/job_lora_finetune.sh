@@ -12,6 +12,7 @@ LR=${LR:-2e-4}
 EPOCHS=${EPOCHS:-10}
 AUGMENT=${AUGMENT:-1}
 FULL=${FULL:-0}
+SYNTH=${SYNTH:-0}
 OUT=/cache/$RUN
 CODE=${CODE:-/data/solar-work}
 TRAIN=/data/solar-inference-1109/project/9_16_train_set
@@ -42,6 +43,6 @@ for F in A B C; do
     --split data/lgo/fold_$F.json --train-dir 9_16_train_set/train \
     --out "$D" --input-size "$INPUT_SIZE" \
     --lora-r "$LORA_R" --lora-alpha "$LORA_ALPHA" --lr "$LR" \
-    --epochs "$EPOCHS" --augment "$AUGMENT" --full "$FULL"
+    --epochs "$EPOCHS" --augment "$AUGMENT" --full "$FULL" --synth-paste "$SYNTH"
 done
 echo "$(date -u +%FT%TZ) DONE" | tee "$OUT/DONE"

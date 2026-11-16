@@ -22,7 +22,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vfm_panel_probe import BACKBONES, feature_config, require_cuda
 from defect_linear_probe import read, rectify, validate_split, validate_candidates
-from crack_augment import geo_photo_aug
+from crack_augment import geo_photo_aug, real_paste
 
 
 def crop_of(image, points, size):
@@ -125,6 +125,7 @@ def main():
     ap.add_argument('--batch-size', type=int, default=32)
     ap.add_argument('--positive-sampling', type=float, default=0.5)
     ap.add_argument('--augment', type=int, default=1, help='1=random geo/photometric aug on train crops')
+    ap.add_argument('--synth-paste', type=int, default=0, help='N real-module Poisson-blend synthetic positives to add')
     ap.add_argument('--seed', type=int, default=0)
     args = ap.parse_args()
     import torch
@@ -148,6 +149,13 @@ def main():
     print(f'{defect} positives {len(pos_crops)}  panel negatives {len(neg_crops)}', flush=True)
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
+    if args.synth_paste > 0:
+        synth = []
+        for _ in range(args.synth_paste):
+            n = neg_crops[rng.integers(len(neg_crops))]; d = pos_crops[rng.integers(len(pos_crops))]
+            synth.append(real_paste(n, d, args.modality, rng))
+        pos_crops = pos_crops + synth
+        print(f'added {len(synth)} real-paste synthetic positives -> {len(pos_crops)} total', flush=True)
 
     clf = LoraClassifier(args.backbone, size, args.lora_r, args.lora_alpha, args.lora_dropout, full=bool(args.full))
     # Build head once (infer pooled dim from a single forward).
