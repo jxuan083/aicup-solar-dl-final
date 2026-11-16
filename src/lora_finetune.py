@@ -159,7 +159,7 @@ def main():
         print(f'added {len(synth)} real-paste synthetic positives -> {len(pos_crops)} total', flush=True)
     if args.synth_bank and args.synth_bank.exists():
         bank = np.load(args.synth_bank)  # [N,3,S,S] uint8
-        w0, h0 = input_size
+        w0, h0 = size
         resized = [cv2.resize(c.transpose(1, 2, 0), (w0, h0)).transpose(2, 0, 1) for c in bank]
         pos_crops = pos_crops + resized
         print(f'added {len(resized)} diffusion synthetic positives -> {len(pos_crops)} total', flush=True)
