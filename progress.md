@@ -461,3 +461,11 @@ geom_postprocess --eval(官方式 TIoU panel F1)掃 dedupe t_iou:
 - 用了正確 cv2.seamlessClone(非之前假塗黑),仍失敗:2000 合成(8× 真實)主導訓練、學到融合假影。
 - **資料層「換」第一招(copy-paste/blend)證實無效**;diffusion 未測(成本高、今天所有資料/架構技巧一致失敗→先驗機率低)。
 - **今日總結:有效的只有①微調(crack +0.114、hotspot +0.060)②aggressive dedupe(panel +0.006)。MIL/cross-modal/合成資料全失敗。pipeline 實務天花板 ~0.74。** 要破需 diffusion 精細生成或換任務定式,是多天低信心研究賭注。
+
+## 2026-11-16 diffusion 合成 = 失敗(資料層徹底關閉)
+- hotspot LGO:diff 單獨 0.2175(< real-paste 0.379 < fullc 0.489);dr32+fullc+diff 0.498(< 0.537)。
+- 從零 inpainting DDPM(diffusers、規則安全)在 fold-train ~170 熱斑上訓 → 資料太少、生成器學不出真實缺陷(雞生蛋)。
+- **資料層三招全失敗**:copy-paste、Poisson 真實貼合、diffusion 生成。diffusion 最慘。
+- **最終定論(窮舉完)**:破 hotspot 天花板的每一招(MIL/cross-modal/三種合成資料)全失敗。hotspot 卡死 ~0.434 真實/0.537 LGO。pipeline 實務天花板 ~0.74。
+- 有效的只有:微調(crack+0.114/hotspot+0.060,已兌現)、aggressive dedupe(panel+0.006,待交)。比例 probe 待交(可能免費撿分)。
+- 0.8+/0.9 需外部資料(規則未知)或根本不同資料源;以現有可執行方法=無路。
