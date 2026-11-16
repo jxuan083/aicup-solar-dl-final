@@ -75,6 +75,9 @@ def main():
     ap.add_argument('--gt-dir', type=Path, required=True)
     ap.add_argument('--image-dir', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--deploy', type=int, default=0, help='1=train on all folds, apply to --quad')
+    ap.add_argument('--quad', type=Path, help='deploy: test quad candidates')
+    ap.add_argument('--test-image-dir', type=Path, help='deploy: test image dir')
     ap.add_argument('--input-size', default='224x384')
     ap.add_argument('--full', type=int, default=1)
     ap.add_argument('--lr', type=float, default=1e-5)
@@ -89,6 +92,56 @@ def main():
     w, h = map(int, args.input_size.lower().split('x')); size = (w, h)
     rng = np.random.default_rng(args.seed); torch.manual_seed(args.seed)
     require_cuda(); args.out.mkdir(parents=True, exist_ok=True)
+
+    def train_clf(tx, ty):
+        clf = LoraClassifier(args.backbone, size, 16, 32, 0.05, full=bool(args.full))
+        with torch.autocast('cuda', dtype=torch.bfloat16):
+            clf.forward_logits(tx[:1])
+        opt = torch.optim.AdamW(clf.trainable_parameters(), lr=args.lr, weight_decay=1e-4)
+        bce = torch.nn.BCEWithLogitsLoss()
+        nfalse = max(1, int(round(args.batch_size * args.false_sampling))); nreal = args.batch_size - nfalse
+        pos_idx = np.where(ty == 1)[0]; neg_idx = np.where(ty == 0)[0]
+        clf.model.train(); clf.head.train(); t0 = time.time()
+        for epoch in range(args.epochs):
+            run = 0.0
+            for _ in range(args.steps_per_epoch):
+                fi = neg_idx[rng.integers(len(neg_idx), size=nfalse)]; ri = pos_idx[rng.integers(len(pos_idx), size=nreal)]
+                batch = [tx[i] for i in np.concatenate([fi, ri])]
+                if args.augment: batch = [geo_photo_aug(c, rng) for c in batch]
+                y = torch.tensor([0.0] * nfalse + [1.0] * nreal, device='cuda')
+                with torch.autocast('cuda', dtype=torch.bfloat16):
+                    loss = bce(clf.forward_logits(batch).float(), y)
+                opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); run += float(loss)
+            print(f'  epoch {epoch} loss {run/args.steps_per_epoch:.4f} ({time.time()-t0:.0f}s)', flush=True)
+        clf.model.eval(); clf.head.eval()
+        return clf
+
+    def score_crops(clf, crops):
+        out = np.empty(len(crops), dtype=np.float32)
+        with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
+            for s in range(0, len(crops), args.batch_size):
+                out[s:s+args.batch_size] = torch.sigmoid(clf.forward_logits(crops[s:s+args.batch_size]).float()).cpu().numpy()
+        return out
+
+    if args.deploy:
+        tx, ty, _ = labelled_candidates(list('ABC'), args.lgo, args.gt_dir, args.modality, args.image_dir, size)
+        print(f'DEPLOY train {len(ty)} (real {int(ty.sum())}, false {len(ty)-int(ty.sum())})', flush=True)
+        clf = train_clf(tx, ty)
+        import gc; del tx, ty; gc.collect()
+        raw = read(args.quad); cand = {Path(k).stem: v for k, v in raw.items()}
+        import cv2 as _cv2
+        crops, keys = [], []
+        for f in sorted(cand):
+            img = _cv2.imread(str(args.test_image_dir / f'{f}.jpg'))
+            for i, o in enumerate(cand[f]):
+                crops.append(crop(img, o['points'], size)); keys.append((f, i))
+        scores = score_crops(clf, crops)
+        file_ids = np.asarray([f for f, _ in keys]); indices = np.asarray([i for _, i in keys], dtype=np.int64)
+        (args.out / 'applied').mkdir(exist_ok=True)
+        np.savez_compressed(args.out / 'applied/scores.npz', scores=scores, file_ids=file_ids, indices=indices)
+        (args.out / 'candidates_valid.json').write_text(json.dumps(cand))
+        print('DONE', len(scores), flush=True); return
+
     aucs = []
     for VAL in 'ABC':
         train_folds = [f for f in 'ABC' if f != VAL]
