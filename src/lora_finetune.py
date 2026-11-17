@@ -102,6 +102,28 @@ class LoraClassifier:
     def trainable_parameters(self):
         return [p for p in self.model.parameters() if p.requires_grad] + list(self.head.parameters())
 
+    def save(self, directory, recipe):
+        """Persist enough to rebuild this exact scorer: backbone identity, weights, head.
+
+        LoRA keeps only the adapters (a few MB); a full fine-tune has to keep the
+        whole backbone. Either way the head is saved separately, because it is
+        built lazily and lives outside `self.model`.
+        """
+        torch = self._torch
+        directory.mkdir(parents=True, exist_ok=True)
+        identity = {'backbone': self.backbone, 'size': list(self.size),
+                    'is_cradio': self.is_cradio, 'pooled_dim': int(self.head.in_features)}
+        if hasattr(self.model, 'save_pretrained'):
+            self.model.save_pretrained(directory/'adapter')
+            identity['kind'] = 'lora'
+        else:
+            torch.save(self.model.state_dict(), directory/'backbone.pt')
+            identity['kind'] = 'full'
+        torch.save({'state_dict': self.head.state_dict(), 'identity': identity, 'recipe': recipe},
+                   directory/'head.pt')
+        (directory/'identity.json').write_text(json.dumps(identity, indent=2))
+        print('saved weights ->', directory, identity['kind'], flush=True)
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -128,6 +150,8 @@ def main():
     ap.add_argument('--synth-paste', type=int, default=0, help='N real-module Poisson-blend synthetic positives to add')
     ap.add_argument('--synth-bank', type=Path, help='synth_bank.npy of diffusion-generated defect crops to add as positives')
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--save-weights', type=int, default=1,
+                    help='1=persist the trained adapters/weights + head so the model can be reused')
     args = ap.parse_args()
     import torch
     w, h = map(int, args.input_size.lower().split('x')); size = (w, h)
@@ -192,6 +216,13 @@ def main():
             opt.step()
             running += float(loss)
         print(f'epoch {epoch} loss {running/args.steps_per_epoch:.4f} ({time.time()-t0:.0f}s)', flush=True)
+
+    # Save before applying, so a failure during inference cannot lose the training run.
+    if args.save_weights:
+        recipe = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
+        clf.save(args.out/'weights', recipe | {'modality': args.modality, 'defect': defect,
+                                                   'positives': len(pos_crops), 'negatives': len(neg_crops),
+                                                   'train_seconds': round(time.time()-t0)})
 
     # Apply to candidates. LGO: fold val candidates on train images. Deploy: test quad on test images.
     if args.deploy:
