@@ -50,7 +50,7 @@ class LoraClassifier:
         from transformers import AutoModel
         require_cuda()
         cfg = BACKBONES[backbone]
-        self.backbone, self.size = backbone, size
+        self.backbone, self.size, self.full = backbone, size, full
         self.is_cradio = backbone == 'c-radio-v4-h'
         self.count = (size[0] // 16) * (size[1] // 16)
         base = AutoModel.from_pretrained(cfg['id'], revision=cfg['revision'],
@@ -113,12 +113,13 @@ class LoraClassifier:
         directory.mkdir(parents=True, exist_ok=True)
         identity = {'backbone': self.backbone, 'size': list(self.size),
                     'is_cradio': self.is_cradio, 'pooled_dim': int(self.head.in_features)}
-        if hasattr(self.model, 'save_pretrained'):
-            self.model.save_pretrained(directory/'adapter')
-            identity['kind'] = 'lora'
-        else:
+        # Branch on how the model was built, not on save_pretrained: a trust_remote_code
+        # backbone (C-RADIO) carries that method even when it was fine-tuned whole.
+        identity['kind'] = 'full' if self.full else 'lora'
+        if self.full:
             torch.save(self.model.state_dict(), directory/'backbone.pt')
-            identity['kind'] = 'full'
+        else:
+            self.model.save_pretrained(directory/'adapter')
         torch.save({'state_dict': self.head.state_dict(), 'identity': identity, 'recipe': recipe},
                    directory/'head.pt')
         (directory/'identity.json').write_text(json.dumps(identity, indent=2))
