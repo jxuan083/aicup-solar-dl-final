@@ -49,6 +49,19 @@ def build_crops(objects, image_dir, path, size=(128, 224)):
     return crops, rows
 
 
+class StackedCrops:
+    """Index two crop arrays as one without copying either memmap."""
+
+    def __init__(self, first, second):
+        self.first, self.second, self.offset = first, second, len(first)
+
+    def __len__(self):
+        return self.offset + len(self.second)
+
+    def __getitem__(self, index):
+        return self.first[index] if index < self.offset else self.second[index-self.offset]
+
+
 class CropDataset:
     def __init__(self, crops, indices, labels=None):
         self.crops, self.indices, self.labels = crops, np.asarray(indices), labels
@@ -229,6 +242,10 @@ def main():
     parser.add_argument('--loss', choices=['bce', 'focal', 'hard-negative'], default='bce')
     parser.add_argument('--augmentation', choices=['standard', 'thermal-palette'], default='standard')
     parser.add_argument('--palette-diagnostics', action='store_true')
+    parser.add_argument('--pseudo-positives', type=Path,
+                        help='Self-training positives: JSON {image key: [{points: quad}]} scored by an earlier model')
+    parser.add_argument('--pseudo-image-dir', type=Path,
+                        help='Image directory the pseudo-positive keys live in (e.g. 9_30_test_set/test/IR/image)')
     args = parser.parse_args()
     if args.modality != 'IR' and (args.augmentation == 'thermal-palette' or args.palette_diagnostics):
         parser.error('Thermal palette settings are IR-only')
@@ -262,10 +279,22 @@ def main():
         crops, rows = build_crops(train_objects, source/'image', args.out/'train_crops.npy', size=crop_size)
         y = np.asarray([int(train_objects[f][i]['label'] == defect) for f, i in rows])
         groups = np.asarray([str(split['groups'][f]) for f, _ in rows])
+        # Self-training positives never enter a held-out fold, so the threshold stays calibrated on real labels only.
+        train_crops, y_train, pseudo_indices = crops, y, np.empty(0, int)
+        if bool(args.pseudo_positives) != bool(args.pseudo_image_dir):
+            parser.error('Pseudo-labelling needs both --pseudo-positives and --pseudo-image-dir')
+        if args.pseudo_positives:
+            pseudo = {Path(k).stem: v for k, v in read(args.pseudo_positives).items() if v}
+            pseudo_crops, pseudo_rows = build_crops(pseudo, args.pseudo_image_dir,
+                                                    args.out/'pseudo_crops.npy', size=crop_size)
+            train_crops = StackedCrops(crops, pseudo_crops)
+            y_train = np.concatenate([y, np.ones(len(pseudo_rows), int)])
+            pseudo_indices = np.arange(len(y), len(y_train))
+            print('pseudo positives', len(pseudo_rows), 'from', len(pseudo), 'images', flush=True)
         oof = np.full(len(y), np.nan); folds = []
         oof_palettes = {name: np.full(len(y), np.nan) for name in ('inferno', 'jet')} if args.palette_diagnostics else {}
         for n, (fit_ids, hold_ids) in enumerate(scene_folds(y, groups)):
-            model, history = fit(crops, y, fit_ids, args, f'fold{n+1}')
+            model, history = fit(train_crops, y_train, np.concatenate([fit_ids, pseudo_indices]), args, f'fold{n+1}')
             oof[hold_ids] = predict(model, crops, hold_ids, args.batch_size, args.view_mode, args.pooling)
             for name, scores in oof_palettes.items():
                 scores[hold_ids] = predict(model, crops, hold_ids, args.batch_size, args.view_mode, args.pooling, palette=name)
@@ -289,7 +318,7 @@ def main():
         write(args.out/'selection.json', selection)
         np.savez_compressed(args.out/'oof_scores.npz', scores=oof, labels=y, groups=groups,
                             **{f'palette_{name}': scores for name, scores in oof_palettes.items()})
-        model, history = fit(crops, y, np.arange(len(y)), args, 'final')
+        model, history = fit(train_crops, y_train, np.arange(len(y_train)), args, 'final')
         torch.save({'state_dict': model.cpu().state_dict(), 'threshold': threshold,
                     'identity': identity, 'recipe': selection['fixed_recipe']}, args.out/'model.pt')
         model.cuda()
@@ -327,6 +356,8 @@ def main():
               'automatic_geometry': evaluate(gt, predictions, list(gt))['all'],
               'n_val_images': len(val_ids), 'modality': modality, 'defect_label': defect,
               'n_val_defects': int(val_y.sum()), 'final_history': history,
+              'pseudo_positives': {'n': int(len(pseudo_indices)),
+                                   'source': str(args.pseudo_positives) if args.pseudo_positives else None},
               'elapsed_seconds': time.perf_counter()-started,
               'warnings': ['Local proxy only, not competition score.', 'Development val has been inspected historically; report class and scene counts explicitly.',
                            'No val-based model/epoch/threshold selection; no competition test inference.',
