@@ -560,3 +560,32 @@ geom_postprocess --eval(官方式 TIoU panel F1)掃 dedupe t_iou:
 - **修正先前的因果判斷**:六種資料層方法的共同死因**不是**「合成缺陷看起來假」——這次餵的是真實 test crop,一樣失敗。真因是 **hotspot 分數由 precision 撐著,任何注入額外正例的做法都會推向過度預測**。→ hotspot 的槓桿不是「更多正例」,是**更好的辨別力或門檻校準**。
 - 保留:(1) 載具是 MobileNet(LGO 基準 0.18),非現役 dr32+fullc(0.537);(2) A、C 兩折**兩臂都退化**(門檻 0.00004 / 0.99909),只有 B 折比較有效。但 precision 崩潰的機制與模型大小無關,且單一 val 用像樣基準(0.88)也無增益 → 重跑 C-RADIO 再試同招期望值低。
 - **資料層累計 6 種全敗**:copy-paste、幾何增強、Poisson 貼合、diffusion、MIL/cross-modal、偽標籤自訓練。
+
+## 2026-11-17 更正:val 確實有官方組別洩漏(我查錯欄位)
+Codex 審核推翻本日前一條結論。實測:
+
+| 群組定義 | train | val | 交集 |
+|---|---|---|---|
+| `split.json` 自建 `groups` | 66 組 | 15 組 | **0** |
+| `fold_A.json` 的 `official_group` | 11 組 | 6 組 | **5** |
+
+- **265 張 val 有 261 張的官方組別同時出現在 train。** 官方組別=同一次連拍(補充資料說明要求整組切分)。
+- 我查的是專案自建 scene ID,不是官方組別 → 錯誤結論「val 場景完全獨立、高分不是洩漏」。**前一條的該段作廢。**
+- 正確解釋:val 0.88 是**官方組別洩漏**造成的虛高,比我發明的「15 場景太容易」簡單且與 `progress.md:212` 既有紀錄一致。**犯的是自己記過的毛病:收到新資訊沒先查既有結論。**
+- 推論:0.88→LGO 0.537→官方 0.435 的階梯混合了洩漏、模型、門檻/排名、候選與分布差異,不可歸因單一原因。
+
+## 2026-11-17 更正:LGO 比較量錯對象(固定門檻 vs 部署用排名)
+- 部署是 `scripts/relabel_rank_threshold.py:34-44` 用**分位數**重標,不是 score threshold。我今天的 LGO 兩臂比較用的是 `best_threshold` 選的固定門檻 → **量了部署不使用的機制**,A/C 兩折退化正是這個 artifact。
+- `best_threshold`(`src/defect_linear_probe.py:103-116`)本身沒有計算錯誤;問題是校準不可轉移:GT crop→自動 crop、OOF 模型→final 模型、binary F1→soft TIoU 三重落差。
+- **正確做法(零 GPU)**:取兩臂既有 `val_scores.npz`,固定取前 1.5/2/2.5% 的同輸出預算比較,走相同 dedupe/edge,用官方 soft TIoU 重算,並報 pooled(不是三折 F1 平均,因為評分器分母是全體)。
+- 因此「偽標籤失敗」目前**只能說這個部署規則下失敗**,不能說偽標籤沒改善辨別力。機制推論(precision 崩潰)亦只有 B 折單一 operating point,過度外推。
+- 另:今天 CNN 報告的 F1 來自舊 `src/evaluate.py`(IoU≥0.5 greedy),**不是官方 soft TIoU**;不同報告的數字不可混用。
+- 我寫的 `src/pseudo_label.py:20-27,99` 選 cut 未按同分群處理,`>=cut` 可能取超過 k 個,待修。
+- `src/lora_finetune.py:194-217` **從不儲存微調權重**,只存分數與候選 → fullc16 權重遺失不是容器刪除造成,是程式本來就沒存。重訓前必須先修這點。
+
+## 2026-11-17 提交規則確認(改變行動)
+`official_kit_1012/author-kit_1012/README.md` Q21:
+- **Public:保留自競賽開始至當下所有有效提交中的最高分**,每日最多 3 次,僅供參考。→ **今天交 3 次零風險,不會蓋掉 0.7383927,不需要留一次補交安全版。**
+- **Private:2026/12/01 10:00–12/04 23:59 另開**,每日 3 次,最終排名取**截止前最後一次**(不是最高分)。→ 「留最後一次交安全版」只適用 12 月。
+- Q22:排行榜只有 5 個欄位,無成因類別明細。
+- **誤交風險**:`submissions/UPLOAD_NOW/submit.json` 是 10/11 舊檔(1.2 MB vs 其他 18 MB、95 hotspot、0 crack),躺在 UPLOAD_NOW 裡。
