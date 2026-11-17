@@ -469,3 +469,30 @@ geom_postprocess --eval(官方式 TIoU panel F1)掃 dedupe t_iou:
 - **最終定論(窮舉完)**:破 hotspot 天花板的每一招(MIL/cross-modal/三種合成資料)全失敗。hotspot 卡死 ~0.434 真實/0.537 LGO。pipeline 實務天花板 ~0.74。
 - 有效的只有:微調(crack+0.114/hotspot+0.060,已兌現)、aggressive dedupe(panel+0.006,待交)。比例 probe 待交(可能免費撿分)。
 - 0.8+/0.9 需外部資料(規則未知)或根本不同資料源;以現有可執行方法=無路。
+
+## 2026-11-17 定位器重訓 = IR 虛無結果(換大模型無效)
+同一 val split(265 張、n_gt 11795)、官方 TIoU 評分、原始候選框(未經 dedupe/edge_refine):
+
+| arm | model | imgsz | ep | aug | panel F1 | R | P | n_pred | train |
+|---|---|---|---|---|---|---|---|---|---|
+| ir_base_n960 | yolov8n-seg | 960 | 20 | 否 | 0.91288 | 0.8970 | 0.9294 | 11933 | 382s |
+| ir_11x_1280 | yolo11x-seg | 1280 | 60 | 是 | **0.91344** | 0.8898 | 0.9384 | 11796 | 4074s |
+| eo_base_n960 | yolov8n-seg | 960 | 20 | 否 | 0.85777 | 0.8861 | 0.8312 | 16090 | — |
+
+- IR Δ=+0.0006,10.7 倍訓練時間換不到任何東西。nano 的 box mAP50 已 0.995 → **瓶頸不是模型容量**,是 mask→quad 擬合 + soft TIoU 本身的上限 + 邊界標註歧義。
+- 11x 的差異只是在 P/R 之間移動(P +0.009、R −0.007),總分不動。
+- EO precision 只有 0.831、n_pred 16090 遠超 n_gt → EO 是**過度產框**問題(dedupe 類),不是模型問題,與 aggressive dedupe 的結論一致。
+- **定位器這條槓桿關閉**。panel 剩下的只有 dedupe(已做)+ edge_refine(已做)。
+
+## 2026-11-17 官方指標是 soft area-weighted TIoU(不是 IoU≥0.5)
+讀 `outputs/github-research-1109/aicup_eval.py::tiou_one_image` 確認:
+- Recall = Σ_GT IoU(g, 交集最大的 pred)×(inter/g.area) ÷ n_gt
+- Precision = 每個 GT 只留最佳 pred,Σ IoU×(1−溢出比例) ÷ **n_pred**
+- **沒有 0.5 門檻**:IoU 每一點都計分,且每多一個框都稀釋 precision。`match_pairs` 的 IoU≥0.5 貪婪配對只用於 TEXT 分數配對。
+- 影響:我先前用 binary IoU≥0.5 做的 panel 誤差拆解與官方分數差約 0.1,**該拆解作廢**;只保留定性結論(recall 近飽和、受框品質/precision 限制)。最佳化方向因此是「縮框數、提 IoU」而非「衝過門檻」。
+
+## 2026-11-17 事故:一次開 5 個審核 agent = 全滅,零產出
+- 同時開 5 個 subagent(評分器/幾何/分類/提交檔/紅隊)做分層審核,**全部在第一次 API 呼叫就 429 失敗**(session limit,重置 18:20)。
+- 5 份 transcript 各 113 bytes、scratchpad 目錄全空 → **沒有任何一個 agent 執行過一次工具呼叫,零審核產出**,但 session 配額已耗盡。
+- 原因:subagent 的 context 是「冷啟動」,每個都要重新載入專案脈絡,5 份同時發出瞬間撞上 session 層配額(與單一 agent 的 token 預算無關)。
+- 教訓:**審核這種需要大量讀檔的 fan-out 不能一次全開**。要嘛序列執行、要嘛一次最多 2 個、要嘛自己做(主 session 已有完整脈絡,反而最省)。
