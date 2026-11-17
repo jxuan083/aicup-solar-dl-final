@@ -16,15 +16,22 @@ from eo_cnn_probe import crop_size_for, normalized, panel_logits
 
 
 def threshold_for_precision(scores, labels, target):
-    """Largest cut whose out-of-fold precision still reaches the target."""
-    order = np.argsort(-np.asarray(scores, float))
-    y = np.asarray(labels, int)[order]
+    """Largest cut whose out-of-fold precision still reaches the target.
+
+    Candidates are selected later with `score >= cut`, so the precision is only
+    measured at tie-group boundaries: cutting inside a group of equal scores
+    would admit more rows than the measurement covered.
+    """
+    s = np.asarray(scores, float)
+    order = np.argsort(-s)
+    s, y = s[order], np.asarray(labels, int)[order]
     precision = np.cumsum(y)/np.arange(1, len(y)+1)
-    reached = np.flatnonzero(precision >= target)
+    boundary = np.flatnonzero(np.r_[s[:-1] != s[1:], True])
+    reached = boundary[precision[boundary] >= target]
     if not len(reached):
         raise ValueError(f'No cut reaches precision {target}')
     k = int(reached.max())+1
-    return float(np.asarray(scores, float)[order][k-1]), k, float(precision[k-1]), int(y[:k].sum())
+    return float(s[k-1]), k, float(precision[k-1]), int(y[:k].sum())
 
 
 def load_model(path, weights_only=True):
