@@ -150,6 +150,9 @@ def main():
     ap.add_argument('--synth-paste', type=int, default=0, help='N real-module Poisson-blend synthetic positives to add')
     ap.add_argument('--synth-bank', type=Path, help='synth_bank.npy of diffusion-generated defect crops to add as positives')
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--pseudo-positives', type=Path,
+                    help='Self-training positives: JSON {image key: [{points: quad}]} from pseudo_label.py')
+    ap.add_argument('--pseudo-image-dir', type=Path, help='Image directory the pseudo-positive keys live in')
     ap.add_argument('--save-weights', type=int, default=1,
                     help='1=persist the trained adapters/weights + head so the model can be reused')
     args = ap.parse_args()
@@ -188,6 +191,18 @@ def main():
         pos_crops = pos_crops + resized
         print(f'added {len(resized)} diffusion synthetic positives -> {len(pos_crops)} total', flush=True)
 
+    if bool(args.pseudo_positives) != bool(args.pseudo_image_dir):
+        ap.error('Pseudo-labelling needs both --pseudo-positives and --pseudo-image-dir')
+    n_pseudo = 0
+    if args.pseudo_positives:
+        # Unlabelled-image positives chosen by an earlier model at a calibrated precision.
+        # They are training signal only: no held-out label is read, here or upstream.
+        pseudo = {Path(k).stem: v for k, v in read(args.pseudo_positives).items() if v}
+        pseudo_crops, pseudo_keys = collect(pseudo, args.pseudo_image_dir, size, None)
+        pos_crops = pos_crops + pseudo_crops
+        n_pseudo = len(pseudo_crops)
+        print(f'added {n_pseudo} pseudo positives from {len(pseudo)} images -> {len(pos_crops)} total', flush=True)
+
     clf = LoraClassifier(args.backbone, size, args.lora_r, args.lora_alpha, args.lora_dropout, full=bool(args.full))
     # Build head once (infer pooled dim from a single forward).
     with torch.autocast('cuda', dtype=torch.bfloat16):
@@ -222,6 +237,7 @@ def main():
         recipe = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
         clf.save(args.out/'weights', recipe | {'modality': args.modality, 'defect': defect,
                                                    'positives': len(pos_crops), 'negatives': len(neg_crops),
+                                        'pseudo_positives': n_pseudo,
                                                    'train_seconds': round(time.time()-t0)})
 
     # Apply to candidates. LGO: fold val candidates on train images. Deploy: test quad on test images.
