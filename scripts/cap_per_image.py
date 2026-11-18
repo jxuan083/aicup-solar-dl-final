@@ -68,7 +68,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--limit", type=int, default=2)
+    # The best cap differs per class: hotspot averages 1.04 boxes per defect image
+    # so capping at 1 keeps 96% of the real structure while cutting the overshoot,
+    # but crack averages 1.36 and is already under-predicted, so capping it loses
+    # recall it cannot afford. A single shared limit gets one of the two wrong.
+    ap.add_argument("--hotspot-limit", type=int, default=0, help="0 = leave hotspot uncapped")
+    ap.add_argument("--crack-limit", type=int, default=0)
     ap.add_argument("--hotspot-priority", type=Path,
                     help="tighter submission whose hotspot set marks the deployed top ranks")
     ap.add_argument("--crack-priority", type=Path)
@@ -76,11 +81,14 @@ def main():
 
     submission = json.loads(args.base.read_text())
     print("base", args.base.name, counts(submission))
-    for defect, modality, source in (("hotspot", "IR", args.hotspot_priority),
-                                     ("crack", "EO", args.crack_priority)):
+    for defect, modality, source, limit in (("hotspot", "IR", args.hotspot_priority, args.hotspot_limit),
+                                            ("crack", "EO", args.crack_priority, args.crack_limit)):
+        if not limit:
+            print(f"{defect}: uncapped")
+            continue
         priority = defect_set(source, defect) if source else set()
-        n = cap(submission, defect, modality, args.limit, priority)
-        print(f"{defect}: demoted {n} above {args.limit}/image"
+        n = cap(submission, defect, modality, limit, priority)
+        print(f"{defect}: demoted {n} above {limit}/image"
               f" (priority from {source.name if source else 'none'})")
     args.out.write_text(json.dumps(submission, ensure_ascii=False))
     print("wrote", args.out.name, counts(submission), "keys", len(submission))
