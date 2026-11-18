@@ -739,3 +739,47 @@ C-RADIO full fine-tune、EO/crack、LGO 三折 × 2 seeds,與 IR 完全相同配
 為測 EO 融合,三台 box 平行重訓三個 EO localizer(eon960 / eon1280aug / eo11x)。
 `eon960` 已完成(0.82831),其餘兩個訓練中時**整個叢集變成 MISSING**(含其他使用者的 job 與 box)→ 平台層故障,非我的 box 到期。
 產物寫 overlay、只回存 `val_candidates.json` 到 `/data/solar-panel-1118/`(避開當初 EO 11x 撞 disk quota 的死法),但 `eon960` 的回存尚未確認完成。
+
+## 2026-11-18 提交檔帳(清理前留存紀錄)
+清理資料夾前把每份提交的物件數記下來,之後檔案刪掉仍可追溯。**官方最佳 0.7383927 = `submit_combo_aggdedupe_2026-11-16.json`**(panel 63282 與 11-16 條目「panel 64403→63282」吻合,身分確認;panel 0.85567 / hotspot 0.43481 / crack 0.58833 / text 1.0)。
+
+| 檔案 | panel | hotspot | crack | 備註 |
+|---|---|---|---|---|
+| submit_primary_2026-11-09 | 38764 | 13 | 137 | 首次提交,官方 0.1287978(194/204) |
+| submit_best_2026-11-09 | 38803 | 15 | 137 | 同日,已被取代 |
+| submit_full50_2026-11-10 | 70147 | 160 | 124 | 新定位幾何首版 |
+| submit_full50_hot010_2026-11-11 | 69972 | 335 | 124 | hotspot 比例 1% |
+| submit_full50_hot015_2026-11-11 | 69806 | 501 | 124 | 1.5% |
+| submit_c4h_irstrat015_2026-11-11 | 69804 | 503 | 124 | C4-H 分層 |
+| submit_c4h_eo033_irstrat015_2026-11-11 | 69803 | 503 | 125 | ＋EO 0.33% |
+| submit_c4hlum_ir015_2026-11-11 | 69806 | 501 | 124 | lum 變體 |
+| submit_loralum_ir020_2026-11-11 | 69639 | 668 | 124 | LoRA 2% |
+| submit_loralum_ir020_c4heo033_2026-11-11 | 69638 | 668 | 125 | crack 換凍結 C4-H |
+| submit_loralum_ir030_2026-11-11 | 69305 | 1002 | 124 | 3%(過量) |
+| submit_lora2lum_ir020_2026-11-11 | 69639 | 668 | 124 | 加倍步數 |
+| submit_ens3lum_ir020_2026-11-11 | 69639 | 668 | 124 | 3 成員 ensemble |
+| submit_ens3lum_ir020_dedupe_2026-11-12 | 64415 | 647 | 124 | ＋dedupe(砍 5245 框) |
+| submit_ens3lum_dedupe_edge_2026-11-12 | 64415 | 647 | 124 | ＋edge refine |
+| submit_c4hcrack126_dedupe_edge_2026-11-13 | 64413 | 647 | 126 | crack 126 |
+| submit_hsft_comb_ir020_2026-11-15 | 64404 | 652 | 124 | hotspot 微調 |
+| submit_ckft_comb_eo0034_2026-11-15 | 64414 | 647 | 125 | crack 微調,官方 **0.7225**(98/240) |
+| submit_hsft_ckft_combo_2026-11-15 | 64403 | 652 | 125 | 合併,官方 **0.7368**(94/240) |
+| submit_combo_panelprune_2026-11-16 | 63860 | 652 | 125 | panel pruner(後捨棄) |
+| **submit_combo_aggdedupe_2026-11-16** | **63282** | **649** | **125** | **官方最佳 0.7383927** |
+| submit_max_ck3_aggd_2026-11-16 | 63283 | 649 | 123 | crack 3 成員,**未交** |
+| submit_frac_hs015_2026-11-16 | 63446 | **486** | 125 | 1.456%,**未交**,落在 LGO 最優預算 |
+| submit_frac_hs025_2026-11-16 | 63122 | **809** | 125 | 2.42%,**未交**,預測劣於現役 |
+| v1/v2_text_* (4 份) | 10032 | 95 | 0 | 10/11 文字範本探測 |
+| probe1–6_* | — | — | — | 類別上限探測(全 panel／全 crack／全 hotspot) |
+
+- `UPLOAD_NOW/` 的 6 份經 sha256 驗證與 `submissions/` 同名檔**位元組完全相同**,為純副本(107 M);`UPLOAD_NOW/submit.json`(10/11、95 hotspot、0 crack)只存在於該資料夾,依使用者決定刪除。
+- 現役提交 hotspot 649/33377 候選 = **1.94%**,高於 LGO 最優 1.2~1.4%(見本日預算曲線)。
+
+## 2026-11-18 資料夾清理
+刪除 1.40 G 打包冗餘(全在 `.gitignore` 內,不影響 repo):
+- `outputs/panel-batch-1027-offline` 602 M(8 個標準 PyPI wheel＋payload.tar＋mobilenet 權重,皆可重新下載)
+- `outputs/inference-1109-packed` 438 M(`project.tar`,1474 entry＝專案含資料集的打包)
+- `outputs/inference-1109-upload/9_30_test_set` 215 M(官方測試集副本,1395 檔與主體一致)
+- `outputs/desktop-transfer` 94 M、`outputs/inference-1109-chunks` 48 M(傳輸用 tar/分塊)
+
+**保留**:`outputs/latest-models-1109`(EO_full50／IR_full50 現役分類器權重——**今天重訓的權重全數遺失,這是唯一還在的一組**)、`outputs/submission-1109`(含 `IR_test_quad.json`)、`outputs/best-submission-1109`(幾何原料)、`outputs/github-research-1109`(官方評分器 `aicup_eval.py`)、兩套官方資料集。
