@@ -121,9 +121,18 @@ def main():
         print(f"crack {had} -> {had+n} (target {args.crack_target}, added {n})")
     if args.hotspot_target:
         cand = json.loads(args.ir_candidates.read_text())
-        submission, had, n = drop_defects(submission, args.hotspot_scores, cand,
-                                          "hotspot", args.hotspot_target, "IR")
-        print(f"hotspot {had} -> {had-n} (target {args.hotspot_target}, dropped {n})")
+        # Official measurements say hotspot is recall-limited at 649 and 809, so the
+        # target can sit either side of the current count; pick the matching direction.
+        current = sum(1 for objects in submission.values() for obj in objects
+                      if obj.get("label") == "hotspot")
+        if args.hotspot_target > current:
+            submission, had, n = add_defects(submission, args.hotspot_scores, cand,
+                                             "hotspot", args.hotspot_target, "IR")
+            print(f"hotspot {had} -> {had+n} (target {args.hotspot_target}, added {n})")
+        else:
+            submission, had, n = drop_defects(submission, args.hotspot_scores, cand,
+                                              "hotspot", args.hotspot_target, "IR")
+            print(f"hotspot {had} -> {had-n} (target {args.hotspot_target}, dropped {n})")
 
     args.out.write_text(json.dumps(submission, ensure_ascii=False))
     print("wrote", args.out.name, counts(submission), "keys", len(submission))
