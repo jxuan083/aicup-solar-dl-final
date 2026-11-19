@@ -12,8 +12,13 @@ averages 0.32 per image. Calibrating a rate on a sample depleted tenfold yields 
 rate that is too low.
 
 This rewrites counts on top of a submission whose official score is known, so the
-count is the only variable. Added crack boxes are drawn from a locally available
-crack ranking, and boxes already labelled are never disturbed.
+count is the only variable. Added boxes are drawn from a locally available
+ranking, and boxes already labelled are never disturbed.
+
+Box lookup goes through `align_submission_rows`. The earlier version indexed the
+score file by the submission's own object index, which dedupe and edge_refine had
+already invalidated for 286 of 696 images -- the reason `submit_ck222_cap2` scored
+0.6648 instead of the projected 0.827.
 """
 import argparse
 import json
@@ -21,26 +26,16 @@ from pathlib import Path
 
 import numpy as np
 
+from align_submission_rows import build_map, load_scores
+
 REASON = {"crack": "太陽能板表面出現裂痕。", "hotspot": "太陽能板出現局部熱點。"}
-
-
-def candidate_rows(candidates):
-    """Row index per (stem, object index), matching how the score files were written."""
-    rows, r = {}, 0
-    for key in sorted(candidates):
-        for i in range(len(candidates[key])):
-            rows[(Path(key).stem, i)] = r
-            r += 1
-    return rows
 
 
 def add_defects(submission, scores_npz, candidates, defect, target, modality):
     """Relabel the highest-ranked still-normal boxes until `target` defects are present."""
-    rows = candidate_rows(candidates)
-    data = np.load(scores_npz, allow_pickle=True)
-    scores = np.asarray(data["scores"], float)
-    row_of = {(str(f), int(i)): j for j, (f, i)
-              in enumerate(zip(data["file_ids"], data["indices"]))}
+    mapping, residual = build_map(submission, candidates, modality)
+    print(f"  aligned {len(mapping)} {modality} boxes, residual max {residual.max():.2f} px")
+    scores = load_scores(scores_npz)
 
     have, slots = 0, {}
     for key, objects in submission.items():
@@ -51,7 +46,7 @@ def add_defects(submission, scores_npz, candidates, defect, target, modality):
             if obj.get("label") == defect:
                 have += 1
             elif obj.get("label") == "solar_panel":
-                j = row_of.get((stem, i), rows.get((stem, i)))
+                j = mapping.get((stem, i))
                 if j is not None:
                     slots[(key, i)] = scores[j]
     if have >= target:
@@ -67,11 +62,9 @@ def add_defects(submission, scores_npz, candidates, defect, target, modality):
 
 def drop_defects(submission, scores_npz, candidates, defect, target, modality):
     """Demote the lowest-ranked defect boxes back to solar_panel."""
-    rows = candidate_rows(candidates)
-    data = np.load(scores_npz, allow_pickle=True)
-    scores = np.asarray(data["scores"], float)
-    row_of = {(str(f), int(i)): j for j, (f, i)
-              in enumerate(zip(data["file_ids"], data["indices"]))}
+    mapping, residual = build_map(submission, candidates, modality)
+    print(f"  aligned {len(mapping)} {modality} boxes, residual max {residual.max():.2f} px")
+    scores = load_scores(scores_npz)
 
     current = {}
     for key, objects in submission.items():
@@ -80,7 +73,7 @@ def drop_defects(submission, scores_npz, candidates, defect, target, modality):
         stem = Path(key).stem
         for i, obj in enumerate(objects):
             if obj.get("label") == defect:
-                j = row_of.get((stem, i), rows.get((stem, i)))
+                j = mapping.get((stem, i))
                 current[(key, i)] = scores[j] if j is not None else -np.inf
     if len(current) <= target:
         return submission, len(current), 0
