@@ -21,6 +21,16 @@ here is a single-variable file to be judged by an official upload:
 
   --add-gray N     keep all deployed boxes, add N grayscale ones  (tests starvation)
   --drop-pseudo N  keep the total, demote the N weakest pseudo ones (tests saturation)
+  --fresh-only     add only to images that currently predict no hotspot
+
+`--fresh-only` exists because `submit_strat_ck234` measured what a box added next
+to an already-predicted defect costs. Crack went 125 -> 234 boxes and its TIoU
+fell 0.58833 -> 0.34072, which inverts to a matched soft mass that *dropped* by
+19-40 units depending on n_gt. The additions did not merely fail to match: in the
+official scorer each GT takes the pred it intersects most and precision carries a
+spill penalty, so a new box overlapping a covered region steals ownership from
+the correct box and is charged spill on top. Adding into an uncovered image
+cannot do that, which is the only safe direction.
 
 Boxes are chosen through `align_submission_rows`, without which the row lookup
 is wrong for 286 of 696 images.
@@ -60,6 +70,8 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--add-gray", type=int, default=0)
     ap.add_argument("--drop-pseudo", type=int, default=0)
+    ap.add_argument("--fresh-only", type=int, default=0,
+                    help="1 = promote at most one box, and only in images with no hotspot yet")
     args = ap.parse_args()
 
     submission = json.loads(args.base.read_text())
@@ -87,11 +99,21 @@ def main():
 
     if args.add_gray:
         pool = sorted((x for x in free if x[1] == "gray"), key=lambda x: -x[0])
-        for _, _, key, i in pool[:args.add_gray]:
+        covered = {key for key, objects in submission.items()
+                   if any(o.get("label") == "hotspot" for o in objects)}
+        promoted = 0
+        for _, _, key, i in pool:
+            if promoted >= args.add_gray:
+                break
+            if args.fresh_only and key in covered:
+                continue
             submission[key][i] = {"label": "hotspot",
                                   "points": submission[key][i]["points"],
                                   "reason": REASON["hotspot"]}
-        print(f"promoted {min(args.add_gray, len(pool))} grayscale boxes")
+            covered.add(key)
+            promoted += 1
+        print(f"promoted {promoted} grayscale boxes"
+              f"{' (fresh images only, one each)' if args.fresh_only else ''}")
 
     if args.drop_pseudo:
         pool = sorted((x for x in current if x[1] == "pseudo"), key=lambda x: x[0])
