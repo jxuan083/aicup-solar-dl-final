@@ -22,7 +22,13 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vfm_panel_probe import BACKBONES, feature_config, require_cuda
 from defect_linear_probe import read, rectify, validate_split, validate_candidates
-from crack_augment import geo_photo_aug, real_paste
+from crack_augment import geo_photo_aug, real_paste, scale_polygon
+from shapely.geometry import Polygon
+
+
+def poly_of(points):
+    p = Polygon([tuple(x) for x in points])
+    return p if p.is_valid else p.buffer(0)
 
 
 def crop_of(image, points, size, gray=False):
@@ -47,6 +53,44 @@ def collect(objects_by_image, image_dir, size, want, gray=False):
                 crops.append(crop_of(img, np.asarray(o['points'], np.float32), size, gray))
                 keys.append((f, i, o))
     return crops, keys
+
+
+def collect_expanded(objects_by_image, source, size, defect, args, rng):
+    """Positives and negatives reframed on a larger box around the same spot.
+
+    Both classes have to grow together. Expanded defect polygons alone would teach the
+    ranker that a wide box is a defect, and on test 6.9% of candidates are wide -- that
+    would flood the submission. The negatives are wide boxes drawn around panels that hold
+    no defect, so the only thing separating the two classes is still the defect itself.
+    """
+    pos, neg = [], []
+    for f in sorted(objects_by_image):
+        img = cv2.imread(str(source / 'image' / f'{f}.jpg'))
+        if img is None:
+            raise FileNotFoundError(source / 'image' / f'{f}.jpg')
+        h, w = img.shape[:2]
+        shapes = objects_by_image[f]
+        defects = [o for o in shapes if o['label'] == defect]
+        panels = [o for o in shapes if o['label'] == 'solar_panel']
+        defect_polys = [poly_of(o['points']) for o in defects]
+        for o in defects:
+            for _ in range(args.expand):
+                k = rng.uniform(args.expand_min, args.expand_max)
+                pts = scale_polygon(o['points'], k, w, h)
+                pos.append(crop_of(img, pts, size, args.gray))
+        # One wide negative per wide positive keeps the batch sampler's ratio meaningful.
+        wanted = len(defects) * args.expand
+        tries = 0
+        while len(neg) < wanted and tries < wanted * 20 and panels:
+            tries += 1
+            o = panels[rng.integers(len(panels))]
+            k = rng.uniform(args.expand_min, args.expand_max)
+            pts = scale_polygon(o['points'], k, w, h)
+            q = poly_of(pts)
+            if q.area <= 0 or any(q.intersects(d) for d in defect_polys):
+                continue  # a wide box containing a defect is not a negative
+            neg.append(crop_of(img, pts, size, args.gray))
+    return pos, neg
 
 
 class LoraClassifier:
@@ -143,6 +187,11 @@ def main():
     ap.add_argument('--apply-image-dir', type=Path,
                     help='LGO: score the candidates against these images instead of the train images, '
                          'which is how a domain shift (e.g. colormapped frames) gets measured with labels')
+    ap.add_argument('--expand', type=int, default=0,
+                    help='extra reframed crops per defect GT (and as many wide negatives); '
+                         '0 = off. Targets the large-annotation regime the val split lacks')
+    ap.add_argument('--expand-min', type=float, default=1.5)
+    ap.add_argument('--expand-max', type=float, default=6.0)
     ap.add_argument('--gray', type=int, default=0,
                     help='1 = collapse every crop to luminance, train and apply alike')
     ap.add_argument('--out', type=Path, required=True)
@@ -190,6 +239,12 @@ def main():
     print(f'{defect} positives {len(pos_crops)}  panel negatives {len(neg_crops)}', flush=True)
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
+    if args.expand > 0:
+        wide_pos, wide_neg = collect_expanded(train_objects, source, size, defect, args, rng)
+        pos_crops += wide_pos
+        neg_crops += wide_neg
+        print(f'expanded framing: +{len(wide_pos)} positives +{len(wide_neg)} negatives '
+              f'(factors {args.expand_min}-{args.expand_max}x)', flush=True)
     if args.synth_paste > 0:
         synth = []
         for _ in range(args.synth_paste):
