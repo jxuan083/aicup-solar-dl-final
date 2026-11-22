@@ -25,11 +25,18 @@ from defect_linear_probe import read, rectify, validate_split, validate_candidat
 from crack_augment import geo_photo_aug, real_paste
 
 
-def crop_of(image, points, size):
-    return rectify(image, points, size=size)[:, :, ::-1].transpose(2, 0, 1)  # CHW RGB uint8
+def crop_of(image, points, size, gray=False):
+    out = rectify(image, points, size=size)[:, :, ::-1].transpose(2, 0, 1)  # CHW RGB uint8
+    if gray:
+        # Collapse to luminance, replicated to 3 channels. The test set renders 200 of its
+        # 696 IR frames through an INFERNO colormap while train has none, so colour carries
+        # no defect signal across the gap -- only a shortcut the backbone can latch onto.
+        lum = (0.299 * out[0] + 0.587 * out[1] + 0.114 * out[2]).astype(out.dtype)
+        out = np.repeat(lum[None], 3, axis=0)
+    return out
 
 
-def collect(objects_by_image, image_dir, size, want):
+def collect(objects_by_image, image_dir, size, want, gray=False):
     crops, keys = [], []
     for f in sorted(objects_by_image):
         img = cv2.imread(str(image_dir / f'{f}.jpg'))
@@ -37,7 +44,7 @@ def collect(objects_by_image, image_dir, size, want):
             raise FileNotFoundError(image_dir / f'{f}.jpg')
         for i, o in enumerate(objects_by_image[f]):
             if want is None or o['label'] in want:
-                crops.append(crop_of(img, np.asarray(o['points'], np.float32), size))
+                crops.append(crop_of(img, np.asarray(o['points'], np.float32), size, gray))
                 keys.append((f, i, o))
     return crops, keys
 
@@ -133,6 +140,11 @@ def main():
     ap.add_argument('--candidates', type=Path, help='fold val candidates (LGO mode)')
     ap.add_argument('--split', type=Path, help='fold split (LGO mode)')
     ap.add_argument('--train-dir', type=Path, required=True)
+    ap.add_argument('--apply-image-dir', type=Path,
+                    help='LGO: score the candidates against these images instead of the train images, '
+                         'which is how a domain shift (e.g. colormapped frames) gets measured with labels')
+    ap.add_argument('--gray', type=int, default=0,
+                    help='1 = collapse every crop to luminance, train and apply alike')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--deploy', type=int, default=0, help='1=train on ALL train ids, apply to --quad test candidates')
     ap.add_argument('--quad', type=Path, help='deploy: test quad candidates json (stem->[{points}])')
@@ -173,8 +185,8 @@ def main():
     train_objects = {f: read(source / 'label' / f'{f}.json')['shapes'] for f in train_ids}
 
     # Positives = defect modules, negatives = solar_panel modules (the ranking task).
-    pos_crops, _ = collect(train_objects, source / 'image', size, {defect})
-    neg_crops, _ = collect(train_objects, source / 'image', size, {'solar_panel'})
+    pos_crops, _ = collect(train_objects, source / 'image', size, {defect}, args.gray)
+    neg_crops, _ = collect(train_objects, source / 'image', size, {'solar_panel'}, args.gray)
     print(f'{defect} positives {len(pos_crops)}  panel negatives {len(neg_crops)}', flush=True)
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
@@ -199,7 +211,7 @@ def main():
         # Unlabelled-image positives chosen by an earlier model at a calibrated precision.
         # They are training signal only: no held-out label is read, here or upstream.
         pseudo = {Path(k).stem: v for k, v in read(args.pseudo_positives).items() if v}
-        pseudo_crops, pseudo_keys = collect(pseudo, args.pseudo_image_dir, size, None)
+        pseudo_crops, pseudo_keys = collect(pseudo, args.pseudo_image_dir, size, None, args.gray)
         pos_crops = pos_crops + pseudo_crops
         n_pseudo = len(pseudo_crops)
         print(f'added {n_pseudo} pseudo positives from {len(pseudo)} images -> {len(pos_crops)} total', flush=True)
@@ -249,8 +261,8 @@ def main():
     else:
         raw = read(args.candidates); validate_candidates(raw, val_ids, args.modality)
         candidates = {Path(k).stem: v for k, v in raw.items()}
-        image_dir = source / 'image'
-    val_crops, val_keys = collect(candidates, image_dir, size, None)
+        image_dir = args.apply_image_dir or source / 'image'
+    val_crops, val_keys = collect(candidates, image_dir, size, None, args.gray)
     clf.model.eval(); clf.head.eval()
     scores = np.empty(len(val_crops), dtype=np.float32)
     with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
