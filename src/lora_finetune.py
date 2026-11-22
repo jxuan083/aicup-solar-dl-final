@@ -79,9 +79,11 @@ def collect_expanded(objects_by_image, source, size, defect, args, rng):
                 pts = scale_polygon(o['points'], k, w, h)
                 pos.append(crop_of(img, pts, size, args.gray))
         # One wide negative per wide positive keeps the batch sampler's ratio meaningful.
+        # Counted per image: comparing the running total against a per-image target starves
+        # every image after the first.
         wanted = len(defects) * args.expand
-        tries = 0
-        while len(neg) < wanted and tries < wanted * 20 and panels:
+        made, tries = 0, 0
+        while made < wanted and tries < wanted * 30 and panels:
             tries += 1
             o = panels[rng.integers(len(panels))]
             k = rng.uniform(args.expand_min, args.expand_max)
@@ -90,6 +92,7 @@ def collect_expanded(objects_by_image, source, size, defect, args, rng):
             if q.area <= 0 or any(q.intersects(d) for d in defect_polys):
                 continue  # a wide box containing a defect is not a negative
             neg.append(crop_of(img, pts, size, args.gray))
+            made += 1
     return pos, neg
 
 
