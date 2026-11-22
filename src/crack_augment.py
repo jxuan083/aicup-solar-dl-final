@@ -192,3 +192,23 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def scale_polygon(points, factor, width, height):
+    """The same polygon grown about its centroid by `factor`, clipped to the frame.
+
+    Hotspot GT comes at two annotation scales -- 190 train images annotate a single module
+    (median 1.6k px) and 222 annotate a whole region (median 24k px) -- and the validation
+    split holds 137 of the former against 7 of the latter. A ranker trained only on the
+    polygons as drawn therefore never learns that a multi-module region containing a
+    hotspot is also a positive, which is what the test candidates offer it.
+
+    Note that `rectify` warps any box to the model's fixed input size, so this is not a
+    scale augmentation: it changes how much surrounding panel the crop contains.
+    """
+    pts = np.asarray(points, np.float32)
+    centre = pts.mean(axis=0)
+    out = (pts - centre) * float(factor) + centre
+    out[:, 0] = np.clip(out[:, 0], 0, width - 1)
+    out[:, 1] = np.clip(out[:, 1], 0, height - 1)
+    return out
