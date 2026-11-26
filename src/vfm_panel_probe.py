@@ -20,6 +20,9 @@ from apply_panel_cnn import assign_labels
 BACKBONES = {
     'c-radio-v4-h': {'id': 'nvidia/C-RADIOv4-H', 'revision': '0057b339059c0b9e1b4ba996f975410ebbfdfcc8'},
     'dinov3-l': {'id': 'facebook/dinov3-vitl16-pretrain-lvd1689m', 'revision': 'ea8dc2863c51be0a264bab82070e3e8836b02d51'},
+    # Ungated stand-in for backbone comparisons: DINOv3 is a gated repo and the GPU box has no
+    # Hugging Face credentials, so every DINOv3 fold failed with 401 before training started.
+    'dinov2-l': {'id': 'facebook/dinov2-large', 'revision': 'main'},
 }
 
 
