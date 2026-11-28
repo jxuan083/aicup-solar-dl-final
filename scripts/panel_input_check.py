@@ -36,15 +36,25 @@ def official():
     return mod
 
 
+VARIANT_SET = "pseudo"
+
+
 def variants(image, modality):
     if modality == "IR":
         gray = image.max(axis=2)
         inferno = cv2.applyColorMap(gray, cv2.COLORMAP_INFERNO)
         inv = invert_inferno(inferno)
+        if VARIANT_SET == "gray":
+            # Gray frames only: does any adjustment beat the raw input the detector learned on?
+            clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+            return {"gray": image, "gamma2": normalise(image, low_pct=10.0, high_pct=99.9, gamma=2.0),
+                    "clahe": np.repeat(clahe[:, :, None], 3, axis=2)}
         return {"gray": image, "inferno": inferno,
                 "inverted": np.repeat(inv[:, :, None], 3, axis=2),
                 "recovered": normalise(inferno)}
-    return {"rgb": image, "texture": enhance(image)}
+    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
+    lab[:, :, 0] = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(lab[:, :, 0])
+    return {"rgb": image, "texture": enhance(image), "clahe": cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)}
 
 
 def distance(n):
@@ -56,7 +66,10 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--modality", default="IR", choices=("IR", "EO"))
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--set", default="pseudo", choices=("pseudo", "gray"))
     args = ap.parse_args()
+    global VARIANT_SET
+    VARIANT_SET = args.set
 
     from ultralytics import YOLO
     sys.path.insert(0, str(P / "src"))
