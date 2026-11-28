@@ -26,7 +26,7 @@ from align_submission_rows import build_map, candidate_rows
 REASON = {
     "near": "初步研判模組板破裂造成電流傳導異常，局部電阻升高而過熱。",
     "mid": "推測旁路二極體處於導通狀態，造成該電池串電流繞流而發熱。",
-    "wide": "太陽能板出現局部熱點。",
+    "wide": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。",
 }
 
 

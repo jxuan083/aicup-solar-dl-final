@@ -26,7 +26,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 P = Path(__file__).resolve().parent.parent
-REASON = "太陽能板出現局部熱點。"
+REASON = "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
 # Raw brightness margins do not survive the train->test candidate-pipeline difference
 # (top_mean_margin's median shifts 1.7x), so the mean-brightness signal is carried in a
 # frame-standardised form instead.

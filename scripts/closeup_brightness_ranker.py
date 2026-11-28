@@ -25,7 +25,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 P = Path(__file__).resolve().parent.parent
-REASON = "太陽能板出現局部熱點。"
+REASON = "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
 
 
 def official():

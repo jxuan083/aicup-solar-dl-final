@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 P = Path(__file__).resolve().parent.parent
-REASON = {"hotspot": "太陽能板出現局部熱點。", "crack": "太陽能板表面出現裂痕。"}
+REASON = {"hotspot": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。", "crack": "表層結構出現破裂，模組完整性受損。"}
 RATE = {"hotspot": 809 / 33377, "crack": 125 / 37054}
 
 

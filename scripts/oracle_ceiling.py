@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location("ae", P/"outputs/github-research-1
 ae = importlib.util.module_from_spec(spec); spec.loader.exec_module(ae)
 from shapely.geometry import Polygon
 
-REASON = {"hotspot": "太陽能板出現局部熱點。", "crack": "太陽能板表面出現裂痕。"}
+REASON = {"hotspot": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。", "crack": "表層結構出現破裂，模組完整性受損。"}
 
 
 def poly(points):

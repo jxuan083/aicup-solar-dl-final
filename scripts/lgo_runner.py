@@ -353,7 +353,7 @@ def main():
                     predicted = read(cnn / f'{modality}_val_predictions.json')
                     defect = {'EO': 'crack', 'IR': 'hotspot'}[modality]
                     reason = next((o['reason'] for objs in predicted.values() for o in objs if o.get('reason')),
-                                  '太陽能板表面有裂痕。' if modality == 'EO' else '太陽能板出現局部熱點。')
+                                  '太陽能板表面有裂痕。' if modality == 'EO' else '推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。')
                     write(templates, {'templates': {defect: reason}})
                     applied = directory / 'applied'
                     apply_script = 'src/apply_vfm_probe.py' if args.classifier == 'vfm' else 'src/apply_panel_cnn.py'

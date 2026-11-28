@@ -35,7 +35,7 @@ sys.path.insert(0, str(P / "scripts"))
 from ir_contrast import normalise
 from closeup_frame_detector import frame_row
 
-REASON = "太陽能板出現局部熱點。"
+REASON = "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
 RATE = 809 / 33377
 
 

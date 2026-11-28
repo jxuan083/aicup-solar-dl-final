@@ -28,7 +28,7 @@ import numpy as np
 
 from align_submission_rows import build_map, load_scores
 
-REASON = {"crack": "太陽能板表面出現裂痕。", "hotspot": "太陽能板出現局部熱點。"}
+REASON = {"crack": "表層結構出現破裂，模組完整性受損。", "hotspot": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"}
 
 
 def add_defects(submission, scores_npz, candidates, defect, target, modality):

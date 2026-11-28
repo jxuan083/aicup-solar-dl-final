@@ -35,7 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from align_submission_rows import build_map, candidate_rows
 from closeup_frame_detector import regime
 
-REASON = "太陽能板出現局部熱點。"
+REASON = "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。"
 
 
 def poly(points):
