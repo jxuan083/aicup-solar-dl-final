@@ -11,7 +11,9 @@ before the crop is taken.
 import cv2
 
 
-def enhance(image, clip=3.0, tiles=8, sigma=3.0, amount=0.8):
+# Defaults are the best of a 144-setting screen: near-range crack panels went from
+# z -2.87 (smoother than neighbours raw) to +2.28.
+def enhance(image, clip=1.5, tiles=16, sigma=1.0, amount=3.0):
     """BGR uint8 frame -> texture-enhanced gray replicated to 3 channels."""
     lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB)
     light = cv2.createCLAHE(clipLimit=clip, tileGridSize=(tiles, tiles)).apply(lab[:, :, 0])

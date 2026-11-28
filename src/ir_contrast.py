@@ -35,7 +35,7 @@ def invert_inferno(image):
     return np.argmin(d, axis=1).astype(np.uint8)[inv].reshape(image.shape[:2])
 
 
-def normalise(image, low_pct=1.0, high_pct=99.5, background=8):
+def normalise(image, low_pct=1.0, high_pct=99.5, background=8, gamma=1.0):
     """Gray IR frame (BGR uint8) stretched over its own non-background intensity range."""
     gray = invert_inferno(image) if is_pseudocolor(image) else image.max(axis=2)
     fg = gray[gray > background]
@@ -46,6 +46,16 @@ def normalise(image, low_pct=1.0, high_pct=99.5, background=8):
         if hi - lo < 1:
             out = gray
         else:
-            out = np.clip((gray.astype(np.float32) - lo) / (hi - lo) * 255.0, 0, 255).astype(np.uint8)
+            unit = np.clip((gray.astype(np.float32) - lo) / (hi - lo), 0, 1)
+            out = (np.power(unit, gamma) * 255.0).astype(np.uint8)
             out[gray <= background] = 0  # keep the black mask black
     return np.repeat(out[:, :, None], 3, axis=2)
+
+
+def normalise_by_distance(image, n_panels):
+    """Close/mid frames: clip the darkest 10% and raise to gamma 2, which doubled how far a
+    mid-range stripe stands out in the 255-setting screen (z 3.29 -> 6.03). Wide frames are
+    left raw: their hotspot is a DARK cell, and that same gamma flattened it (z 0.85 -> 0.51)."""
+    if n_panels > 30:
+        return image
+    return normalise(image, low_pct=10.0, high_pct=99.9, gamma=2.0)

@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vfm_panel_probe import BACKBONES, feature_config, require_cuda
 from defect_linear_probe import read, rectify, validate_split, validate_candidates
 from crack_augment import geo_photo_aug, real_paste, scale_polygon
-from ir_contrast import normalise
+from ir_contrast import normalise, normalise_by_distance
 from eo_texture import enhance
 from shapely.geometry import Polygon
 
@@ -50,7 +50,9 @@ def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False,
         img = cv2.imread(str(image_dir / f'{f}.jpg'))
         if img is None:
             raise FileNotFoundError(image_dir / f'{f}.jpg')
-        if contrast:
+        if contrast == 2:
+            img = normalise_by_distance(img, len(objects_by_image[f]))
+        elif contrast:
             # Per-frame stretch (INFERNO undone first): makes a mid-range stripe as visible
             # as a close-up hot block and puts every camera distance on one scale.
             img = normalise(img)
@@ -207,7 +209,7 @@ def main():
     ap.add_argument('--eo-texture', type=int, default=0,
                     help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py)')
     ap.add_argument('--ir-contrast', type=int, default=0,
-                    help='1 = per-frame contrast stretch, INFERNO frames inverted first (src/ir_contrast.py)')
+                    help='1 = per-frame contrast stretch (INFERNO inverted first); 2 = distance-aware: gamma-2 stretch on close/mid frames, wide frames raw')
     ap.add_argument('--gray', type=int, default=0,
                     help='1 = collapse every crop to luminance, train and apply alike')
     ap.add_argument('--out', type=Path, required=True)
