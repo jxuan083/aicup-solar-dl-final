@@ -73,7 +73,8 @@ def main():
         refined = {}
         for key, objects in dd.items():
             image = cv2.imread(str(P / f"9_16_train_set/train/{args.modality}/image/{Path(key).name}"))
-            refined[key] = er.refine_objects(objects, image, edge_cfg) if image is not None else objects
+            # refine_objects returns (objects, change counts), like geom_postprocess.postprocess.
+            refined[key] = er.refine_objects(objects, image, edge_cfg)[0] if image is not None else objects
         row = {"dep": panel_f1(ae, gt, dep), "fold": panel_f1(ae, gt, fold),
                "dedupe": panel_f1(ae, gt, dd), "edge": panel_f1(ae, gt, refined)}
         for c, v in row.items():
