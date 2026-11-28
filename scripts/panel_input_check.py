@@ -24,7 +24,7 @@ import numpy as np
 
 P = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(P / "src"))
-from ir_contrast import normalise
+from ir_contrast import invert_inferno, normalise
 from eo_texture import enhance
 
 
@@ -40,8 +40,10 @@ def variants(image, modality):
     if modality == "IR":
         gray = image.max(axis=2)
         inferno = cv2.applyColorMap(gray, cv2.COLORMAP_INFERNO)
-        return {"gray": image, "stretched": normalise(image),
-                "inferno": inferno, "recovered": normalise(inferno)}
+        inv = invert_inferno(inferno)
+        return {"gray": image, "inferno": inferno,
+                "inverted": np.repeat(inv[:, :, None], 3, axis=2),
+                "recovered": normalise(inferno)}
     return {"rgb": image, "texture": enhance(image)}
 
 
