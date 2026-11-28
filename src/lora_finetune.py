@@ -24,6 +24,7 @@ from vfm_panel_probe import BACKBONES, feature_config, require_cuda
 from defect_linear_probe import read, rectify, validate_split, validate_candidates
 from crack_augment import geo_photo_aug, real_paste, scale_polygon
 from ir_contrast import normalise
+from eo_texture import enhance
 from shapely.geometry import Polygon
 
 
@@ -43,7 +44,7 @@ def crop_of(image, points, size, gray=False):
     return out
 
 
-def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False):
+def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False, texture=False):
     crops, keys = [], []
     for f in sorted(objects_by_image):
         img = cv2.imread(str(image_dir / f'{f}.jpg'))
@@ -53,6 +54,9 @@ def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False)
             # Per-frame stretch (INFERNO undone first): makes a mid-range stripe as visible
             # as a close-up hot block and puts every camera distance on one scale.
             img = normalise(img)
+        if texture:
+            # EO counterpart: CLAHE + high-pass so small white crack marks survive the crop.
+            img = enhance(img)
         for i, o in enumerate(objects_by_image[f]):
             if want is None or o['label'] in want:
                 crops.append(crop_of(img, np.asarray(o['points'], np.float32), size, gray))
@@ -200,6 +204,8 @@ def main():
                          '0 = off. Targets the large-annotation regime the val split lacks')
     ap.add_argument('--expand-min', type=float, default=1.5)
     ap.add_argument('--expand-max', type=float, default=6.0)
+    ap.add_argument('--eo-texture', type=int, default=0,
+                    help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py)')
     ap.add_argument('--ir-contrast', type=int, default=0,
                     help='1 = per-frame contrast stretch, INFERNO frames inverted first (src/ir_contrast.py)')
     ap.add_argument('--gray', type=int, default=0,
@@ -244,8 +250,8 @@ def main():
     train_objects = {f: read(source / 'label' / f'{f}.json')['shapes'] for f in train_ids}
 
     # Positives = defect modules, negatives = solar_panel modules (the ranking task).
-    pos_crops, _ = collect(train_objects, source / 'image', size, {defect}, args.gray, args.ir_contrast)
-    neg_crops, _ = collect(train_objects, source / 'image', size, {'solar_panel'}, args.gray, args.ir_contrast)
+    pos_crops, _ = collect(train_objects, source / 'image', size, {defect}, args.gray, args.ir_contrast, args.eo_texture)
+    neg_crops, _ = collect(train_objects, source / 'image', size, {'solar_panel'}, args.gray, args.ir_contrast, args.eo_texture)
     print(f'{defect} positives {len(pos_crops)}  panel negatives {len(neg_crops)}', flush=True)
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
@@ -327,7 +333,7 @@ def main():
         raw = read(args.candidates); validate_candidates(raw, val_ids, args.modality)
         candidates = {Path(k).stem: v for k, v in raw.items()}
         image_dir = args.apply_image_dir or source / 'image'
-    val_crops, val_keys = collect(candidates, image_dir, size, None, args.gray, args.ir_contrast)
+    val_crops, val_keys = collect(candidates, image_dir, size, None, args.gray, args.ir_contrast, args.eo_texture)
     clf.model.eval(); clf.head.eval()
     scores = np.empty(len(val_crops), dtype=np.float32)
     with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
