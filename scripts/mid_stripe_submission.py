@@ -31,6 +31,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from closeup_frame_detector import frame_row
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'src'))
+from ir_contrast import normalise
 
 MID_REASON = "推測旁路二極體處於導通狀態，造成該電池串電流繞流而發熱。"
 
@@ -52,6 +54,9 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--margin-low", type=float, default=52.5)
     ap.add_argument("--margin-high", type=float, default=75.5)
+    ap.add_argument("--contrast", type=int, default=0,
+                    help="1 = judge on the contrast-normalised frame (stripe AUC 0.852 vs 0.827 raw); "
+                         "boxes stay the module-1 quads on the original image")
     args = ap.parse_args()
 
     submission = json.loads(args.base.read_text())
@@ -69,7 +74,8 @@ def main():
         if any(o.get("label") == "hotspot" for o in objects):
             continue
         considered += 1
-        row = frame_row(cv2.imread(str(args.images / f"{stem}.jpg")), c)
+        image = cv2.imread(str(args.images / f"{stem}.jpg"))
+        row = frame_row(normalise(image) if args.contrast else image, c)
         if row is None or not (args.margin_low <= row["margin"] <= args.margin_high):
             continue
         # The candidate file and the submission index boxes differently (dedupe and
