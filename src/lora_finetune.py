@@ -53,12 +53,12 @@ def far_factor(objects):
     return float(np.median(sides)) / WIDE_PANEL_PX if sides else 1.0
 
 
-def degrade_to_far(img, objects):
+def degrade_to_far(img, objects, target=WIDE_PANEL_PX):
     """Shrink the frame until its panels are wide-range sized, then scale back up: the
     coordinates are unchanged, the detail is what a wide-range camera would have recorded.
     Train has 264 wide EO frames and no wide crack, so this is the only way to show the
     model a crack at wide-range resolution."""
-    f = far_factor(objects)
+    f = far_factor(objects) * WIDE_PANEL_PX / target
     if f < 1.3:
         return img, False
     h, w = img.shape[:2]
@@ -73,8 +73,9 @@ def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False,
         if img is None:
             raise FileNotFoundError(image_dir / f'{f}.jpg')
         if far:
-            img, changed = degrade_to_far(img, objects_by_image[f])
-            if not changed and far == 'only':
+            target = far[1] if isinstance(far, tuple) else WIDE_PANEL_PX
+            img, changed = degrade_to_far(img, objects_by_image[f], target)
+            if not changed and (far == 'only' or isinstance(far, tuple)):
                 continue
         if contrast == 2:
             img = normalise_by_distance(img, len(objects_by_image[f]))
@@ -234,6 +235,7 @@ def main():
     ap.add_argument('--expand-max', type=float, default=6.0)
     ap.add_argument('--far-sim', type=int, default=0,
                     help='1 = also train on close/mid frames shrunk to wide-range resolution')
+    ap.add_argument('--far-copies', type=int, default=1)
     ap.add_argument('--also-far-val', type=int, default=0,
                     help='1 = additionally score the val candidates on far-degraded frames (applied/scores_far.npz)')
     ap.add_argument('--eo-texture', type=int, default=0,
@@ -288,12 +290,16 @@ def main():
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
     if args.far_sim:
-        far_pos, _ = collect(train_objects, source / 'image', size, {defect}, args.gray, args.ir_contrast, args.eo_texture, far='only')
-        far_neg, _ = collect(train_objects, source / 'image', size, {'solar_panel'}, args.gray, args.ir_contrast, args.eo_texture, far='only')
-        keep = rng.choice(len(far_neg), size=min(len(far_neg), len(far_neg) // 2), replace=False)
-        pos_crops += far_pos
-        neg_crops += [far_neg[i] for i in keep]
-        print(f'far-range simulation: +{len(far_pos)} positives +{len(keep)} negatives', flush=True)
+        # --far-copies > 1: each copy shrinks to a different panel size drawn from 60-110 px,
+        # the spread of wide-range test panels, so the model sees more than one resolution.
+        targets = [WIDE_PANEL_PX] if args.far_copies <= 1 else list(rng.uniform(60, 110, args.far_copies))
+        for t in targets:
+            far_pos, _ = collect(train_objects, source / 'image', size, {defect}, args.gray, args.ir_contrast, args.eo_texture, far=('only', float(t)))
+            far_neg, _ = collect(train_objects, source / 'image', size, {'solar_panel'}, args.gray, args.ir_contrast, args.eo_texture, far=('only', float(t)))
+            keep = rng.choice(len(far_neg), size=min(len(far_neg), len(far_neg) // 2), replace=False)
+            pos_crops += far_pos
+            neg_crops += [far_neg[i] for i in keep]
+            print(f'far-range simulation @{t:.0f}px: +{len(far_pos)} positives +{len(keep)} negatives', flush=True)
     if args.expand > 0:
         wide_pos, wide_neg = collect_expanded(train_objects, source, size, defect, args, rng)
         pos_crops += wide_pos
