@@ -24,6 +24,8 @@ def main():
     ap.add_argument("--base", type=Path, required=True)
     ap.add_argument("--scores", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--min-panels", type=int, default=0,
+                    help="only re-rank inside frames with more panels than this (30 = wide frames only)")
     args = ap.parse_args()
     base = json.loads(args.base.read_text())
     out = json.loads(args.base.read_text())
@@ -34,7 +36,7 @@ def main():
     r2c = {r: k for k, r in candidate_rows(cand).items()}
     old, scored, miss = set(), [], 0
     for k, v in base.items():
-        if "/EO/" not in k:
+        if "/EO/" not in k or len(v) <= args.min_panels:
             continue
         for i, o in enumerate(v):
             if o.get("label") == "crack":
