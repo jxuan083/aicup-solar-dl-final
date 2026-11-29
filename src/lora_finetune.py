@@ -44,12 +44,38 @@ def crop_of(image, points, size, gray=False):
     return out
 
 
-def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False, texture=False):
+WIDE_PANEL_PX = 85  # median short side of a test EO panel in wide frames (>30 panels)
+
+
+def far_factor(objects):
+    """How much smaller this frame would have to be for its panels to look wide-range."""
+    sides = [min(cv2.minAreaRect(np.asarray(o['points'], np.float32))[1]) for o in objects]
+    return float(np.median(sides)) / WIDE_PANEL_PX if sides else 1.0
+
+
+def degrade_to_far(img, objects):
+    """Shrink the frame until its panels are wide-range sized, then scale back up: the
+    coordinates are unchanged, the detail is what a wide-range camera would have recorded.
+    Train has 264 wide EO frames and no wide crack, so this is the only way to show the
+    model a crack at wide-range resolution."""
+    f = far_factor(objects)
+    if f < 1.3:
+        return img, False
+    h, w = img.shape[:2]
+    small = cv2.resize(img, (max(1, round(w / f)), max(1, round(h / f))), interpolation=cv2.INTER_AREA)
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR), True
+
+
+def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False, texture=False, far=False):
     crops, keys = [], []
     for f in sorted(objects_by_image):
         img = cv2.imread(str(image_dir / f'{f}.jpg'))
         if img is None:
             raise FileNotFoundError(image_dir / f'{f}.jpg')
+        if far:
+            img, changed = degrade_to_far(img, objects_by_image[f])
+            if not changed and far == 'only':
+                continue
         if contrast == 2:
             img = normalise_by_distance(img, len(objects_by_image[f]))
         elif contrast:
@@ -206,6 +232,10 @@ def main():
                          '0 = off. Targets the large-annotation regime the val split lacks')
     ap.add_argument('--expand-min', type=float, default=1.5)
     ap.add_argument('--expand-max', type=float, default=6.0)
+    ap.add_argument('--far-sim', type=int, default=0,
+                    help='1 = also train on close/mid frames shrunk to wide-range resolution')
+    ap.add_argument('--also-far-val', type=int, default=0,
+                    help='1 = additionally score the val candidates on far-degraded frames (applied/scores_far.npz)')
     ap.add_argument('--eo-texture', type=int, default=0,
                     help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py)')
     ap.add_argument('--ir-contrast', type=int, default=0,
@@ -257,6 +287,13 @@ def main():
     print(f'{defect} positives {len(pos_crops)}  panel negatives {len(neg_crops)}', flush=True)
     if not pos_crops:
         raise RuntimeError(f'no {defect} positives in this split')
+    if args.far_sim:
+        far_pos, _ = collect(train_objects, source / 'image', size, {defect}, args.gray, args.ir_contrast, args.eo_texture, far='only')
+        far_neg, _ = collect(train_objects, source / 'image', size, {'solar_panel'}, args.gray, args.ir_contrast, args.eo_texture, far='only')
+        keep = rng.choice(len(far_neg), size=min(len(far_neg), len(far_neg) // 2), replace=False)
+        pos_crops += far_pos
+        neg_crops += [far_neg[i] for i in keep]
+        print(f'far-range simulation: +{len(far_pos)} positives +{len(keep)} negatives', flush=True)
     if args.expand > 0:
         wide_pos, wide_neg = collect_expanded(train_objects, source, size, defect, args, rng)
         pos_crops += wide_pos
@@ -346,6 +383,16 @@ def main():
     indices = np.asarray([i for _, i, _ in val_keys], dtype=np.int64)
     (args.out / 'applied').mkdir(exist_ok=True)
     np.savez_compressed(args.out / 'applied/scores.npz', scores=scores, file_ids=file_ids, indices=indices)
+    if args.also_far_val:
+        far_crops, far_keys = collect(candidates, image_dir, size, None, args.gray, args.ir_contrast, args.eo_texture, far=True)
+        far_scores = np.empty(len(far_crops), dtype=np.float32)
+        with torch.inference_mode(), torch.autocast('cuda', dtype=torch.bfloat16):
+            for s in range(0, len(far_crops), args.batch_size):
+                logits = clf.forward_logits(far_crops[s:s + args.batch_size])
+                far_scores[s:s + len(logits)] = torch.sigmoid(logits.float()).cpu().numpy()
+        np.savez_compressed(args.out / 'applied/scores_far.npz', scores=far_scores,
+                            file_ids=np.asarray([f for f, _, _ in far_keys]),
+                            indices=np.asarray([i for _, i, _ in far_keys], dtype=np.int64))
     (args.out / 'candidates_valid.json').write_text(json.dumps(candidates))
     print('DONE', len(scores), flush=True)
 
