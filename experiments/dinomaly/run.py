@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-from protocol import UPSTREAM_SHA, deterministic_limit, digest, partitions, records, write_json
+from protocol import UPSTREAM_SHA, deterministic_limit, digest, partitions, records, rectify_panel, write_json
 
 
 def arguments():
@@ -66,8 +66,6 @@ def main():
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA required; do not run competition-data inference on the Mac")
-    sys.path.insert(0, str(a.project / "src"))
-    from defect_linear_probe import rectify
     torch.set_num_threads(8)
     cv2.setNumThreads(0)
     torch.backends.cuda.matmul.allow_tf32 = True
@@ -103,7 +101,7 @@ def main():
                 small = cv2.resize(image, (max(1, round(w/factor)), max(1, round(h/factor))),
                                    interpolation=cv2.INTER_AREA)
                 image = cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
-            crop = rectify(image, row["points"], size=(a.size, a.size))
+            crop = rectify_panel(image, row["points"], a.size)
             # Preserve the full panel: no center crop that could remove edge defects.
             return transform(Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))), i
 
