@@ -34,3 +34,18 @@ python "$ROOT/code/run.py" --project "$ROOT/project" --upstream "$ROOT/upstream"
   --out "$ROOT/pilot500-official" --steps 500 \
   --size 392 --batch 16 --max-fit 4096 --max-calibration 512
 echo DINOMALY_PILOT_DONE
+for fold in 0 1 2 3; do
+  python "$ROOT/code/plot_results.py" --run "$ROOT/pilot500-official" --fold "$fold" \
+    --out "$ROOT/pilot500-official/fold${fold}_report.png"
+done
+# Follow the author's 5000-iteration budget after the engineering pilot.
+# Keep the same data subset and calibration as the pilot, varying duration only.
+python "$ROOT/code/run.py" --project "$ROOT/project" --upstream "$ROOT/upstream" \
+  --splits "$ROOT/code/splits" --official-groups "$ROOT/code/train_groups.csv" \
+  --out "$ROOT/full5000-official" --steps 5000 \
+  --size 392 --batch 16 --max-fit 4096 --max-calibration 512
+for fold in 0 1 2 3; do
+  python "$ROOT/code/plot_results.py" --run "$ROOT/full5000-official" --fold "$fold" \
+    --out "$ROOT/full5000-official/fold${fold}_report.png"
+done
+echo DINOMALY_FULL_DONE

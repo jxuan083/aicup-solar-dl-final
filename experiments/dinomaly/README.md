@@ -54,16 +54,18 @@ decoder、bMlp、StableAdamW、hard-mining cosine loss、scheduler 與 anomaly m
 
 Mac 僅生成／檢查程式與傳送 metadata，不下載第三方模型 repo／權重，不跑競賽推論。
 
-- H100 job：`solar-dinomaly-1130`，1 GPU，TTL 3h，max restarts 0。
+- H100 job：`solar-dinomaly-1130`，1 GPU，TTL 6h，max restarts 0。
 - 雲端獨立目錄：`/cache/solar-dinomaly-1130/`；原資料只讀取。
 - Windows smoke：`E:\AI\solar-dinomaly-1130`，獨立環境沿用既有 CUDA 套件。
 - `pilot500-official/fold{0..3}/{full,no_noise}/metrics.json`：各折各臂結果。
+- pilot 工程驗收後自動接 `full5000-official/`：作者的 5000 步預算，同一 normal subset、
+  calibration 與四折，避免把短訓練的輸贏當成方法結論。兩階段均輸出每折報告圖。
 - 同目錄 `protocol.json`、`training.jsonl`、`*_scores.npz`、`*_examples.json`、`*.jpg`。
 - `summary.json` 會在每個完整 arm 完成後更新；`DONE.json` 才表示整輪完成。
 - 不使用競賽 test，不自動上傳平台，不覆寫現役 submission／模型。
 
 檢查：`python3 -m unittest discover -s experiments/dinomaly -p 'test_*.py'`。
 
-下一階段：pilot 工程驗收後，補足作者訓練預算、多種子，以及同一 GT-crop
+下一階段：兩種訓練預算完成後，補多種子，以及同一 GT-crop
 協議下的監督式 C-RADIO baseline。比較時揭露監督式模型使用正例標籤、
 Dinomaly 只使用正常資料；不得將訓練訊息量不同的比較解讀成純架構勝負。
