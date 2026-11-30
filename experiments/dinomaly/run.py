@@ -176,7 +176,7 @@ def main():
     summaries = []
     for fold in map(int, a.folds.split(",")):
         split_path = a.splits / f"ck_fold{fold}.json"
-        split = json.loads(split_path.read_text())
+        split = json.loads(split_path.read_text(encoding="utf-8-sig"))
         fit_ids, cal_ids, val_ids = partitions(split, a.seed)
         fit = deterministic_limit(records(label_dir, fit_ids, True), a.max_fit, a.seed)
         calibration = deterministic_limit(records(label_dir, cal_ids, True), a.max_calibration, a.seed)
@@ -210,9 +210,9 @@ def main():
             out.mkdir(parents=True, exist_ok=True)
             identity = dict(protocol, arm=arm)
             if (out/"metrics.json").exists():
-                if json.loads((out/"protocol.json").read_text()) != identity:
+                if json.loads((out/"protocol.json").read_text(encoding="utf-8")) != identity:
                     raise ValueError("Existing result has a different protocol; choose a new output path")
-                summaries.append(json.loads((out/"metrics.json").read_text()))
+                summaries.append(json.loads((out/"metrics.json").read_text(encoding="utf-8")))
                 continue
             write_json(out/"protocol.json",identity)
             write_json(out/"validation_manifest.json",validation)
@@ -224,7 +224,7 @@ def main():
             train_loader = loader(fit,training=True)
             iterator = iter(train_loader)
             start = time.time()
-            with (out/"training.jsonl").open("w") as log:
+            with (out/"training.jsonl").open("w", encoding="utf-8") as log:
                 for step in range(a.steps):
                     try:
                         images,_ = next(iterator)

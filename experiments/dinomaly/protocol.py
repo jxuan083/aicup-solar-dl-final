@@ -36,7 +36,7 @@ def records(label_dir, ids, normals_only=False):
     """Stable object IDs use annotation indices, never post-dedupe row positions."""
     result = []
     for fid in ids:
-        shapes = json.loads((Path(label_dir) / f"{fid}.json").read_text())["shapes"]
+        shapes = json.loads((Path(label_dir) / f"{fid}.json").read_text(encoding="utf-8-sig"))["shapes"]
         for index, obj in enumerate(shapes):
             label = obj["label"]
             if label not in {"solar_panel", "crack"}:
@@ -59,5 +59,5 @@ def write_json(path, obj):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False))
+    temporary.write_text(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     temporary.replace(path)
