@@ -28,7 +28,8 @@ python = str(ROOT / "env/Scripts/python.exe")
 subprocess.run([python,"-m","ensurepip","--upgrade"],check=True)
 subprocess.run([python,"-m","pip","install","--disable-pip-version-check","--retries","3",
                 "--timeout","60","timm==0.9.12","scikit-image","scikit-learn","pandas",
-                "scipy","matplotlib","ptflops","opencv-python-headless","shapely","einops"],check=True)
+                "scipy","matplotlib","ptflops","opencv-python-headless","shapely","einops",
+                "tabulate==0.9.0"],check=True)
 if not (ROOT / "upstream/.git").exists():
     subprocess.run(["git","clone","https://github.com/guojiajeremy/Dinomaly.git",str(ROOT/"upstream")],check=True)
 subprocess.run(["git","-C",str(ROOT/"upstream"),"checkout","--detach",SHA],check=True)
