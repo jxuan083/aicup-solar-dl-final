@@ -14,6 +14,12 @@ This changes one thing: the panel geometry of pseudo-colour IR frames.
   3. carry each existing hotspot over to the new box it overlaps most (IoU >= min_iou),
      keeping its reason sentence verbatim -- the hotspot decisions are not re-made here
 Grayscale IR frames and every EO frame are left byte-identical.
+
+Generalised 2026-11-30 (--modality, --frames, --imgsz): a 265-frame val sweep of inference
+settings (scripts/panel_settings_sweep.py) found imgsz 1600 lifts wide-frame panel F1 after
+post-processing (IR 0.926 -> 0.935, EO 0.940 -> 0.946) and hurts close-ups, so wide frames
+(> --min-panels boxes) can be re-boxed at 1600 while close/mid frames stay as they are.
+Every defect label (hotspot or crack) is carried over the same way.
 """
 import argparse
 import importlib.util
@@ -52,10 +58,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", type=Path, required=True)
-    ap.add_argument("--images", type=Path, default=P / "9_30_test_set/test/IR/image")
+    ap.add_argument("--modality", default="IR", choices=("IR", "EO"))
+    ap.add_argument("--frames", default="pseudo", choices=("pseudo", "wide"),
+                    help="pseudo: IR pseudo-colour frames; wide: frames with > --min-panels boxes")
+    ap.add_argument("--min-panels", type=int, default=30)
+    ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-iou", type=float, default=0.3)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--device", default="cpu")
     args = ap.parse_args()
 
     from ultralytics import YOLO
@@ -64,18 +75,24 @@ def main():
     er = load("edge_refine", P / "scripts/edge_refine.py")
     dedupe_cfg = gp.Config(rectify=False, split=False, dedupe=True, t_iou=.75, t_contain=.9)
     edge_cfg = er.Config(w=.04, penalty=.05, rotation=True, black=True)
-    model = YOLO(str(P / "outputs/full-loc-ir-1022/last.pt"))
+    model = YOLO(str(P / f"outputs/full-loc-{args.modality.lower()}-1022/last.pt"))
+    images = P / f"9_30_test_set/test/{args.modality}/image"
 
     submission = json.loads(args.base.read_text())
-    keys = [k for k in sorted(submission) if "/IR/" in k]
+    keys = [k for k in sorted(submission) if f"/{args.modality}/" in k]
     done = old_panels = new_panels = carried = lost = 0
     for key in keys:
-        image = cv2.imread(str(args.images / Path(key).name))
-        if image is None or not is_pseudocolor(image):
+        image = cv2.imread(str(images / Path(key).name))
+        if image is None:
             continue
-        recovered = np.repeat(invert_inferno(image)[:, :, None], 3, axis=2)
+        pseudo = args.modality == "IR" and is_pseudocolor(image)
+        if args.frames == "pseudo" and not pseudo:
+            continue
+        if args.frames == "wide" and len(submission[key]) <= args.min_panels:
+            continue
+        recovered = np.repeat(invert_inferno(image)[:, :, None], 3, axis=2) if pseudo else image
         h, w = recovered.shape[:2]
-        r = model.predict(recovered, device="cpu", imgsz=960, conf=.25, iou=.7, max_det=500,
+        r = model.predict(recovered, device=args.device, imgsz=args.imgsz, conf=.25, iou=.7, max_det=500,
                           retina_masks=True, verbose=False)[0]
         objs = []
         for contour in (r.masks.xy if r.masks is not None else []):
@@ -90,12 +107,12 @@ def main():
 
         new_polys = [poly(b["points"]) for b in boxes]
         for old in submission[key]:
-            if old.get("label") != "hotspot":
+            if old.get("label") == "solar_panel":
                 continue
             q = poly(old["points"])
             best = max(((iou(q, p), j) for j, p in enumerate(new_polys)), default=(0.0, None))
             if best[1] is not None and best[0] >= args.min_iou and boxes[best[1]]["label"] == "solar_panel":
-                boxes[best[1]] = {"label": "hotspot", "points": boxes[best[1]]["points"],
+                boxes[best[1]] = {"label": old["label"], "points": boxes[best[1]]["points"],
                                   "reason": old["reason"]}
                 carried += 1
             else:
@@ -107,10 +124,10 @@ def main():
         if args.limit and done >= args.limit:
             break
         if done % 25 == 0:
-            print(f"  {done} 張偽色影像完成", flush=True)
+            print(f"  {done} 張完成", flush=True)
 
-    print(f"重新框面板的偽色影像 {done} 張：框數 {old_panels} → {new_panels}")
-    print(f"熱點轉移到新框 {carried} 個，找不到對應（IoU < {args.min_iou}）{lost} 個")
+    print(f"重新框面板的影像 {done} 張：框數 {old_panels} → {new_panels}")
+    print(f"缺陷框轉移到新框 {carried} 個，找不到對應（IoU < {args.min_iou}）{lost} 個")
     args.out.write_text(json.dumps(submission, ensure_ascii=False))
     print("wrote", args.out.name)
 
