@@ -1,0 +1,157 @@
+"""Build the Word narrative and evidence preview from already generated figures."""
+from pathlib import Path
+import json
+from PIL import Image
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+ROOT = Path(__file__).resolve().parents[2]
+OUT = Path(__file__).resolve().parent
+AS = OUT / 'assets'
+AS.mkdir(exist_ok=True)
+FIG = ROOT / 'outputs/figures'
+RUN = ROOT / 'outputs/dinomaly-1130/pilot500-official/fold0'
+# Layout crops of existing authored figures only; no new processing of competition images.
+def excerpt(name, box, out):
+    im=Image.open(FIG/name); im.crop(box).save(AS/out)
+    return AS/out
+ir=Image.open(FIG/'ir_contrast_before_after_2026-11-28.jpg')
+print('figure dimensions',ir.size,Image.open(FIG/'crack_fullres_2026-11-28.jpg').size)
+excerpt('ir_contrast_before_after_2026-11-28.jpg',(0,0,808,702),'ir_two_cases.png')
+excerpt('ir_contrast_before_after_2026-11-28.jpg',(0,702,808,1410),'ir_two_more.png')
+for i,(a,b) in enumerate([(0,455),(455,911),(911,1362)]):
+    im=Image.open(FIG/'crack_fullres_2026-11-28.jpg')
+    excerpt('crack_fullres_2026-11-28.jpg',(0,a,im.width,min(b,im.height)),f'crack_pair_{i}.png')
+doc=Document(); s=doc.sections[0]
+s.page_width=Inches(8.5); s.page_height=Inches(11)
+s.top_margin=s.bottom_margin=Inches(.65); s.left_margin=s.right_margin=Inches(.75)
+for name in ['Normal','Title','Subtitle','Heading 1','Heading 2','Caption']:
+    st=doc.styles[name]; st.font.name='Arial Unicode MS'; st.font.color.rgb=RGBColor(0,0,0)
+    st.element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),'Arial Unicode MS')
+    pp=st.element.find(qn('w:pPr'))
+    if pp is not None:
+        for border in list(pp.findall(qn('w:pBdr'))): pp.remove(border)
+    st.paragraph_format.space_after=Pt(7)
+doc.styles['Normal'].font.size=Pt(11)
+doc.styles['Normal'].paragraph_format.line_spacing=1.17
+doc.styles['Title'].font.size=Pt(23)
+doc.styles['Heading 1'].font.size=Pt(18)
+doc.styles['Heading 2'].font.size=Pt(12)
+doc.styles['Caption'].font.size=Pt(9)
+doc.core_properties.author='潘振軒'
+doc.core_properties.title='太陽能板裂痕辨識與 Dinomaly 實驗'
+footer=s.footer.paragraphs[0]; footer.alignment=WD_ALIGN_PARAGRAPH.RIGHT
+r=footer.add_run(); fld=OxmlElement('w:fldSimple'); fld.set(qn('w:instr'),'PAGE'); r._r.append(fld)
+def p(text): return doc.add_paragraph(text)
+def h(text): doc.add_heading(text,1)
+def page(title): doc.add_page_break(); h(title)
+def img(path,caption,maxh=2.7):
+    im=Image.open(path); w=min(7, maxh*im.width/im.height)
+    q=doc.add_paragraph(); q.alignment=WD_ALIGN_PARAGRAPH.CENTER
+    q.paragraph_format.space_after=Pt(3)
+    q.add_run().add_picture(str(path),width=Inches(w))
+    c=doc.add_paragraph(caption,'Caption'); c.paragraph_format.space_after=Pt(10)
+def table(headers,rows):
+    t=doc.add_table(rows=1, cols=len(headers)); t.autofit=False
+    for c,v in zip(t.rows[0].cells,headers): c.text=v
+    for row in rows:
+        for c,v in zip(t.add_row().cells,row): c.text=str(v)
+    for n,row in enumerate(t.rows):
+        for c in row.cells:
+            pr=c._tc.get_or_add_tcPr(); borders=OxmlElement('w:tcBorders')
+            for k in ['top','left','bottom','right']:
+                edge=OxmlElement('w:'+k); edge.set(qn('w:val'),'single'); edge.set(qn('w:sz'),'4'); edge.set(qn('w:color'),'D9D9D9'); borders.append(edge)
+            pr.append(borders)
+            if n==0:
+                shade=OxmlElement('w:shd'); shade.set(qn('w:fill'),'E8EEF3'); pr.append(shade)
+            for q in c.paragraphs:
+                q.paragraph_format.space_before=Pt(5); q.paragraph_format.space_after=Pt(5)
+                for r in q.runs: r.font.size=Pt(10)
+    p('')
+
+doc.add_paragraph('太陽能板裂痕辨識與 Dinomaly 實驗','Title')
+p('期末報告圖文稿　潘振軒　112306034　2026 年 11 月 30 日')
+h('研究從肉眼也難判讀的裂痕開始')
+p('在太陽能板巡檢影像中，部分紅外線熱點可以透過對比調整，讓原本就存在的亮度差異更容易觀察。但可見光影像中的裂痕不一定呈現清楚、連續的細線；面板格線、反光和影像解析度都會干擾判讀。我想研究的是：在裂痕標註少、外觀又不容易描述的情況下，模型能否先學正常面板，再找出偏離正常外觀的面板？')
+img(AS/'ir_two_cases.png','圖 1　IR 案例 train_0343 與 train_0760。左為原圖，右為對比調整後及既有紅框標示。調色改變顯示方式，沒有增加量測資訊。來源為專案既有案例圖。',3.8)
+p('這兩個例子提供研究動機：顯示調整能幫助觀察部分熱點，但不能因此假設裂痕也能用同樣方法解決。後面會以 EO 面板案例、正常資料訓練及解析度實驗，逐步檢查這個問題。')
+
+page('熱點案例能說明什麼')
+img(AS/'ir_two_more.png','圖 2　IR 案例 train_0790 與 train_0653。左為原圖，右為調整後。紅框涵蓋的是面板區域，不是溫度量測或逐像素瑕疵答案。',4.2)
+p('可以看到某些面板的局部亮區，與周圍正常紋理有可辨識的差異。這說明影像呈現方式會影響人工判讀，也提醒我把「看得更清楚」與「辨識是否正確」分開評估。')
+p('這些案例用來解釋研究背景，沒有用來計算 Dinomaly 的裂痕分數。個別案例可見，不代表所有距離、所有成像條件下的熱點都容易辨認。')
+
+page('整張影像中裂痕面板並不容易找')
+img(FIG/'crack_examples_2026-11-28.jpg','圖 3　四個 EO 場景 train_0135、train_0029、train_0839、train_0887。既有圖中的紅框表示資料集標成 crack 的整片面板。這些背景案例不等於本輪 fold 0 驗證樣本。',4.4)
+p('先不看紅框時，面板之間往往很相似。加上紅框後，我們知道資料集把哪一片標為裂痕，卻還不能確定真正裂縫位在哪裡。這也是本題的困難：標註告訴模型「這片有問題」，沒有提供逐像素的裂縫輪廓。')
+p('因此，這份研究先把問題縮小成整片面板的正常與裂痕辨識。定位誤差留到後續處理，避免同時混入「裁錯面板」與「裁對但判錯」兩種原因。')
+
+page('放大後仍需要正常面板作比較')
+for i,name in enumerate(['train_0135','train_0029','train_0839']):
+    img(AS/f'crack_pair_{i}.png',f'圖 {4+i}　{name}。左為資料集標成 crack 的面板，右為相鄰正常面板；使用既有面板裁圖。',2.05)
+p('有些例子可觀察到亮斑、紋理或格線差異，但這些差異本身不能直接證明就是物理裂縫。報告要說明的是標註與外觀之間的不確定性，而不是替每個亮點自行命名。')
+
+page('Dinomaly 如何利用正常資料')
+p('主論文為 Guo 等人的 Dinomaly，發表於 CVPR 2025。它研究只使用正常影像訓練的異常偵測，重建的是預訓練視覺模型的特徵，而不是把破損照片修成正常照片。[1][2]')
+doc.add_heading('訓練流程',2)
+p('正常面板裁圖 → 凍結的 DINOv2 特徵編碼器 → 帶有 dropout 的特徵瓶頸 → Transformer 解碼器 → 讓重建特徵接近原特徵')
+doc.add_heading('推論流程',2)
+p('待檢面板 → 原特徵與重建特徵的差異 → 異常熱圖 → 整片異常分數 → 與預先校準的門檻比較')
+p('直覺上，模型反覆看正常面板，學習重建正常特徵；遇到偏離學習分布的內容時，重建差異可能變大。但反光、髒污或場景變化也可能讓分數變大，所以異常分數不等於裂痕機率。')
+img(RUN/'full/native_train_0004_7.jpg','圖 7　實際 Dinomaly 輸出。左為輸入，右為異常熱圖疊圖。此面板 GT 為 crack，但分數 0.2192 低於門檻 0.2455，實際判為正常，屬於漏檢。',2.4)
+p('論文的價值是提供一個可驗證的假說：正常樣本多時，特徵重建可能提供瑕疵排序訊號。是否能用於本賽裂痕，需要另外實驗，不能直接沿用作者在工業資料集上的結論。')
+
+page('實驗如何避免看過相似場景')
+p('我依主辦方提供的連拍群組切分四折，讓同一官方群組不跨訓練與驗證。已完成的初測只使用 fold 0，整個 G04 留出，共 2,368 片面板，其中 310 片標為 crack，2,058 片為正常。')
+p('訓練只取其他群組的正常面板，最多 4,096 片；再另外保留訓練側群組的正常面板作校準，最多 512 片。門檻固定為正常校準分數的第 99 百分位，不使用外層驗證集挑門檻。')
+table(['控制項目','本輪設定'],[['兩組方法','full dropout 0.2 與 no_noise dropout 0'],['共同條件','seed 1、500 steps、batch 16、完整面板縮放至 392 × 392'],['辨識單位','GT 整片面板裁圖，不評估完整偵測流程'],['解析度條件','原始解析度，以及模擬面板短邊 85 px 與 42 px']])
+img(FIG/'far_sim_crack_2026-11-29.jpg','圖 8　既有解析度示意。左為較清楚的面板，右為縮小再放大的模擬結果。這是合成退化，不是真實遠距拍攝的實驗結果。',2.2)
+p('本輪只訓練 500 步，是短預算初測；作者範例為 5,000 步。另保留完整面板，沒有沿用中央裁切，避免刪掉邊緣訊號。因此我將它稱為論文方法移植與消融，不宣稱已重現原論文的 benchmark 成績。')
+
+page('初測顯示排序訊號與解析度限制')
+img(ROOT/'artifacts/experiments/dinomaly-1130/fold0_report.png','圖 9　已完成的一折 500 步結果。左為 PR 曲線，中為不同解析度的 AP，右為正常特徵重建訓練 loss。',2.45)
+table(['方法','原圖 AP','85 px AP','42 px AP'],[['Dinomaly full','0.8339','0.7316','0.4703'],['移除瓶頸雜訊','0.8346','0.7532','0.4467']])
+p('AP 衡量異常分數能否把裂痕面板排在正常面板前面，會綜合不同門檻下的 precision 與 recall；它不是分類正確率。這一折裂痕占比約 13.1%，原圖 AP 約 0.834，顯示模型有排序訊號。')
+p('兩組在解析度降低後 AP 都下降。這與細微外觀訊號變少的假說一致，但目前只能說合成退化影響本輪結果，不能推論真實遠景的準確率。')
+p('full 在 42 px 較高，no_noise 在原圖及 85 px 較高；單一種子的一折結果沒有呈現雜訊機制的一致優勢，還不能判定此元件在本資料上有用或無用。')
+
+page('排序表現與固定門檻的結果不同')
+table(['方法','門檻','抓到裂痕','正常誤報','裂痕召回率'],[['full','0.2455','5 / 310','0 / 2058','1.61%'],['no_noise','0.1755','19 / 310','0 / 2058','6.13%']])
+p('依正常資料設定的門檻在這一折非常保守，雖然沒有正常誤報，卻漏掉大部分裂痕。這是目前最重要的限制：模型有排序能力，仍未得到可直接使用的判定門檻。')
+for k,num in [('native_train_0001_0',10),('native_train_0022_9',11)]:
+    meta=next(x for x in json.loads((RUN/'full/native_examples.json').read_text()) if x['id']==k)
+    img(RUN/f'full/{k}.jpg',f'圖 {num}　{k.removeprefix("native_")}，GT 為 crack；full 分數 {meta["score"]:.4f}，低於 0.2455，因此漏檢。左輸入，右異常圖。',1.85)
+p('熱圖即使看起來很紅，也不表示通過分類門檻。每張熱圖各自正規化顏色，不能拿不同圖片的紅色面積直接比較異常程度。')
+
+page('正常面板也可能出現局部熱圖反應')
+for k,num in [('native_train_0001_1',12),('native_train_0001_3',13)]:
+    meta=next(x for x in json.loads((RUN/'full/native_examples.json').read_text()) if x['id']==k)
+    img(RUN/f'full/{k}.jpg',f'圖 {num}　{k.removeprefix("native_")}，GT 為正常；full 分數 {meta["score"]:.4f}，低於門檻，判為正常。左輸入，右異常圖。',2.35)
+p('正常面板的格線、邊緣或局部紋理也會產生重建差異。這些圖提醒我們，模型熱圖是診斷工具，不能單靠顏色宣稱已找到裂縫。這兩張是正確判為正常的案例，不是誤報案例。')
+p('目前資料沒有裂縫像素標註，因此不能計算裂縫輪廓 IoU，也不能驗證熱圖是否精準覆蓋物理裂縫。本研究先評估整片正常與 crack 的標籤。')
+
+page('同一片面板在縮小後如何變化')
+for mode,desc,num in [('native','原始解析度',14),('short_side85','模擬短邊 85 px',15),('short_side42','模擬短邊 42 px',16)]:
+    k=f'{mode}_train_0004_7'
+    img(RUN/f'full/{k}.jpg',f'圖 {num}　train_0004_7，同一 GT crack 面板，{desc}。左輸入，右模型異常圖；不同圖的色階獨立正規化。',1.85)
+p('三張圖使用同一個模型，改變的是輸入面板的有效解析度。放大回模型輸入尺寸，不會把原本縮掉的細節重新補回來。定量結論要看上一頁的整批 AP，不能只依單張熱圖的外觀判輸贏。')
+
+page('雜訊消融檢查的是特定機制')
+img(RUN/'full/native_train_0004_7.jpg','圖 17　full，瓶頸 dropout 為 0.2。train_0004_7，左輸入，右異常圖。',2.15)
+img(RUN/'no_noise/native_train_0004_7.jpg','圖 18　no_noise，僅將瓶頸 dropout 設為 0。相同面板，兩張熱圖色階各自正規化。',2.15)
+p('作者用瓶頸雜訊限制重建時直接複製輸入特徵的能力。我用相同資料、種子與批次順序，只關閉瓶頸 dropout，檢查這個設計在太陽能板資料上的影響。[2]')
+p('目前數字沒有顯示 full 一致勝出。這個結果值得報告，因為它把「論文提出的理由」轉成了本資料上能檢驗的問題。接著要完成多折與較長訓練，才能判斷差異是否穩定。')
+
+page('目前能回答的問題與後續實驗')
+p('目前可以回答：只用正常面板訓練的 Dinomaly，在留出的 G04 場景有裂痕排序訊號；有效解析度降低時，兩組方法的 AP 都下降。固定正常校準門檻仍漏掉多數裂痕，現階段不適合直接拿來做自動告警。')
+p('目前還不能回答：它是否優於既有監督式裂痕模型、是否能定位真正裂縫、是否能改善競賽測試集成績。這些問題需要各自對應的比較或標註，不能由這一折結果代替。')
+p('接下來完成官方群組四折與 5,000 步實驗，保留沒有裂痕正例的折來檢查誤報；再以相同裁圖與場景切分比較監督式 C-RADIO。兩種方法使用的標籤資訊不同，報告時會一併說明。若探索新門檻，必須只在訓練側校準，另外留出資料評估。')
+doc.add_heading('參考資料與圖像來源',2)
+p('[1] Guo et al. Dinomaly: The Less Is More Philosophy in Multi-Class Unsupervised Anomaly Detection. CVPR 2025, pp. 20405–20415. https://openaccess.thecvf.com/content/CVPR2025/html/Guo_Dinomaly_The_Less_Is_More_Philosophy_in_Multi-Class_Unsupervised_Anomaly_CVPR_2025_paper.html')
+p('[2] 作者程式庫 https://github.com/guojiajeremy/Dinomaly 。實驗固定版本 1f252be03a918789b19848f0ca37166e7c28dada；模型元件與評估方式以該版本為準。')
+p('[3] 本專案初測紀錄 artifacts/experiments/dinomaly-1130/first_fold_pilot.json 與 outputs/dinomaly-1130/pilot500-official。2026 年 11 月 30 日完成，RTX 5080，一折、seed 1、500 steps。四折與 5,000 步結果尚未完成，不列為已驗證結果。')
+p('圖 1 至 6 與圖 8 使用專案既有案例圖，僅裁切排版；圖 7 與圖 10 至 18 為實際驗證輸入及 Dinomaly 輸出；圖 9 為同輪結果統計。案例圖不是用生成式影像製作。模型案例沿用既有依標註順序輸出的樣本，並非全體樣本的代表性抽樣。')
+path=OUT/'太陽能板裂痕研究_期末報告圖文稿.docx'
+doc.save(path); print(path)
