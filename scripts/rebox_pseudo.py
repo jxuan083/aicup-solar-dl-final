@@ -54,6 +54,52 @@ def iou(a, b):
     return inter / (a.area + b.area - inter) if inter > 0 else 0.0
 
 
+def boxes_at(model, image, key, imgsz, device, gp, er, dedupe_cfg, edge_cfg):
+    """The deployed panel recipe at one inference size: full frame, polygon NMS, dedupe, edge refine."""
+    from localization_ablation import localization_source_arms, object_from_contour
+    h, w = image.shape[:2]
+    r = model.predict(image, device=device, imgsz=imgsz, conf=.25, iou=.7, max_det=500,
+                      retina_masks=True, verbose=False)[0]
+    objs = []
+    for contour in (r.masks.xy if r.masks is not None else []):
+        o = object_from_contour(np.asarray(contour, np.float32), w, h)
+        if o is not None:
+            objs.append(o)
+    boxes = [{"label": "solar_panel", "points": o["points"]}
+             for o in localization_source_arms(objs, [])["full_plus_tiles"]]
+    boxes = gp.postprocess({key: boxes}, dedupe_cfg)[0][key]
+    boxes = er.refine_objects(boxes, image, edge_cfg)[0]
+    return [{"label": "solar_panel", "points": np.asarray(b["points"], float).tolist()} for b in boxes]
+
+
+def canonical(q):
+    """Corners ordered counter-clockwise starting from the one nearest the origin."""
+    centre = q.mean(axis=0)
+    q = q[np.argsort(np.arctan2(*(q - centre).T[::-1]))]
+    start = int(np.argmin((q ** 2).sum(axis=1)))
+    return np.roll(q, -start, axis=0)
+
+
+def fuse(primary, other, threshold=0.3):
+    """Corner-mean every primary box with its greedy one-to-one match (IoU >= threshold) among
+    the other size's boxes; unmatched primary boxes are kept as they are (scripts/panel_fuse.py).
+    On the 265-frame val wide frames, 1600 fused with 1408 beat 1600 alone (IR 0.9346 -> 0.9362,
+    EO 0.9463 -> 0.9484)."""
+    qa = [np.asarray(o["points"], float) for o in primary]
+    qb = [np.asarray(o["points"], float) for o in other]
+    pa, pb = [poly(q) for q in qa], [poly(q) for q in qb]
+    scored = sorted(((iou(x, y), i, j) for i, x in enumerate(pa) for j, y in enumerate(pb)), reverse=True)
+    used_a, used_b, out = set(), set(), list(primary)
+    for value, i, j in scored:
+        if value < threshold or i in used_a or j in used_b:
+            continue
+        used_a.add(i); used_b.add(j)
+        a, b = canonical(qa[i]), canonical(qb[j])
+        k = min((np.abs(np.roll(b, -k, axis=0) - a).sum(), k) for k in range(4))[1]
+        out[i] = {"label": "solar_panel", "points": ((a + np.roll(b, -k, axis=0)) / 2).tolist()}
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -63,6 +109,7 @@ def main():
                     help="pseudo: IR pseudo-colour frames; wide: frames with > --min-panels boxes")
     ap.add_argument("--min-panels", type=int, default=30)
     ap.add_argument("--imgsz", type=int, default=960)
+    ap.add_argument("--fuse-imgsz", type=int, default=0, help="also box at this size and corner-mean matches")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-iou", type=float, default=0.3)
     ap.add_argument("--limit", type=int, default=0)
@@ -70,7 +117,6 @@ def main():
     args = ap.parse_args()
 
     from ultralytics import YOLO
-    from localization_ablation import localization_source_arms, object_from_contour
     gp = load("geom_postprocess", P / "scripts/geom_postprocess.py")
     er = load("edge_refine", P / "scripts/edge_refine.py")
     dedupe_cfg = gp.Config(rectify=False, split=False, dedupe=True, t_iou=.75, t_contain=.9)
@@ -91,19 +137,10 @@ def main():
         if args.frames == "wide" and len(submission[key]) <= args.min_panels:
             continue
         recovered = np.repeat(invert_inferno(image)[:, :, None], 3, axis=2) if pseudo else image
-        h, w = recovered.shape[:2]
-        r = model.predict(recovered, device=args.device, imgsz=args.imgsz, conf=.25, iou=.7, max_det=500,
-                          retina_masks=True, verbose=False)[0]
-        objs = []
-        for contour in (r.masks.xy if r.masks is not None else []):
-            o = object_from_contour(np.asarray(contour, np.float32), w, h)
-            if o is not None:
-                objs.append(o)
-        boxes = [{"label": "solar_panel", "points": o["points"]}
-                 for o in localization_source_arms(objs, [])["full_plus_tiles"]]
-        boxes = gp.postprocess({key: boxes}, dedupe_cfg)[0][key]
-        boxes = er.refine_objects(boxes, recovered, edge_cfg)[0]
-        boxes = [{"label": "solar_panel", "points": np.asarray(b["points"], float).tolist()} for b in boxes]
+        boxes = boxes_at(model, recovered, key, args.imgsz, args.device, gp, er, dedupe_cfg, edge_cfg)
+        if args.fuse_imgsz:
+            other = boxes_at(model, recovered, key, args.fuse_imgsz, args.device, gp, er, dedupe_cfg, edge_cfg)
+            boxes = fuse(boxes, other)
 
         new_polys = [poly(b["points"]) for b in boxes]
         for old in submission[key]:
