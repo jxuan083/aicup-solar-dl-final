@@ -44,12 +44,21 @@ def crop_of(image, points, size, gray=False):
     return out
 
 
-def panel_stretch(crop):
-    """Per-panel full contrast stretch (CHW uint8): lightness spread over 0-255 within this panel
-    only, so a few white specks on an otherwise uniform panel use the whole range."""
-    lum = (0.299 * crop[0] + 0.587 * crop[1] + 0.114 * crop[2]).astype(np.float32)
-    lo, hi = np.percentile(lum, [1.0, 99.9])
-    out = np.clip((lum - lo) / max(hi - lo, 1.0) * 255.0, 0, 255).astype(np.uint8)
+def panel_stretch(crop, mode=2):
+    """Per-panel crack inputs (CHW uint8 RGB -> 3-channel gray).
+    2: lightness stretched over 0-255 within this panel (1st-99.9th percentile);
+    3: 'white channel' min(R,G,B) -- blue cells go dark, only white specks (and the white grid)
+       stay bright -- then the same per-panel stretch;
+    4: white channel without any stretch;
+    5: lightness stretch with a softer 99.5th-percentile top, so the grid is amplified less."""
+    if mode in (3, 4):
+        v = crop.min(axis=0).astype(np.float32)
+    else:
+        v = (0.299 * crop[0] + 0.587 * crop[1] + 0.114 * crop[2]).astype(np.float32)
+    if mode != 4:
+        lo, hi = np.percentile(v, [1.0, 99.5 if mode == 5 else 99.9])
+        v = (v - lo) / max(hi - lo, 1.0) * 255.0
+    out = np.clip(v, 0, 255).astype(np.uint8)
     return np.repeat(out[None], 3, axis=0)
 
 
@@ -98,7 +107,7 @@ def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False,
         for i, o in enumerate(objects_by_image[f]):
             if want is None or o['label'] in want:
                 c = crop_of(img, np.asarray(o['points'], np.float32), size, gray)
-                crops.append(panel_stretch(c) if texture == 2 else c)
+                crops.append(panel_stretch(c, texture) if texture and texture >= 2 else c)
                 keys.append((f, i, o))
     return crops, keys
 
@@ -249,7 +258,7 @@ def main():
     ap.add_argument('--also-far-val', type=int, default=0,
                     help='1 = additionally score the val candidates on far-degraded frames (applied/scores_far.npz)')
     ap.add_argument('--eo-texture', type=int, default=0,
-                    help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py); 2 = per-panel full contrast stretch')
+                    help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py); 2-5 = per-panel inputs, see panel_stretch')
     ap.add_argument('--ir-contrast', type=int, default=0,
                     help='1 = per-frame contrast stretch (INFERNO inverted first); 2 = distance-aware: gamma-2 stretch on close/mid frames, wide frames raw')
     ap.add_argument('--gray', type=int, default=0,
