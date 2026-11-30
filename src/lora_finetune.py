@@ -44,6 +44,22 @@ def crop_of(image, points, size, gray=False):
     return out
 
 
+PANEL_INPUT = None  # "channel:lo:hi:gamma" from --panel-input, overrides the numbered modes
+
+
+def panel_custom(crop, spec):
+    """--panel-input sweep: channel L (lightness), min (white channel), R, G, B or wsat
+    (min - (max - min): bright AND unsaturated, i.e. white), stretched lo-hi percentile within
+    the panel, then gamma."""
+    ch, lo_p, hi_p, gamma = spec.split(":"); lo_p, hi_p, gamma = float(lo_p), float(hi_p), float(gamma)
+    c = crop.astype(np.float32)
+    v = {"L": 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], "min": c.min(0), "R": c[0], "G": c[1], "B": c[2],
+         "wsat": c.min(0) - (c.max(0) - c.min(0))}[ch]
+    lo, hi = np.percentile(v, [lo_p, hi_p])
+    u = np.clip((v - lo) / max(hi - lo, 1.0), 0, 1) ** gamma
+    return np.repeat((u * 255).astype(np.uint8)[None], 3, axis=0)
+
+
 def panel_stretch(crop, mode=2):
     """Per-panel crack inputs (CHW uint8 RGB -> 3-channel gray).
     2: lightness stretched over 0-255 within this panel (1st-99.9th percentile);
@@ -51,6 +67,8 @@ def panel_stretch(crop, mode=2):
        stay bright -- then the same per-panel stretch;
     4: white channel without any stretch;
     5: lightness stretch with a softer 99.5th-percentile top, so the grid is amplified less."""
+    if PANEL_INPUT:
+        return panel_custom(crop, PANEL_INPUT)
     if mode in (3, 4):
         v = crop.min(axis=0).astype(np.float32)
     else:
@@ -259,6 +277,8 @@ def main():
                     help='1 = additionally score the val candidates on far-degraded frames (applied/scores_far.npz)')
     ap.add_argument('--eo-texture', type=int, default=0,
                     help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py); 2-5 = per-panel inputs, see panel_stretch')
+    ap.add_argument('--panel-input', default=None,
+                    help='with --eo-texture 2: "channel:lo:hi:gamma" per-panel input, see panel_custom')
     ap.add_argument('--ir-contrast', type=int, default=0,
                     help='1 = per-frame contrast stretch (INFERNO inverted first); 2 = distance-aware: gamma-2 stretch on close/mid frames, wide frames raw')
     ap.add_argument('--gray', type=int, default=0,
@@ -287,6 +307,8 @@ def main():
     ap.add_argument('--save-weights', type=int, default=1,
                     help='1=persist the trained adapters/weights + head so the model can be reused')
     args = ap.parse_args()
+    global PANEL_INPUT
+    PANEL_INPUT = args.panel_input
     import torch
     w, h = map(int, args.input_size.lower().split('x')); size = (w, h)
     defect = {'EO': 'crack', 'IR': 'hotspot'}[args.modality]
