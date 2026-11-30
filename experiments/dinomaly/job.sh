@@ -11,7 +11,7 @@ export PYTHONUNBUFFERED=1
 date -u
 python -m pip install -q --retries 4 --timeout 60 \
   'timm==0.9.12' opencv-python-headless scikit-learn scikit-image \
-  scipy pandas matplotlib pillow ptflops shapely einops 'tabulate==0.9.0'
+  scipy pandas matplotlib pillow ptflops shapely einops colorama 'tabulate==0.9.0'
 if [ ! -d "$ROOT/upstream/.git" ]; then
   git clone https://github.com/guojiajeremy/Dinomaly.git "$ROOT/upstream"
 fi
