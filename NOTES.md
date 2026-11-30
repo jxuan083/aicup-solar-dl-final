@@ -1,5 +1,21 @@
 # AI CUP 2026 太陽能板瑕疵檢測 — 工作筆記（總覽）
 
+## 2026-11-30 裂痕論文實驗：Dinomaly（進行中）
+
+- 使用者動機：熱點調色後較易觀察，EO 裂痕肉眼也難辨，希望用論文提供不同辨識方法，
+  同時形成期末報告的實作、消融與尺度實驗。主論文為 Dinomaly（CVPR 2025）。
+- 實驗與操作入口：[experiments/dinomaly/README.md](experiments/dinomaly/README.md)。
+  作者碼固定 SHA，正常板訓練，完整模型對照只關閉 bottleneck dropout 的版本。
+- 查核發現：既有 81 個自建群組四折仍跨越官方連拍組。本實驗改用官方 12 組完全隔離，
+  並強制逐影像核對 CSV。不能將自建群組四折描述成官方連拍組完全隔離。
+- RTX 5080 已完成兩臂真 CUDA smoke（只作工程驗收），以及第一折 full 的 500 步 pilot。
+  G04 完整留出：2368 面板、310 crack；native AP 0.8339，85px 0.7316，42px 0.4703。
+  固定 normal-calibration 99% 門檻只抓到 5/310（recall 1.61%，0 FP），顯示排序與
+  門檻跨場景轉移須分開評估；不可宣稱已能可靠部署、贏過現役模型或真實遠景驗證有效。
+- no-noise pilot 尚在跑。H100 `solar-dinomaly-1130` 已排隊：四折 500 步後自動接
+  5000 步作者訓練預算、兩臂及報告圖，1 卡／TTL 6h。結果持久化 `/cache/solar-dinomaly-1130/`。
+- Mac 僅編輯與取回結果；第三方 repo／權重只放雲端、桌機；不動競賽提交檔。
+
 > 這份是「目前狀態」。計畫（目標、架構、階段門檻、時程、風險）在 [`docs/PLAN.md`](docs/PLAN.md)，完整的時間順序紀錄在 [`docs/LOG.md`](docs/LOG.md)，文獻在 [`docs/literature.md`](docs/literature.md)。
 > 最新入口更新：2026-10-20。下方舊紀錄保留歷史；請先讀 [progress.md](progress.md) 與[追分實驗](reports/追分實驗_2026-10-19.md)。
 

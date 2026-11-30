@@ -1684,3 +1684,25 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - 縮小驗證 0.507→0.895 的進步沒有轉移到真實遠景：縮小的近景裂痕 ≠ 真正的遠景裂痕。與 11/29 full3（換出 58 個遠景裂痕，裂痕 0.588→0.527）同方向。
 - 結論：遠景裂痕維持 0.7645 的舊框；所有 fce_* 上傳檔作廢；裂痕板內輸入掃描（目標是遠景）停止排隊，已在跑的 wch/wraw/psoft 讓它跑完。
 - 剩餘 2 次：rgc_hsens_widefuse（面板融合＋灰階熱點平均），再 rgc_hsens_widefuse_psrank（＋偽色熱點重排）。
+
+
+## 2026-11-30 Dinomaly 裂痕論文實驗啟動（Codex）
+
+- 目的：以正常面板特徵重建偵測 crack，提供期末報告的論文移植、noise 消融與尺度診斷。
+- 作者版固定 `1f252be03a918789b19848f0ca37166e7c28dada`，直接用 ViTill、DINOv2reg-B/14、8-layer decoder、StableAdamW、作者 loss/scheduler；詳見 `experiments/dinomaly/README.md`。
+- **切分稽核**：舊 `/data/solar-kfold/kfold.tgz` 四折的官方組交集分別含 G01/G03/G04/G10/G11 等，雖隔離 81 個自建群組，仍未隔離官方連拍組。本實驗建立獨立官方組四折（305/288/226/227 張），不覆寫舊實驗。
+- 另從外層 train 留出約 20% 官方組作 normal-only calibration；預先固定 normal score 99th percentile 門檻，不讀外層 val 選門檻或 checkpoint。
+- 每臂使用同一 normal subset（最多 4096）、calibration（最多 512）、seed 1；full dropout=.2，no_noise dropout=0；500 步 pilot 後將接 5000 步。
+- 已完成 RTX5080 真 CUDA 5-step smoke（兩臂、三尺度、分數與熱圖），不當研究分數。6 個資料協議／UTF-8／官方組隔離測試通過。
+- 已完成第一折 **G04 留出** full 500-step pilot，4096 normal fit、512 normal calibration，val 2368（crack 310、normal 2058）：
+
+| 條件 | AUROC | Average Precision | 固定門檻 recall | 固定門檻 FP |
+|---|---:|---:|---:|---:|
+| 原圖 | 0.97036 | 0.83392 | 5/310 = 1.61% | 0 |
+| 短邊退化到 85px | 0.93714 | 0.73159 | 0 | 0 |
+| 短邊退化到 42px | 0.82791 | 0.47026 | 0 | 0 |
+
+- 初步解讀：此一官方 held-out 組有排序訊號，縮小時 AP 下降；normal-calibration 門檻嚴重漏檢，尚不能部署。500 步未走完作者 hard-mining ramp，且只一折／一種子，不宣稱方法勝負。無像素 GT，熱圖只作定性觀察。
+- no-noise pilot 進行中；H100 `solar-dinomaly-1130` QUEUED（1 GPU、TTL6h、max restarts0），會自動跑官方四折 500 與 5000 步、兩臂、逐折報告圖。
+- 雲端獨立產物 `/cache/solar-dinomaly-1130/`；桌機 `E:\AI\solar-dinomaly-1130`；本機已取回 smoke 圖／JSON 到 `outputs/dinomaly-1130/smoke-official/`，不取回模型權重。
+- 尚未跑相同 GT-crop 協議下的現役 C-RADIO baseline，不能把既有 TIoU/oracle-budget 分數與此處 AP 直接比較。
