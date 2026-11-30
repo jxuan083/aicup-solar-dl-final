@@ -20,6 +20,10 @@ with tarfile.open(ROOT / "transfer.tgz") as archive:
     archive.extractall(ROOT, filter="data")
 if not (ROOT / "env/Scripts/python.exe").exists():
     subprocess.run([sys.executable,"-m","venv","--system-site-packages",str(ROOT/"env")],check=True)
+# A nested venv does not inherit its parent's CUDA packages automatically.
+# An isolated .pth reuses them without modifying the existing vision environment.
+(ROOT / "env/Lib/site-packages/solar_cuda_base.pth").write_text(
+    str(Path(sys.executable).parents[1] / "Lib/site-packages") + "\n")
 python = str(ROOT / "env/Scripts/python.exe")
 subprocess.run([python,"-m","pip","install","--disable-pip-version-check","--retries","3",
                 "--timeout","60","timm==0.9.12","scikit-image","scikit-learn","pandas",
