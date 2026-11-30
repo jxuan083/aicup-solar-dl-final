@@ -17,19 +17,20 @@ if [ ! -d "$ROOT/upstream/.git" ]; then
 fi
 git -C "$ROOT/upstream" checkout --detach 1f252be03a918789b19848f0ca37166e7c28dada
 # Keep the existing project snapshot separate from other ongoing experiments.
-mkdir -p "$ROOT/project" "$ROOT/project/kfold"
+mkdir -p "$ROOT/project"
 tar -xzf /data/solar-kfold/src.tgz -C "$ROOT/project"
-tar -xzf /data/solar-kfold/kfold.tgz -C "$ROOT/project"
 ln -sfn /data/solar-inference-1109/project/9_16_train_set "$ROOT/project/9_16_train_set"
 cd "$ROOT/upstream"
 python -m pip freeze > "$ROOT/environment.txt"
 python "$ROOT/code/run.py" --project "$ROOT/project" --upstream "$ROOT/upstream" \
-  --splits "$ROOT/project/kfold" --out "$ROOT/smoke" --folds 0 --steps 5 \
+  --splits "$ROOT/code/splits" --official-groups "$ROOT/code/train_groups.csv" \
+  --out "$ROOT/smoke-official" --folds 0 --steps 5 \
   --size 224 --batch 4 --max-fit 64 --max-calibration 16 --smoke-eval 8
 echo DINOMALY_SMOKE_DONE
 # A predeclared short-budget four-fold pilot. Author default is 5000 iterations.
 # No outer-fold score is consulted to choose the training duration or a threshold.
 python "$ROOT/code/run.py" --project "$ROOT/project" --upstream "$ROOT/upstream" \
-  --splits "$ROOT/project/kfold" --out "$ROOT/pilot500" --steps 500 \
+  --splits "$ROOT/code/splits" --official-groups "$ROOT/code/train_groups.csv" \
+  --out "$ROOT/pilot500-official" --steps 500 \
   --size 392 --batch 16 --max-fit 4096 --max-calibration 512
 echo DINOMALY_PILOT_DONE

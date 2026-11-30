@@ -11,9 +11,11 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def partitions(split, seed=1):
+def partitions(split, seed=1, official_groups=None):
     """Reserve whole training scenes for normal-only threshold calibration."""
     assignments, groups = split["split"], split["groups"]
+    if official_groups is not None and groups != official_groups:
+        raise ValueError("Fold groups do not match the organizer's complete group mapping")
     if set(assignments) != set(groups):
         raise ValueError("Each image must have exactly one scene assignment")
     if set(assignments.values()) != {"train", "val"}:

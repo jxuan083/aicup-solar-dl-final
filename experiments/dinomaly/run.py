@@ -6,6 +6,7 @@ the pinned author repository, which must live on the remote compute machine.
 This is a transfer experiment, not a reproduction of MVTec benchmark numbers.
 """
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -23,6 +24,7 @@ def arguments():
     p.add_argument("--project", type=Path, required=True)
     p.add_argument("--upstream", type=Path, required=True)
     p.add_argument("--splits", type=Path, required=True)
+    p.add_argument("--official-groups", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--folds", default="0,1,2,3")
     p.add_argument("--arms", default="full,no_noise")
@@ -72,6 +74,8 @@ def main():
     torch.backends.cudnn.allow_tf32 = True
     label_dir = a.project / "9_16_train_set/train/EO/label"
     image_dir = a.project / "9_16_train_set/train/EO/image"
+    with a.official_groups.open(encoding="utf-8-sig", newline="") as stream:
+        official_groups = {r["frame_id"]:r["group"] for r in csv.DictReader(stream)}
     transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize(
         [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
 
@@ -177,16 +181,17 @@ def main():
     for fold in map(int, a.folds.split(",")):
         split_path = a.splits / f"ck_fold{fold}.json"
         split = json.loads(split_path.read_text(encoding="utf-8-sig"))
-        fit_ids, cal_ids, val_ids = partitions(split, a.seed)
+        fit_ids, cal_ids, val_ids = partitions(split, a.seed, official_groups)
         fit = deterministic_limit(records(label_dir, fit_ids, True), a.max_fit, a.seed)
         calibration = deterministic_limit(records(label_dir, cal_ids, True), a.max_calibration, a.seed)
         validation = records(label_dir, val_ids)
         if a.smoke_eval:
             validation = sum([deterministic_limit([r for r in validation if r["label"] == lab],
                                                   a.smoke_eval, a.seed) for lab in (0,1)], [])
-        if min(len(fit),len(calibration)) < 2 or {r["label"] for r in validation} != {0,1}:
-            raise ValueError("Insufficient fit/calibration samples or no positive validation support")
+        if min(len(fit),len(calibration)) < 2 or not validation:
+            raise ValueError("Insufficient fit/calibration/validation samples")
         protocol = {"upstream_sha": upstream_sha, "split_sha256":digest(split_path),
+            "official_groups_sha256":digest(a.official_groups),
             "runner_sha256":digest(__file__), "protocol_sha256":digest(Path(__file__).with_name("protocol.py")),
             "fold":fold,"seed":a.seed,"steps":a.steps,"size":a.size,"batch":a.batch,
             "fit_images":fit_ids,"calibration_images":cal_ids,"validation_images":val_ids,
@@ -255,9 +260,13 @@ def main():
                 scores=evaluate(model,validation,out,condition,target)
                 labels=np.array([r["label"] for r in validation])
                 precision,recall,f1,_=precision_recall_fscore_support(labels,scores>threshold,average="binary",zero_division=0)
-                metrics["conditions"][condition]={"auroc":float(roc_auc_score(labels,scores)),
-                    "average_precision":float(average_precision_score(labels,scores)),
+                binary_support = len(set(labels.tolist())) == 2
+                metrics["conditions"][condition]={"auroc":float(roc_auc_score(labels,scores)) if binary_support else None,
+                    "average_precision":float(average_precision_score(labels,scores)) if binary_support else None,
                     "precision":float(precision),"recall":float(recall),"f1":float(f1),
+                    "false_positives":int(((scores>threshold)&(labels==0)).sum()),
+                    "false_positive_rate":float((scores[labels==0]>threshold).mean()) if (labels==0).any() else None,
+                    "ranking_metrics_defined":binary_support,
                     "positives":int(labels.sum()),"samples":len(labels)}
             metrics["total_seconds"]=time.time()-start
             write_json(out/"metrics.json",metrics)

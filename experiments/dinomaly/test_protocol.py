@@ -26,6 +26,12 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"leakage"):
             partitions(split)
 
+    def test_embedding_group_mapping_cannot_replace_official_groups(self):
+        split=self.split()
+        official={k:"organizer_"+v for k,v in split["groups"].items()}
+        with self.assertRaisesRegex(ValueError,"organizer"):
+            partitions(split, official_groups=official)
+
     def test_normal_fit_excludes_cracks_and_preserves_annotation_indices(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)

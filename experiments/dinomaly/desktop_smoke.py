@@ -35,7 +35,8 @@ if not (ROOT / "upstream/.git").exists():
 subprocess.run(["git","-C",str(ROOT/"upstream"),"checkout","--detach",SHA],check=True)
 os.chdir(ROOT / "upstream")
 subprocess.run([python,str(ROOT/"code/run.py"),"--project",str(PROJECT),
-    "--upstream",str(ROOT/"upstream"),"--splits",str(ROOT/"kfold"),
-    "--out",str(ROOT/"smoke"),"--folds","0","--steps","5","--size","224",
+    "--upstream",str(ROOT/"upstream"),"--splits",str(ROOT/"code/splits"),
+    "--official-groups",str(ROOT/"code/train_groups.csv"),
+    "--out",str(ROOT/"smoke-official"),"--folds","0","--steps","5","--size","224",
     "--batch","4","--max-fit","64","--max-calibration","16","--smoke-eval","8"],check=True)
 print("DESKTOP_DINOMALY_SMOKE_DONE",flush=True)
