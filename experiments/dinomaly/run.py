@@ -104,9 +104,10 @@ def main():
             return transform(Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))), i
 
     def loader(items, training=False, target=0):
+        workers = 0 if sys.platform == "win32" else 4
         return DataLoader(Panels(items, target), batch_size=min(a.batch, len(items)),
-                          shuffle=training, num_workers=4, pin_memory=True,
-                          drop_last=training, persistent_workers=True,
+                          shuffle=training, num_workers=workers, pin_memory=True,
+                          drop_last=training, persistent_workers=bool(workers),
                           generator=torch.Generator().manual_seed(a.seed))
 
     def build(arm):
