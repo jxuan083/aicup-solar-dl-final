@@ -44,6 +44,15 @@ def crop_of(image, points, size, gray=False):
     return out
 
 
+def panel_stretch(crop):
+    """Per-panel full contrast stretch (CHW uint8): lightness spread over 0-255 within this panel
+    only, so a few white specks on an otherwise uniform panel use the whole range."""
+    lum = (0.299 * crop[0] + 0.587 * crop[1] + 0.114 * crop[2]).astype(np.float32)
+    lo, hi = np.percentile(lum, [1.0, 99.9])
+    out = np.clip((lum - lo) / max(hi - lo, 1.0) * 255.0, 0, 255).astype(np.uint8)
+    return np.repeat(out[None], 3, axis=0)
+
+
 WIDE_PANEL_PX = 85  # median short side of a test EO panel in wide frames (>30 panels)
 
 
@@ -83,12 +92,13 @@ def collect(objects_by_image, image_dir, size, want, gray=False, contrast=False,
             # Per-frame stretch (INFERNO undone first): makes a mid-range stripe as visible
             # as a close-up hot block and puts every camera distance on one scale.
             img = normalise(img)
-        if texture:
+        if texture == 1:
             # EO counterpart: CLAHE + high-pass so small white crack marks survive the crop.
             img = enhance(img)
         for i, o in enumerate(objects_by_image[f]):
             if want is None or o['label'] in want:
-                crops.append(crop_of(img, np.asarray(o['points'], np.float32), size, gray))
+                c = crop_of(img, np.asarray(o['points'], np.float32), size, gray)
+                crops.append(panel_stretch(c) if texture == 2 else c)
                 keys.append((f, i, o))
     return crops, keys
 
@@ -239,7 +249,7 @@ def main():
     ap.add_argument('--also-far-val', type=int, default=0,
                     help='1 = additionally score the val candidates on far-degraded frames (applied/scores_far.npz)')
     ap.add_argument('--eo-texture', type=int, default=0,
-                    help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py)')
+                    help='1 = CLAHE + unsharp texture enhancement of EO frames (src/eo_texture.py); 2 = per-panel full contrast stretch')
     ap.add_argument('--ir-contrast', type=int, default=0,
                     help='1 = per-frame contrast stretch (INFERNO inverted first); 2 = distance-aware: gamma-2 stretch on close/mid frames, wide frames raw')
     ap.add_argument('--gray', type=int, default=0,
