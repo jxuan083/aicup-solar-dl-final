@@ -1,0 +1,64 @@
+# 裂痕研究：Dinomaly 移植與 noisy bottleneck 消融
+
+日期：2026-11-30。目的：期末報告的論文實驗；目前不產生或改動競賽提交檔。
+
+## 問題與假說
+
+部分熱點經影像調色後容易觀察；EO 裂痕訊號則微弱，肉眼也難以辨認。
+研究問題是：只用正常面板學習特徵重建，是否能辨識標成 `crack` 的面板？
+異常分數也可能受反光、髒污、格線、場景差異影響，因此不能預先宣稱它能辨認裂縫。
+
+主論文：Jia Guo et al., **Dinomaly: The Less Is More Philosophy in Multi-Class
+Unsupervised Anomaly Detection**, CVPR 2025, pp. 20405–20415。
+
+- 論文：https://openaccess.thecvf.com/content/CVPR2025/html/Guo_Dinomaly_The_Less_Is_More_Philosophy_in_Multi-Class_Unsupervised_Anomaly_CVPR_2025_paper.html
+- 作者程式：https://github.com/guojiajeremy/Dinomaly
+- 固定版本：`1f252be03a918789b19848f0ca37166e7c28dada`（Apache-2.0，保留雲端原始 repo 授權）
+
+直接匯入作者的 ViTill、DINOv2-registers Base/14 encoder、8 層 linear-attention
+decoder、bMlp、StableAdamW、hard-mining cosine loss、scheduler 與 anomaly map 函數。
+不是只用相近架構重新命名，也不宣稱重現原論文 MVTec 分數。
+
+## 固定實驗協議
+
+1. 沿用現有 `ck_fold0..3.json` 的場景四折；先檢查外層場景完全不重疊。
+2. 外層 train 的 20% 場景另留作 calibration。只取其正常面板，預先固定以
+   異常分數第 99 百分位作門檻。外層 val 不選門檻、訓練長度或 checkpoint。
+3. 剩餘 train 場景只以 `solar_panel` GT 裁圖訓練，`crack` 不參與 fitting。
+4. 用外層 val 全部正常／裂痕 GT 面板裁圖評估，先隔離辨識能力與定位誤差。
+   annotation index 跟著物件保存，不以刪框後的列號對回舊分數。
+5. `full`：bottleneck dropout=0.2；`no_noise`：只將這個 dropout 改為 0。
+   相同 seed、訓練資料、decoder、優化器與 batch 順序。
+6. 同一驗證集分別測原圖、原生面板短邊退化至 85px／42px。退化先在原圖
+   尺度完成，再送模型；此為合成尺度診斷，不能當作真實遠景 crack 的驗證。
+7. 報 AUROC、Average Precision、固定 calibration 門檻下 P/R/F1；保存逐物件分數、
+   資料 manifest、SHA256、訓練曲線與影像／異常熱圖。沒有裂縫像素 GT，不報 pixel IoU。
+
+## 與作者設定的差異
+
+- 資料改為本賽 EO 面板裁圖，從 multi-class benchmark 改為 panel-level normal/crack。
+- 保留完整面板，resize 到 392²，不採用作者 448→392 中央裁切，以免刪掉邊緣訊號。
+- 初輪固定 **500 iterations**、batch 16、每折最多 4096 正常 fit panels，
+  calibration 最多 512 panels；這是 **short-budget pilot**，作者範例為 5000 iterations。
+  loss 的 hard-mining ramp 也會因短訓練而未走完，不將 pilot 輸贏解讀成方法的最終效果。
+- CUDA smoke 為 5 iterations、224²、batch 4、64 fit／16 calibration／每類最多 8 val panels。
+  它只驗證工程鏈路，分數不作研究結論。
+- 訓練門檻只使用 normal calibration；原程式 benchmark 的最佳 F1 並非此處的部署門檻。
+
+## 執行與產物
+
+Mac 僅生成／檢查程式與傳送 metadata，不下載第三方模型 repo／權重，不跑競賽推論。
+
+- H100 job：`solar-dinomaly-1130`，1 GPU，TTL 3h，max restarts 0。
+- 雲端獨立目錄：`/cache/solar-dinomaly-1130/`；原資料只讀取。
+- Windows smoke：`E:\AI\solar-dinomaly-1130`，獨立環境沿用既有 CUDA 套件。
+- `pilot500/fold{0..3}/{full,no_noise}/metrics.json`：各折各臂結果。
+- 同目錄 `protocol.json`、`training.jsonl`、`*_scores.npz`、`*_examples.json`、`*.jpg`。
+- `summary.json` 會在每個完整 arm 完成後更新；`DONE.json` 才表示整輪完成。
+- 不使用競賽 test，不自動上傳平台，不覆寫現役 submission／模型。
+
+檢查：`python3 -m unittest discover -s experiments/dinomaly -p 'test_*.py'`。
+
+下一階段：pilot 工程驗收後，補足作者訓練預算、多種子，以及同一 GT-crop
+協議下的監督式 C-RADIO baseline。比較時揭露監督式模型使用正例標籤、
+Dinomaly 只使用正常資料；不得將訓練訊息量不同的比較解讀成純架構勝負。
