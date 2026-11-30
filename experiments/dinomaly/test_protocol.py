@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from protocol import deterministic_limit, partitions, records
+from make_splits import generate
 
 
 class ProtocolTests(unittest.TestCase):
@@ -35,9 +36,10 @@ class ProtocolTests(unittest.TestCase):
     def test_normal_fit_excludes_cracks_and_preserves_annotation_indices(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)
-            (p/"i0.json").write_text(json.dumps({"shapes":[
+            (p/"i0.json").write_text("\ufeff" + json.dumps({"shapes":[
                 {"label":"crack","points":[[0,0],[1,0],[1,1]]},
-                {"label":"solar_panel","points":[[2,2],[3,2],[3,3]]}]}))
+                {"label":"solar_panel","reason":"正常面板", "points":[[2,2],[3,2],[3,3]]}]},
+                ensure_ascii=False), encoding="utf-8")
             normal=records(p,["i0"],normals_only=True)
             self.assertEqual(len(normal),1)
             self.assertEqual(normal[0]["label"],0)
@@ -47,6 +49,23 @@ class ProtocolTests(unittest.TestCase):
     def test_normal_subsample_does_not_depend_on_input_order(self):
         rows=[{"file_id":f"i{i}","object_index":0} for i in range(20)]
         self.assertEqual(deterministic_limit(rows,5,1),deterministic_limit(rows[::-1],5,1))
+
+    def test_generated_folds_cover_each_image_once_without_group_leakage(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);csv=p/"groups.csv"
+            csv.write_text("frame_id,group\n"+"".join(
+                f"i{g}_{i},g{g}\n" for g,n in enumerate((4,3,2,2,1)) for i in range(n)))
+            generate(csv,p/"folds")
+            val_ids=[]
+            for k in range(4):
+                fold=json.loads((p/f"folds/ck_fold{k}.json").read_text())
+                groups=fold["groups"]
+                train={groups[i] for i,v in fold["split"].items() if v=="train"}
+                val={groups[i] for i,v in fold["split"].items() if v=="val"}
+                self.assertFalse(train&val)
+                val_ids.extend(i for i,v in fold["split"].items() if v=="val")
+            self.assertEqual(len(val_ids),12)
+            self.assertEqual(len(set(val_ids)),12)
 
 
 if __name__=="__main__":

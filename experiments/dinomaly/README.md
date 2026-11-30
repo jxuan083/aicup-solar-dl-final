@@ -21,7 +21,10 @@ decoder、bMlp、StableAdamW、hard-mining cosine loss、scheduler 與 anomaly m
 
 ## 固定實驗協議
 
-1. 沿用現有 `ck_fold0..3.json` 的場景四折；先檢查外層場景完全不重疊。
+1. 使用本目錄 `splits/ck_fold0..3.json`：依官方 12 個連拍組，以影像數平衡分為四折，
+   不使用瑕疵標籤分折。每次執行都逐影像比對官方 CSV，拒絕自建群組替換。
+   舊的 `/data/solar-kfold/kfold.tgz` 四折只隔離 81 個自建群組，仍跨越官方組，
+   不作本研究的泛化驗證。新四折影像數為 305／288／226／227。
 2. 外層 train 的 20% 場景另留作 calibration。只取其正常面板，預先固定以
    異常分數第 99 百分位作門檻。外層 val 不選門檻、訓練長度或 checkpoint。
 3. 剩餘 train 場景只以 `solar_panel` GT 裁圖訓練，`crack` 不參與 fitting。
@@ -33,6 +36,8 @@ decoder、bMlp、StableAdamW、hard-mining cosine loss、scheduler 與 anomaly m
    尺度完成，再送模型；此為合成尺度診斷，不能當作真實遠景 crack 的驗證。
 7. 報 AUROC、Average Precision、固定 calibration 門檻下 P/R/F1；保存逐物件分數、
    資料 manifest、SHA256、訓練曲線與影像／異常熱圖。沒有裂縫像素 GT，不報 pixel IoU。
+   無正例的折照樣保留，報誤報數與正常板誤報率；AUROC/AP 記為 undefined，
+   不假造 0／1，也不把這折從誤報統計中刪除。
 
 ## 與作者設定的差異
 
@@ -52,7 +57,7 @@ Mac 僅生成／檢查程式與傳送 metadata，不下載第三方模型 repo�
 - H100 job：`solar-dinomaly-1130`，1 GPU，TTL 3h，max restarts 0。
 - 雲端獨立目錄：`/cache/solar-dinomaly-1130/`；原資料只讀取。
 - Windows smoke：`E:\AI\solar-dinomaly-1130`，獨立環境沿用既有 CUDA 套件。
-- `pilot500/fold{0..3}/{full,no_noise}/metrics.json`：各折各臂結果。
+- `pilot500-official/fold{0..3}/{full,no_noise}/metrics.json`：各折各臂結果。
 - 同目錄 `protocol.json`、`training.jsonl`、`*_scores.npz`、`*_examples.json`、`*.jpg`。
 - `summary.json` 會在每個完整 arm 完成後更新；`DONE.json` 才表示整輪完成。
 - 不使用競賽 test，不自動上傳平台，不覆寫現役 submission／模型。
