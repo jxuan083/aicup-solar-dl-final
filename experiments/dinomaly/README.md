@@ -69,3 +69,19 @@ Mac 僅生成／檢查程式與傳送 metadata，不下載第三方模型 repo�
 下一階段：兩種訓練預算完成後，補多種子，以及同一 GT-crop
 協議下的監督式 C-RADIO baseline。比較時揭露監督式模型使用正例標籤、
 Dinomaly 只使用正常資料；不得將訓練訊息量不同的比較解讀成純架構勝負。
+
+## 已完成初測（2026-11-30）
+
+RTX5080、seed1、500 steps、官方 G04 留出（2368 panels，其中 310 crack），兩臂資料及程式 hash 已核對。
+
+| 方法 | Native AP | 85px AP | 42px AP | Native 固定門檻 TP / FP |
+|---|---:|---:|---:|---:|
+| full | 0.83392 | 0.73159 | 0.47026 | 5 / 0 |
+| no_noise | 0.83457 | 0.75322 | 0.44669 | 19 / 0 |
+
+這是一折短預算結果：有排序訊號、縮小時 AP 下降；noise 未見一致優勢。
+正常資料校準的門檻漏掉大部分裂痕，不能直接部署，也尚未與同協議監督模型比較。
+不是測試集／Public 成績，不是真實遠景的量測。
+
+結果：[first_fold_pilot.json](../../artifacts/experiments/dinomaly-1130/first_fold_pilot.json)
+與 [報告圖](../../artifacts/experiments/dinomaly-1130/fold0_report.png)。

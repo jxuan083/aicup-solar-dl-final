@@ -12,7 +12,10 @@
   G04 完整留出：2368 面板、310 crack；native AP 0.8339，85px 0.7316，42px 0.4703。
   固定 normal-calibration 99% 門檻只抓到 5/310（recall 1.61%，0 FP），顯示排序與
   門檻跨場景轉移須分開評估；不可宣稱已能可靠部署、贏過現役模型或真實遠景驗證有效。
-- no-noise pilot 尚在跑。H100 `solar-dinomaly-1130` 已排隊：四折 500 步後自動接
+- 第一折兩臂 pilot 已完成：no-noise native AP 0.8346、85px 0.7532、42px 0.4467，
+  native 固定門檻抓到 19/310、0 FP。單一種子短訓練未見 noise 的一致優勢。
+  結果與報告圖在 `artifacts/experiments/dinomaly-1130/`。
+- H100 `solar-dinomaly-1130` 已排隊：四折 500 步後自動接
   5000 步作者訓練預算、兩臂及報告圖，1 卡／TTL 6h。結果持久化 `/cache/solar-dinomaly-1130/`。
 - Mac 僅編輯與取回結果；第三方 repo／權重只放雲端、桌機；不動競賽提交檔。
 

@@ -1706,3 +1706,17 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - no-noise pilot 進行中；H100 `solar-dinomaly-1130` QUEUED（1 GPU、TTL6h、max restarts0），會自動跑官方四折 500 與 5000 步、兩臂、逐折報告圖。
 - 雲端獨立產物 `/cache/solar-dinomaly-1130/`；桌機 `E:\AI\solar-dinomaly-1130`；本機已取回 smoke 圖／JSON 到 `outputs/dinomaly-1130/smoke-official/`，不取回模型權重。
 - 尚未跑相同 GT-crop 協議下的現役 C-RADIO baseline，不能把既有 TIoU/oracle-budget 分數與此處 AP 直接比較。
+
+### Dinomaly 第一折 pilot 與消融完成（2026-11-30）
+
+| 方法（500步，seed1，官方G04留出） | Native AP | 85px AP | 42px AP | Native TP / FP |
+|---|---:|---:|---:|---:|
+| full | 0.83392 | 0.73159 | 0.47026 | 5 / 0 |
+| no_noise（只將 bottleneck dropout 設為0） | 0.83457 | 0.75322 | 0.44669 | 19 / 0 |
+
+- 兩臂 source／protocol／split／validation manifest SHA256 完全相同（arm 參數除外），run.py/protocol.py hash 與 repo 一致。
+- Native AP 幾乎相同；兩種縮小尺度各有高低，短預算／單折／單種子不能判定 noisy bottleneck 有效或無效。
+- 固定 normal-calibration 門檻 recall 只有1.61%／6.13%，即使排序有訊號仍漏檢嚴重。未使用外層 val 調整門檻。
+- 雙臂模型、原圖與熱圖、逐物件分數、training log 均完成，完整產物在桌機與本機 `outputs/dinomaly-1130/pilot500-official/`（不取回模型權重）。
+- 版本化結果：`artifacts/experiments/dinomaly-1130/first_fold_pilot.json`、`fold0_report.png`；圖已視覺檢查。
+- H100 job 會先跑四折500步，再自動跑四折5000步（同 normal subset/calibration，兩臂）、逐折輸出圖。此處只宣告桌機第一折完成，不把 QUEUED 當成已完成訓練。
