@@ -168,7 +168,9 @@ if report_path.exists():
     completed=report.get('complete') is True
 if completed:
     for paragraph in doc.paragraphs:
-        if paragraph.text=='目前能回答的問題與後續實驗':
+        if paragraph.text.startswith('期末報告圖文稿'):
+            paragraph.text='期末報告完整實驗版　潘振軒　112306034　2026 年 12 月 1 日'
+        elif paragraph.text=='目前能回答的問題與後續實驗':
             paragraph.text='初測時的結論與後續計畫'
         elif paragraph.text.startswith('目前可以回答：'):
             paragraph.text=paragraph.text.replace('目前可以回答：','初測時可以回答：').replace('現階段不適合','初測階段不適合')
