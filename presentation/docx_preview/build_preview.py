@@ -160,6 +160,15 @@ if report_path.exists():
     report=json.loads(report_path.read_text())
     completed=report.get('complete') is True
 if completed:
+    for paragraph in doc.paragraphs:
+        if paragraph.text=='目前能回答的問題與後續實驗':
+            paragraph.text='初測時的結論與後續計畫'
+        elif paragraph.text.startswith('目前可以回答：'):
+            paragraph.text=paragraph.text.replace('目前可以回答：','初測時可以回答：').replace('現階段不適合','初測階段不適合')
+        elif paragraph.text.startswith('接下來完成官方群組四折'):
+            paragraph.text=paragraph.text.replace('接下來完成','初測後規劃完成',1)
+        elif paragraph.text.startswith('[3] 本專案初測紀錄'):
+            paragraph.text=paragraph.text.replace('四折與 5,000 步結果尚未完成，不列為已驗證結果。','初測當時四折與 5,000 步尚未完成；完整結果另列於後文。')
     page('四折完整實驗與初測的差異')
     p('以下為 2026 年 12 月 1 日完成的 H100 實驗，四折、兩種瓶頸設定、500 與 5,000 步均完整執行。前面的桌機第一折數字保留作研究過程紀錄；正式比較訓練長度時，使用這一輪 H100 的配對結果，避免把 GPU 與軟體環境差異混入比較。')
     p('這裡的 macro AP 是各個有裂痕正例的驗證折 AP 的平均。沒有正例的 fold 2 不計算 AP，但正常面板誤報仍納入統計。不同折是不同模型，不能直接把原始異常分數混在一起計算 AP。')
