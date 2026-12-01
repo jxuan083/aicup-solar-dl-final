@@ -170,6 +170,12 @@ if completed:
     for paragraph in doc.paragraphs:
         if paragraph.text.startswith('期末報告圖文稿'):
             paragraph.text='期末報告完整實驗版　潘振軒　112306034　2026 年 12 月 1 日'
+        elif paragraph.text=='雜訊消融檢查的是特定機制':
+            paragraph.text='初測中的雜訊消融'
+        elif paragraph.text.startswith('目前數字沒有顯示 full'):
+            paragraph.text=paragraph.text.replace('目前數字','初測數字',1).replace('接著要完成','當時規劃完成')
+        elif paragraph.text.startswith('本輪只訓練 500 步'):
+            paragraph.text=paragraph.text.replace('本輪只訓練','初測只訓練',1)
         elif paragraph.text=='目前能回答的問題與後續實驗':
             paragraph.text='初測時的結論與後續計畫'
         elif paragraph.text.startswith('目前可以回答：'):
