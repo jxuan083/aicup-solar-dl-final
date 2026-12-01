@@ -67,7 +67,7 @@ def table(headers,rows):
             if n==0:
                 shade=OxmlElement('w:shd'); shade.set(qn('w:fill'),'E8EEF3'); pr.append(shade)
             for q in c.paragraphs:
-                q.paragraph_format.space_before=Pt(5); q.paragraph_format.space_after=Pt(5)
+                q.paragraph_format.space_before=Pt(3); q.paragraph_format.space_after=Pt(3)
                 for r in q.runs: r.font.size=Pt(10)
     p('')
 
