@@ -16,6 +16,7 @@ if [ ! -d "$ROOT/upstream/.git" ]; then
   git clone https://github.com/guojiajeremy/Dinomaly.git "$ROOT/upstream"
 fi
 git -C "$ROOT/upstream" checkout --detach 1f252be03a918789b19848f0ca37166e7c28dada
+python "$ROOT/code/prepare_weights.py" --upstream "$ROOT/upstream"
 # Keep the existing project snapshot separate from other ongoing experiments.
 mkdir -p "$ROOT/project"
 tar -xzf /data/solar-kfold/src.tgz -C "$ROOT/project"
