@@ -227,7 +227,7 @@ if completed:
         large=next(x for x in report['aggregates'] if x['steps']==5000 and x['arm']==arm and x['condition']=='native')
         p(f"{arm} 在原圖條件下，500 步的 macro AP 為 {small['macro_ap_positive_folds']:.4f}，5,000 步為 {large['macro_ap_positive_folds']:.4f}。較長訓練後，固定門檻共抓到 {large['true_positives']}／{large['positives']} 片裂痕，正常面板誤報 {large['false_positives']}／{large['normals']} 片。")
     p('在本輪單一種子的 5,000 步實驗中，full 在三種解析度的 macro AP 均高於 no_noise；500 步原圖條件則相反。因此，短預算的消融不能直接否定作者的雜訊設計。兩組在解析度降低時仍明顯退步，顯示輸入訊號品質是本題的重要限制。')
-    p('排序與固定門檻判定呈現不同取捨：macro AP 較高，不保證目前門檻下的召回率或誤報較好。正常校準資料的第 99 百分位，也不保證新場景的正常誤報率只有 1%。若要用於巡檢告警，還需要在訓練側設計校準方式，再用未參與調整的場景驗證。')
+    p('full 的 macro AP 較高，但在這個固定門檻下，no_noise 的召回率較高、正常誤報也較少。兩種評估衡量的問題不同，不能只憑 AP 選擇告警模型。正常校準資料的第 99 百分位，也不保證新場景的正常誤報率只有 1%。若要用於巡檢告警，還需要在訓練側設計校準方式，再用未參與調整的場景驗證。')
     p('目前證據限於這個太陽能板資料集、官方群組切分與單一種子。方法沒有使用 crack 作特徵重建訓練，但評估仍依賴資料集的整片 crack 標註；沒有證明模型找到了物理裂縫，也還沒有同協議的監督式模型比較。因此不把論文移植結果寫成競賽成績提升。')
     p('本輪結果已由獨立匯出程序重新核算逐片 AP、AUROC、門檻與誤報。完整數字與來源在 outputs/dinomaly-1201/verified-1201-report.json；各折保留資料協議、訓練曲線、逐片分數與實際輸出圖片，方便報告時追溯。')
 
