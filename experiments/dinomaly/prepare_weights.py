@@ -4,6 +4,9 @@ import hashlib
 import os
 from pathlib import Path
 import subprocess
+import shutil
+import time
+import urllib.request
 
 FILENAME = 'dinov2_vitb14_reg4_pretrain.pth'
 SHA256 = '73182a088cf94833c94b1666d1c99e02fe87e2007bff57b564fb6206e25dba71'
@@ -25,9 +28,20 @@ def prepare(upstream):
         return target
     partial = target.with_suffix('.download')
     # Curl handles transient TLS/network failures; never disable certificate checking.
-    subprocess.run(['curl', '--fail', '--location', '--http1.1', '--retry', '6',
+    if shutil.which('curl'):
+        subprocess.run(['curl', '--fail', '--location', '--http1.1', '--retry', '6',
                     '--retry-all-errors', '--retry-delay', '5', '--connect-timeout', '20',
                     '--max-time', '600', '--output', str(partial), URL], check=True)
+    else:
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(URL, timeout=60) as response, partial.open('wb') as stream:
+                    shutil.copyfileobj(response, stream, length=1024*1024)
+                break
+            except (OSError, TimeoutError):
+                if attempt == 5:
+                    raise
+                time.sleep(5)
     if not valid(partial):
         raise RuntimeError('Encoder checksum mismatch; incomplete download is not a usable cache')
     os.replace(partial, target)
