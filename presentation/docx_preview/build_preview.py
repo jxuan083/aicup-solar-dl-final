@@ -153,5 +153,62 @@ p('[1] Guo et al. Dinomaly: The Less Is More Philosophy in Multi-Class Unsupervi
 p('[2] 作者程式庫 https://github.com/guojiajeremy/Dinomaly 。實驗固定版本 1f252be03a918789b19848f0ca37166e7c28dada；模型元件與評估方式以該版本為準。')
 p('[3] 本專案初測紀錄 artifacts/experiments/dinomaly-1130/first_fold_pilot.json 與 outputs/dinomaly-1130/pilot500-official。2026 年 11 月 30 日完成，RTX 5080，一折、seed 1、500 steps。四折與 5,000 步結果尚未完成，不列為已驗證結果。')
 p('圖 1 至 6 與圖 8 使用專案既有案例圖，僅裁切排版；圖 7 與圖 10 至 18 為實際驗證輸入及 Dinomaly 輸出；圖 9 為同輪結果統計。案例圖不是用生成式影像製作。模型案例沿用既有依標註順序輸出的樣本，並非全體樣本的代表性抽樣。')
-path=OUT/'太陽能板裂痕研究_期末報告圖文稿.docx'
+# Append the completed four-fold study only after independent remote audit succeeds.
+report_path=ROOT/'outputs/dinomaly-1201/verified-1201-report.json'
+completed=False
+if report_path.exists():
+    report=json.loads(report_path.read_text())
+    completed=report.get('complete') is True
+if completed:
+    page('四折完整實驗與初測的差異')
+    p('以下為 2026 年 12 月 1 日完成的 H100 實驗，四折、兩種瓶頸設定、500 與 5,000 步均完整執行。前面的桌機第一折數字保留作研究過程紀錄；正式比較訓練長度時，使用這一輪 H100 的配對結果，避免把 GPU 與軟體環境差異混入比較。')
+    p('這裡的 macro AP 是各個有裂痕正例的驗證折 AP 的平均。沒有正例的 fold 2 不計算 AP，但正常面板誤報仍納入統計。不同折是不同模型，不能直接把原始異常分數混在一起計算 AP。')
+    lines=[]
+    for x in report['aggregates']:
+        lines.append([str(x['steps']),x['arm'],{'native':'原圖','short_side85':'85 px','short_side42':'42 px'}[x['condition']],f"{x['macro_ap_positive_folds']:.4f}",f"{x['recall']:.1%}",str(x['false_positives'])])
+    table(['步數','設定','解析度','Macro AP','召回率','誤報數'],lines)
+    p('召回率與誤報數使用每折獨立的正常資料校準門檻，再加總判定結果。AP 衡量排序，門檻指標衡量實際二元判定，兩者應分開解讀。每種設定的驗證面板皆為同一批，合計包含 352 片 crack。')
+
+    page('不同場景的裂痕辨識差異')
+    lines=[]
+    for x in report['rows']:
+        if x['steps']!=5000 or x['condition']!='native':continue
+        ap='不適用' if x['average_precision'] is None else f"{x['average_precision']:.4f}"
+        lines.append([str(x['fold']),x['arm'],str(x['positives']),str(x['samples']-x['positives']),ap,str(x['true_positives']),str(x['false_positives'])])
+    table(['折','設定','裂痕','正常','AP','抓到裂痕','正常誤報'],lines)
+    p('這張表比單一平均值更重要。裂痕數量高度不均，fold 0 有 310 片，fold 1 有 34 片，fold 3 有 8 片；整體召回率容易被 fold 0 主導。若某一折表現不好，即使平均數看起來可接受，也不能宣稱已適用於所有場景。')
+    xfull=next(x for x in report['aggregates'] if x['steps']==5000 and x['arm']=='full' and x['condition']=='native')
+    xnone=next(x for x in report['aggregates'] if x['steps']==5000 and x['arm']=='no_noise' and x['condition']=='native')
+    p(f"5,000 步原圖條件下，full 的 macro AP 為 {xfull['macro_ap_positive_folds']:.4f}，no_noise 為 {xnone['macro_ap_positive_folds']:.4f}。這是單一種子的配對消融結果，尚沒有多種子誤差範圍；是否穩定仍需後續驗證。")
+    p('無正例的 fold 2 提供另一個重要問題：模型面對整批正常面板時，是否仍會大量告警？它不提供裂痕召回率證據，但不能因此略過誤報。')
+
+    figure_num=19
+    for fold in (0,1):
+        page(f'完整訓練後的第 {fold} 折案例')
+        worker='a' if fold in (0,2) else 'b'
+        folder=ROOT/f'outputs/dinomaly-1201/verified-1201-{worker}/full5000-official/fold{fold}/full'
+        examples=json.loads((folder/'native_examples.json').read_text())
+        threshold=next(x['threshold'] for x in report['rows'] if x['steps']==5000 and x['fold']==fold and x['arm']=='full' and x['condition']=='native')
+        selected=[]
+        for label in (1,0):
+            selected.extend([x for x in examples if x['label']==label][:2])
+        p(f'這頁使用 full 設定，5,000 步。固定門檻為 {threshold:.4f}；每類沿用既有輸出順序取前兩張，不以熱圖是否漂亮選樣。GT 指資料集整片面板標籤。')
+        for x in selected:
+            predicted=x['score']>threshold
+            truth='crack' if x['label'] else '正常'
+            result=('抓到裂痕' if predicted else '漏檢') if x['label'] else ('誤報' if predicted else '正確判正常')
+            img(folder/f"{x['id']}.jpg",f"圖 {figure_num}　{x['id'].removeprefix('native_')}，GT {truth}，分數 {x['score']:.4f}，結果為{result}。左輸入，右異常圖。",1.35)
+            figure_num+=1
+        p('不同圖的熱圖各自正規化顏色；以上分數與固定門檻才決定分類結果。沒有裂縫像素答案，不能把紅色區域當成已驗證的裂縫位置。')
+
+    page('完整實驗後的研究結論')
+    for arm in ('full','no_noise'):
+        small=next(x for x in report['aggregates'] if x['steps']==500 and x['arm']==arm and x['condition']=='native')
+        large=next(x for x in report['aggregates'] if x['steps']==5000 and x['arm']==arm and x['condition']=='native')
+        p(f"{arm} 在原圖條件下，500 步的 macro AP 為 {small['macro_ap_positive_folds']:.4f}，5,000 步為 {large['macro_ap_positive_folds']:.4f}。較長訓練後，固定門檻共抓到 {large['true_positives']}／{large['positives']} 片裂痕，正常面板誤報 {large['false_positives']}／{large['normals']} 片。")
+    p('這項研究的價值，在於把「肉眼難以描述裂痕」轉成可以逐步驗證的問題：正常資料是否提供辨識訊號、瓶頸雜訊是否改變效果、解析度降低時能力是否下降，以及正常資料校準的門檻是否能跨場景使用。')
+    p('目前證據限於這個太陽能板資料集、官方群組切分與單一種子。方法沒有使用 crack 作特徵重建訓練，但評估仍依賴資料集的整片 crack 標註；沒有證明模型找到了物理裂縫，也還沒有同協議的監督式模型比較。因此不把論文移植結果寫成競賽成績提升。')
+    p('本輪結果已由獨立匯出程序重新核算逐片 AP、AUROC、門檻與誤報。完整數字與來源在 outputs/dinomaly-1201/verified-1201-report.json；各折保留資料協議、訓練曲線、逐片分數與實際輸出圖片，方便報告時追溯。')
+
+path=OUT/('太陽能板裂痕研究_期末報告完整版.docx' if completed else '太陽能板裂痕研究_期末報告圖文稿.docx')
 doc.save(path); print(path)
