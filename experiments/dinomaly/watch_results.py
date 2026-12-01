@@ -10,18 +10,18 @@ import zipfile
 JOBS=['solar-dinomaly-1201-a','solar-dinomaly-1201-b']
 
 
-def command(args, timeout=120):
+def command(args, timeout=120, include_stderr=False):
     result=subprocess.run(['zb',*args],capture_output=True,text=True,timeout=timeout)
     if result.returncode:
         raise RuntimeError(result.stderr[-3000:] or result.stdout[-3000:])
-    return result.stdout
+    return result.stdout + (result.stderr if include_stderr else "")
 
 
 def collect(out):
     helper=None
     try:
         response=command(['volume','inspect','qwen38-model-cache','/solar-dinomaly-1130',
-                          '--keep','--ttl','30m','--timeout','60s'],timeout=180)
+                          '--keep','--ttl','30m','--timeout','60s'],timeout=180,include_stderr=True)
         match=re.search(r'(vol-inspect-[\w-]+)',response)
         if not match:raise RuntimeError('Cannot identify result-recovery helper')
         helper=match.group(1)
