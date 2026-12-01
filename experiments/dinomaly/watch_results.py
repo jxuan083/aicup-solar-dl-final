@@ -22,7 +22,7 @@ def collect(out):
     try:
         response=command(['volume','inspect','qwen38-model-cache','/solar-dinomaly-1130',
                           '--keep','--ttl','30m','--timeout','60s'],timeout=180)
-        match=re.search(r'helper (vol-inspect-[\w-]+)',response)
+        match=re.search(r'(vol-inspect-[\w-]+)',response)
         if not match:raise RuntimeError('Cannot identify result-recovery helper')
         helper=match.group(1)
         command(['exec',helper,'--','python3','-m','pip','install','-q','numpy','scikit-learn'],timeout=300)
