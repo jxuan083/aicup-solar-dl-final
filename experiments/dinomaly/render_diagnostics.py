@@ -5,6 +5,7 @@ not a representative sample and never used for selecting models or thresholds.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 from functools import partial
@@ -17,7 +18,7 @@ def main():
     p.add_argument('--folder',type=Path,required=True)
     p.add_argument('--upstream',type=Path,required=True)
     p.add_argument('--project',type=Path,required=True)
-    a=p.parse_args();sys.path.insert(0,str(a.upstream))
+    a=p.parse_args();sys.path.insert(0,str(a.upstream));os.chdir(a.upstream)
     import cv2
     import numpy as np
     import torch
