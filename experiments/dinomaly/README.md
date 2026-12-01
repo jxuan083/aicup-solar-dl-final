@@ -99,3 +99,5 @@ RTX5080、seed1、500 steps、官方 G04 留出（2368 panels，其中 310 crack
 - AP 僅在有兩類的折計算；跨折彙整使用有正例折的 macro AP，不混合不同模型的原始分數計算 pooled AP。
 - 只回收 JSON、逐片分數與報告圖片；模型權重留在雲端。
 - 完成結果以 `outputs/dinomaly-1201/verified-1201-report.json` 的 complete 欄位為準。
+
+訓練預算比較的限制：500 與 5000 步沿用 runner 的 warmup/cosine 排程，warmup 分別為 50／100 步，cosine 曲線亦隨總步數改變；差異不可解讀為只增加步數的單一因素因果效果。每種預算內兩臂排程相同。
