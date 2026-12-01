@@ -85,3 +85,16 @@ RTX5080、seed1、500 steps、官方 G04 留出（2368 panels，其中 310 crack
 
 結果：[first_fold_pilot.json](../../artifacts/experiments/dinomaly-1130/first_fold_pilot.json)
 與 [報告圖](../../artifacts/experiments/dinomaly-1130/fold0_report.png)。
+
+## 2026-12-01 續跑修復
+
+- 11/30 兩次雲端工作先後因缺少 colorama、Meta 權重下載 TLS EOF 失敗；不列作完成結果。
+- 已在 CPU helper 下載完整 encoder，SHA256 與已完成桌機實驗一致。
+- `prepare_weights.py`：驗證既有快取，下載重試，校驗完成後才原子替換，保留 TLS 憑證檢查。
+- `job.sh`：依 DINOMALY_FOLDS 與 DINOMALY_RUN_TAG 隔離平行工作，固定相同樣本及訓練設定。
+- H100 工作 `solar-dinomaly-1201-a`（fold 0、2）及 `solar-dinomaly-1201-b`（fold 1、3），各一張 GPU、TTL6h。
+- `watch_results.py` 監看兩組工作，成功後以短期 CPU helper 從持久 volume 回收，避免 GPU pod 結束後無法拿檔。
+- `export_results.py` 重新核算 AP、AUROC、99th-percentile 門檻與誤報數；要求四折兩臂及兩種預算共 48 組條件完整才標為 complete。
+- AP 僅在有兩類的折計算；跨折彙整使用有正例折的 macro AP，不混合不同模型的原始分數計算 pooled AP。
+- 只回收 JSON、逐片分數與報告圖片；模型權重留在雲端。
+- 完成結果以 `outputs/dinomaly-1201/verified-1201-report.json` 的 complete 欄位為準。
