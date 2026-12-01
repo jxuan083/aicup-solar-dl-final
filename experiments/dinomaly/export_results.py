@@ -44,9 +44,9 @@ def audit(root, require_complete=True):
                     tp=int((predicted & (labels==1)).sum())
                     fp=int((predicted & (labels==0)).sum())
                     assert fp==values['false_positives']
-                    rows.append(dict(steps=steps,fold=fold,arm=arm,condition=condition,
+                    rows.append(dict(values,steps=steps,fold=fold,arm=arm,condition=condition,
                         samples=len(labels),positives=int(labels.sum()),threshold=threshold,
-                        true_positives=tp,false_positives=fp,**values))
+                        true_positives=tp,false_positives=fp))
     # Compare paired arms and budgets only when exact held-out records match.
     for fold in range(4):
         worker='a' if fold in (0,2) else 'b'
