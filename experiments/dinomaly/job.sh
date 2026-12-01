@@ -43,7 +43,7 @@ for fold in ${FOLDS//,/ }; do
     --out "$RESULTS/pilot500-official/fold${fold}_report.png"
 done
 # Follow the author's 5000-iteration budget after the engineering pilot.
-# Keep the same data subset and calibration as the pilot, varying duration only.
+# Keep the same subset/calibration; warmup and cosine follow the selected budget.
 python "$ROOT/code/run.py" --project "$ROOT/project" --upstream "$ROOT/upstream" \
   --splits "$ROOT/code/splits" --official-groups "$ROOT/code/train_groups.csv" \
   --out "$RESULTS/full5000-official" --folds "$FOLDS" --steps 5000 \
