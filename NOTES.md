@@ -200,3 +200,11 @@
 - S3 匯入 `import-qwen3-8-27b-vision-bf16-0ee6` 排到 node19，但 S3 PV 掛載逾時（FailedMount）而停在 PENDING，模型下載從未開始；已停止並刪除，`zb status` 為空，目前沒有 GPU workload。自訂模型數仍為0，未完成匯入／註冊／部署／視覺 smoke test。
 - CPU helper 先前因無法連外失敗；一般 GPU box 可連 HF（HTTP200），共享模型磁碟僅1GB。專用100GB cache `qwen38-model-cache` 已建立並保留。
 - 下一次重試先驗證 S3 掛載正常，或具備至少70GB共享空間且CPU節點可連外下載。平台修復尚未完成；已選定官方 BF16 revision 不等於已取得模型。詳細事實存 `research_notes/太陽能板 視覺模型 微調 重構/import_status.json`。
+
+## 2026-12-01 裂痕論文完整實驗完成
+
+Dinomaly 官方群組四折、兩臂、500/5000步共16組訓練及48組評估全部完成並獨立核算。
+5000步原圖：full macro AP0.714958、recall5.11%、FP600；no_noise macro AP0.643197、recall29.83%、FP394（正常29553片、裂痕352片）。AP僅平均有正例三折，誤報含四折。
+full 的排序較好，但固定normal-calibration門檻下 no_noise 的召回與誤報較好；不能以AP代替部署效果。
+參見 artifacts/experiments/dinomaly-1201/study_report.json、study_summary.png 及 presentation/docx_preview/太陽能板裂痕研究_期末報告完整版.docx。
+Word 20頁28圖，保留初測與完整實驗的區別；無像素GT、無同協議監督模型對照、不把模擬縮小當真實遠景量測。

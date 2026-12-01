@@ -11,3 +11,10 @@
 
 雲端原續跑因缺少 colorama 失敗；已修正 job.sh，並重新提交
 solar-dinomaly-1130-r2（一張 H100，TTL 6h），仍不計入本文已完成結果。
+
+## 2026-12-01 完整實驗版
+
+新增 `太陽能板裂痕研究_期末報告完整版.docx`：20頁、28個圖組，已逐頁檢查最新渲染，修正表格跨頁孤段。
+包含四折、兩臂、兩種預算、三解析度的48組完整核算結果，以及作者架構圖與checkpoint重算的診斷案例。
+初測保留作歷史紀錄，14頁起為完整四折結果。單一seed；沒有監督式baseline與像素GT，不宣稱競賽提升。
+本輪來源數字 `artifacts/experiments/dinomaly-1201/study_report.json`，完整回收明細在 `outputs/dinomaly-1201/`。

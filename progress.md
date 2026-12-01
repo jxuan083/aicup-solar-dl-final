@@ -1720,3 +1720,14 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - 雙臂模型、原圖與熱圖、逐物件分數、training log 均完成，完整產物在桌機與本機 `outputs/dinomaly-1130/pilot500-official/`（不取回模型權重）。
 - 版本化結果：`artifacts/experiments/dinomaly-1130/first_fold_pilot.json`、`fold0_report.png`；圖已視覺檢查。
 - H100 job 會先跑四折500步，再自動跑四折5000步（同 normal subset/calibration，兩臂）、逐折輸出圖。此處只宣告桌機第一折完成，不把 QUEUED 當成已完成訓練。
+
+## 2026-12-01 Dinomaly 四折完整實驗與圖文稿完成（Codex）
+
+- 修復 colorama 缺套件與 encoder TLS 下載失敗；完整權重 SHA256 與桌機一致。下載重試、原子快取、暫存 helper 回收及 stderr 解析回歸測試均已完成。
+- H100 `solar-dinomaly-1201-a/b` 皆 SUCCEEDED；四折 × full/no_noise × 500/5000 steps = 16組模型，各三解析度 = 48組條件。完整結果已由逐片分數重新核算，complete=true。
+- 5000步原圖：full macro AP=0.714958、TP18/352、FP600/29553；no_noise macro AP=0.643197、TP105/352、FP394/29553。
+- AP取有正例的三折平均；fold2的20201正常板仍納入誤報。不得由排序勝負推論固定門檻告警勝負；單一seed與GT面板裁圖，不是competition test或像素裂縫定位。
+- 全量結果 `artifacts/experiments/dinomaly-1201/study_report.json`；圖 `study_summary.png`。完整明細/圖像 `outputs/dinomaly-1201/`；模型與作者repo不取回Mac。
+- `presentation/docx_preview/太陽能板裂痕研究_期末報告完整版.docx`：20頁、28個圖組，逐頁渲染確認；背景、作者架構、歷史pilot、完整四折、成功/漏檢/誤報均分開說明。
+- 權重快取、資料隔離、完整結果稽核、CLI回收等14項合成測試全過；四折診斷圖重算分數與對應checkpoint結果核對通過。
+- 同協議監督式 C-RADIO baseline 與多種子仍未執行，不宣稱已改善現役分類器或競賽分數。
