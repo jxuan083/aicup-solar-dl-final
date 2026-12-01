@@ -219,6 +219,7 @@ if completed:
         p('熱圖由對應 checkpoint 重新產生，分數已與原評估結果比對。不同圖的顏色各自正規化；分類依據是分數與固定門檻。沒有裂縫像素答案，紅色區域不能當成已驗證的裂縫位置。')
 
     page('完整實驗後的研究結論')
+    img(ROOT/'artifacts/experiments/dinomaly-1201/study_summary.png','圖 27　完整四折的解析度與訓練預算比較。AP 取有正例三折的平均，誤報統計另外保留無正例折。虛線為 500 步，實線為 5,000 步。',2.8)
     for arm in ('full','no_noise'):
         small=next(x for x in report['aggregates'] if x['steps']==500 and x['arm']==arm and x['condition']=='native')
         large=next(x for x in report['aggregates'] if x['steps']==5000 and x['arm']==arm and x['condition']=='native')
