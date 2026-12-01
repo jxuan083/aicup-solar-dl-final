@@ -200,23 +200,23 @@ if completed:
     p('無正例的 fold 2 提供另一個重要問題：模型面對整批正常面板時，是否仍會大量告警？它不提供裂痕召回率證據，但不能因此略過誤報。')
 
     figure_num=19
-    for fold in (0,1):
+    for fold in (0,1,2,3):
         page(f'完整訓練後的第 {fold} 折案例')
         worker='a' if fold in (0,2) else 'b'
         folder=ROOT/f'outputs/dinomaly-1201/verified-1201-{worker}/full5000-official/fold{fold}/full'
-        examples=json.loads((folder/'native_examples.json').read_text())
-        threshold=next(x['threshold'] for x in report['rows'] if x['steps']==5000 and x['fold']==fold and x['arm']=='full' and x['condition']=='native')
+        examples=json.loads((folder/'diagnostic/cases.json').read_text())['cases']
+        priorities={0:['TP','FN','TN','FP'],1:['FN','FP','TP','TN'],2:['FP','TN'],3:['TP','FP','FN','TN']}[fold]
         selected=[]
-        for label in (1,0):
-            selected.extend([x for x in examples if x['label']==label][:2])
-        p(f'這頁使用 full 設定，5,000 步。固定門檻為 {threshold:.4f}；每類沿用既有輸出順序取前兩張，不以熱圖是否漂亮選樣。GT 指資料集整片面板標籤。')
+        for category in priorities:
+            selected.extend([x for x in examples if x['category']==category])
+        selected=selected[:2]
+        p('這頁使用 full 設定，5,000 步。案例依事後診斷的判定類型挑選，每種類型取標註順序第一筆；它們用來解釋成功或失敗，不是平均表現的代表性抽樣。')
         for x in selected:
-            predicted=x['score']>threshold
             truth='crack' if x['label'] else '正常'
-            result=('抓到裂痕' if predicted else '漏檢') if x['label'] else ('誤報' if predicted else '正確判正常')
-            img(folder/f"{x['id']}.jpg",f"圖 {figure_num}　{x['id'].removeprefix('native_')}，GT {truth}，分數 {x['score']:.4f}，結果為{result}。左輸入，右異常圖。",1.35)
+            result={'TP':'抓到裂痕','FN':'漏檢','FP':'誤報','TN':'正確判正常'}[x['category']]
+            img(folder/'diagnostic'/x['file'],f"圖 {figure_num}　{x['file_id']}_{x['object_index']}，GT {truth}，分數 {x['score']:.4f}，門檻 {x['threshold']:.4f}，結果為{result}。左輸入，右異常圖。",2.35)
             figure_num+=1
-        p('不同圖的熱圖各自正規化顏色；以上分數與固定門檻才決定分類結果。沒有裂縫像素答案，不能把紅色區域當成已驗證的裂縫位置。')
+        p('熱圖由對應 checkpoint 重新產生，分數已與原評估結果比對。不同圖的顏色各自正規化；分類依據是分數與固定門檻。沒有裂縫像素答案，紅色區域不能當成已驗證的裂縫位置。')
 
     page('完整實驗後的研究結論')
     for arm in ('full','no_noise'):
