@@ -65,7 +65,7 @@ Mac 僅生成／檢查程式與傳送 metadata，不下載第三方模型 repo�
 - 不使用競賽 test，不自動上傳平台，不覆寫現役 submission／模型。
 
 檢查：`uv run --with numpy --with scikit-learn python -m unittest discover -s experiments/dinomaly -p 'test_*.py'`。
-12 項測試涵蓋資料隔離、權重快取與結果回收；全部以合成資料測試，不在 Mac 執行競賽影像推論。
+14 項測試涵蓋資料隔離、權重快取與結果回收；全部以合成資料測試，不在 Mac 執行競賽影像推論。
 
 下一階段：兩種訓練預算完成後，補多種子，以及同一 GT-crop
 協議下的監督式 C-RADIO baseline。比較時揭露監督式模型使用正例標籤、
