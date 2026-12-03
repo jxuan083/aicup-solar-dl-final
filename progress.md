@@ -1778,3 +1778,5 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - 重新核算結果：Dinomaly macro AP0.714958、TP18/352、FP600/29553；正常樣板NN macro AP0.210127、TP4/352、FP463/29553。AP取三個正例折平均；Dinomaly三折皆高，但總誤報較多，尤其無正例fold2為584 vs NN0，不把排序改善寫成告警全面改善。
 - 核算JSON／圖在`artifacts/experiments/dinomaly-control-1203/`；原始分數、協議及11個病例圖在`outputs/dinomaly-control-1203/`。無模型權重或第三方repo回收到Mac。
 - 工程測試18項通過；這不取代研究有效性證據。研究仍是單種子、整片GT裁圖、三個正例驗證折，沒有物理裂縫像素定位或競賽分數提升證據。
+- 交付Word已更新為23頁31個圖組，最後三頁為固定條件、配對結果與正常樣板圖像。最新渲染全部確認：第1與20–23頁目視檢查，第2–19頁與前輪已目視確認頁面逐像素一致；已消除結論段落孤立換頁。DOCX ZIP完整性通過。
+- 本輪兩個H100工作與CPU回收helper均已結束並清除，持久研究結果保留，沒有動其他常駐工作。
