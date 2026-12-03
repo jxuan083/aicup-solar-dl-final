@@ -1,0 +1,226 @@
+[
+  {
+    "file": "paired_fold3_train_0007_3.png",
+    "fold": 3,
+    "case": {
+      "category": "FN",
+      "file": "FN_train_0007_3.jpg",
+      "file_id": "train_0007",
+      "object_index": 3,
+      "label": 1,
+      "template_file_id": "train_0461",
+      "template_object_index": 6,
+      "score": 0.7244692444801331,
+      "recomputed_score": 0.7244693040847778,
+      "threshold": 0.7253251075744629,
+      "dinomaly_score": 0.18943001329898834,
+      "recomputed_dinomaly_score": 0.18943069875240326,
+      "dinomaly_threshold": 0.16637885570526123,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "TP",
+      "file": "TP_train_0007_3.jpg",
+      "file_id": "train_0007",
+      "object_index": 3,
+      "label": 1,
+      "score": 0.18943001329898834,
+      "recomputed_score": 0.18941453099250793,
+      "threshold": 0.16637885570526123
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold3/diagnostic/FN_train_0007_3.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-b/full5000-official/fold3/full/diagnostic/TP_train_0007_3.jpg"
+  },
+  {
+    "file": "paired_fold3_train_0007_0.png",
+    "fold": 3,
+    "case": {
+      "category": "FP",
+      "file": "FP_train_0007_0.jpg",
+      "file_id": "train_0007",
+      "object_index": 0,
+      "label": 0,
+      "template_file_id": "train_0851",
+      "template_object_index": 6,
+      "score": 0.7492749691009521,
+      "recomputed_score": 0.7492749691009521,
+      "threshold": 0.7253251075744629,
+      "dinomaly_score": 0.09178593009710312,
+      "recomputed_dinomaly_score": 0.09178590029478073,
+      "dinomaly_threshold": 0.16637885570526123,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "TN",
+      "file": "TN_train_0007_0.jpg",
+      "file_id": "train_0007",
+      "object_index": 0,
+      "label": 0,
+      "score": 0.09178593009710312,
+      "recomputed_score": 0.0917852446436882,
+      "threshold": 0.16637885570526123
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold3/diagnostic/FP_train_0007_0.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-b/full5000-official/fold3/full/diagnostic/TN_train_0007_0.jpg"
+  },
+  {
+    "file": "paired_fold0_train_0001_0.png",
+    "fold": 0,
+    "case": {
+      "category": "FN",
+      "file": "FN_train_0001_0.jpg",
+      "file_id": "train_0001",
+      "object_index": 0,
+      "label": 1,
+      "template_file_id": "train_0585",
+      "template_object_index": 2,
+      "score": 0.6554766893386841,
+      "recomputed_score": 0.6554766893386841,
+      "threshold": 0.7483271956443787,
+      "dinomaly_score": 0.08855453133583069,
+      "recomputed_dinomaly_score": 0.08855568617582321,
+      "dinomaly_threshold": 0.1605381816625595,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "FN",
+      "file": "FN_train_0001_0.jpg",
+      "file_id": "train_0001",
+      "object_index": 0,
+      "label": 1,
+      "score": 0.08855453133583069,
+      "recomputed_score": 0.0885542780160904,
+      "threshold": 0.1605381816625595
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold0/diagnostic/FN_train_0001_0.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-a/full5000-official/fold0/full/diagnostic/FN_train_0001_0.jpg"
+  },
+  {
+    "file": "paired_fold1_train_0136_6.png",
+    "fold": 1,
+    "case": {
+      "category": "FN",
+      "file": "FN_train_0136_6.jpg",
+      "file_id": "train_0136",
+      "object_index": 6,
+      "label": 1,
+      "template_file_id": "train_0924",
+      "template_object_index": 5,
+      "score": 0.6779020428657532,
+      "recomputed_score": 0.6779020428657532,
+      "threshold": 0.7483271956443787,
+      "dinomaly_score": 0.1467936486005783,
+      "recomputed_dinomaly_score": 0.1467951387166977,
+      "dinomaly_threshold": 0.16741915047168732,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "FN",
+      "file": "FN_train_0136_6.jpg",
+      "file_id": "train_0136",
+      "object_index": 6,
+      "label": 1,
+      "score": 0.1467936486005783,
+      "recomputed_score": 0.14674881100654602,
+      "threshold": 0.16741915047168732
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold1/diagnostic/FN_train_0136_6.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-b/full5000-official/fold1/full/diagnostic/FN_train_0136_6.jpg"
+  },
+  {
+    "file": "paired_fold0_train_0001_1.png",
+    "fold": 0,
+    "case": {
+      "category": "TN",
+      "file": "TN_train_0001_1.jpg",
+      "file_id": "train_0001",
+      "object_index": 1,
+      "label": 0,
+      "template_file_id": "train_0585",
+      "template_object_index": 2,
+      "score": 0.5797483921051025,
+      "recomputed_score": 0.5797483921051025,
+      "threshold": 0.7483271956443787,
+      "dinomaly_score": 0.06012435629963875,
+      "recomputed_dinomaly_score": 0.06012430042028427,
+      "dinomaly_threshold": 0.1605381816625595,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "TN",
+      "file": "TN_train_0001_1.jpg",
+      "file_id": "train_0001",
+      "object_index": 1,
+      "label": 0,
+      "score": 0.06012435629963875,
+      "recomputed_score": 0.0601237416267395,
+      "threshold": 0.1605381816625595
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold0/diagnostic/TN_train_0001_1.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-a/full5000-official/fold0/full/diagnostic/TN_train_0001_1.jpg"
+  },
+  {
+    "file": "paired_fold1_train_0003_0.png",
+    "fold": 1,
+    "case": {
+      "category": "TN",
+      "file": "TN_train_0003_0.jpg",
+      "file_id": "train_0003",
+      "object_index": 0,
+      "label": 0,
+      "template_file_id": "train_0467",
+      "template_object_index": 5,
+      "score": 0.5879759192466736,
+      "recomputed_score": 0.5879759192466736,
+      "threshold": 0.7483271956443787,
+      "dinomaly_score": 0.07740297168493271,
+      "recomputed_dinomaly_score": 0.07740363478660583,
+      "dinomaly_threshold": 0.16741915047168732,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "TN",
+      "file": "TN_train_0003_0.jpg",
+      "file_id": "train_0003",
+      "object_index": 0,
+      "label": 0,
+      "score": 0.07740297168493271,
+      "recomputed_score": 0.07736407965421677,
+      "threshold": 0.16741915047168732
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold1/diagnostic/TN_train_0003_0.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-b/full5000-official/fold1/full/diagnostic/TN_train_0003_0.jpg"
+  },
+  {
+    "file": "paired_fold2_train_0005_0.png",
+    "fold": 2,
+    "case": {
+      "category": "TN",
+      "file": "TN_train_0005_0.jpg",
+      "file_id": "train_0005",
+      "object_index": 0,
+      "label": 0,
+      "template_file_id": "train_0315",
+      "template_object_index": 38,
+      "score": 0.6316882371902466,
+      "recomputed_score": 0.6316881775856018,
+      "threshold": 0.8392136693000793,
+      "dinomaly_score": 0.09776132553815842,
+      "recomputed_dinomaly_score": 0.0977596640586853,
+      "dinomaly_threshold": 0.13974609971046448,
+      "teacher_max_abs_difference": 0.0
+    },
+    "original": {
+      "category": "TN",
+      "file": "TN_train_0005_0.jpg",
+      "file_id": "train_0005",
+      "object_index": 0,
+      "label": 0,
+      "score": 0.09776132553815842,
+      "recomputed_score": 0.09778466075658798,
+      "threshold": 0.13974609971046448
+    },
+    "source_nn": "outputs/dinomaly-control-1203/controlled-nn-1201/fold2/diagnostic/TN_train_0005_0.jpg",
+    "source_dinomaly": "outputs/dinomaly-1201/verified-1201-a/full5000-official/fold2/full/diagnostic/TN_train_0005_0.jpg"
+  }
+]
