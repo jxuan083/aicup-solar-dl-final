@@ -237,5 +237,54 @@ if completed:
     p('目前證據限於這個太陽能板資料集、官方群組切分與單一種子。方法沒有使用 crack 作特徵重建訓練，但評估仍依賴資料集的整片 crack 標註；沒有證明模型找到了物理裂縫，也還沒有同協議的監督式模型比較。因此不把論文移植結果寫成競賽成績提升。')
     p('本輪結果已由獨立匯出程序重新核算逐片 AP、AUROC、門檻與誤報。完整數字與來源在 outputs/dinomaly-1201/verified-1201-report.json；各折保留資料協議、訓練曲線、逐片分數與實際輸出圖片，方便報告時追溯。')
 
+# The method control is appended only after its saved scores pass the paired audit.
+control_path=ROOT/'artifacts/experiments/dinomaly-control-1203/control_report.json'
+if control_path.exists():
+    control=json.loads(control_path.read_text())
+    assert control['complete'] and control['paired_identity_verified']
+    for paragraph in doc.paragraphs:
+        if paragraph.text.startswith('期末報告完整實驗版'):
+            paragraph.text='期末報告實驗與方法對照　潘振軒　112306034　2026 年 12 月 3 日'
+    page('只替換參考特徵產生方式的方法對照')
+    p('前面的消融比較了 Dinomaly 內部設計，仍無法回答另一個問題：辨識訊號是否只靠預訓練 DINOv2 就能取得？因此，我加入不訓練解碼器的正常樣板最近鄰對照，檢查學習式重建相對於簡單參考機制的表現。')
+    table(['項目','固定條件'],[
+        ['影像表示','相同凍結 DINOv2reg ViT B/14 權重與第 2 至 9 層特徵融合'],
+        ['資料','相同官方四折、seed 1、正常 fit 與 calibration 物件及驗證物件'],
+        ['輸入','相同整片面板校正裁圖、392 平方像素、RGB 與 ImageNet 正規化'],
+        ['評分','相同兩組 cosine 異常圖、縮放、Gaussian 平滑及 top 1% 平均'],
+        ['校準','相同正常校準第 99 百分位規則，分數嚴格大於門檻才告警'],
+        ['主比較','原圖條件，既有 Dinomaly full 5000 步與正常樣板最近鄰']])
+    p('唯一替換的是參考特徵：Dinomaly 用正常面板訓練出的解碼器重建輸入特徵；對照方法保存同一批正常訓練面板的特徵，為每片驗證面板選出平均對齊 cosine 相似度最高的正常樣板。選定整片樣板後，仍使用相同逐位置差異與分數聚合。')
+    p('這是整片對齊樣板的最近鄰，並非 PatchCore 的 patch 記憶庫。沒有調整骨幹、標籤資訊、裁圖、解析度或校準規則；NN 不需要梯度步數，因此只固定正常物件集合，不宣稱計算成本相同。兩種方法的數值門檻各自由相同校準規則產生，不能共用一個數值。')
+    p('評估前逐折比對原實驗的資料 manifest、分組與前處理程式雜湊；評估後再核對逐片物件 ID、重算 AP、正常校準門檻與誤報。外層驗證分數沒有用於選擇 NN 參數。')
+
+    page('固定條件後的方法比較結果')
+    lines=[]
+    for row in control['rows']:
+        for method,label in [('dinomaly','Dinomaly'),('normal_template_nn','樣板 NN')]:
+            x=row[method];ap='不適用' if x['average_precision'] is None else f"{x['average_precision']:.4f}"
+            lines.append([str(row['fold']),label,str(x['positives']),ap,str(x['true_positives']),str(x['false_positives'])])
+    table(['折','方法','裂痕數','AP','抓到裂痕','正常誤報'],lines)
+    d=control['aggregate']['dinomaly'];n=control['aggregate']['normal_template_nn']
+    p(f"有正例三折的 macro AP，Dinomaly 為 {d['macro_ap']:.4f}，正常樣板 NN 為 {n['macro_ap']:.4f}。相同校準規則下，兩者分別抓到 {d['true_positives']}／{d['positives']} 與 {n['true_positives']}／{n['positives']} 片裂痕；正常誤報分別為 {d['false_positives']}／{d['negatives']} 與 {n['false_positives']}／{n['negatives']}。")
+    img(ROOT/'artifacts/experiments/dinomaly-control-1203/control_summary.png','圖 28　固定條件下的原圖方法對照。左為有正例各折 AP，右保留全部四折的正常誤報；各方法獨立以相同正常資料與 P99 規則校準。',2.5)
+    wins=sum(row['dinomaly']['average_precision']>row['normal_template_nn']['average_precision'] for row in control['rows'] if row['dinomaly']['average_precision'] is not None)
+    p(f"Dinomaly 在 {wins}／3 個有正例的折取得較高 AP。這個結果只支持它相對於本輪整片正常樣板對照的比較，不能推論所有最近鄰方法都較差。固定門檻的漏檢與誤報仍需獨立判讀；排序改善不等於已能可靠告警。")
+
+    page('正常樣板對照的漏檢與誤報案例')
+    selected=[]
+    for fold,category in [(0,'FN'),(1,'FP')]:
+        folder=ROOT/f'outputs/dinomaly-control-1203/controlled-nn-1201/fold{fold}/diagnostic'
+        cases=json.loads((folder/'cases.json').read_text())['cases']
+        candidates=[x for x in cases if x['category']==category]
+        if candidates:selected.append((fold,folder,candidates[0]))
+    for i,(fold,folder,x) in enumerate(selected):
+        truth='crack' if x['label'] else '正常'
+        state='告警' if x['dinomaly_score']>x['dinomaly_threshold'] else '正常'
+        img(folder/x['file'],f"圖 {29+i}　第 {fold} 折，{x['file_id']}_{x['object_index']}，GT {truth}。左為輸入，中為 NN 異常圖，右為實際選中的正常訓練樣板 {x['template_file_id']}_{x['template_object_index']}。",2.15)
+        p(f"NN 分數 {x['score']:.4f}，門檻 {x['threshold']:.4f}，屬於{'漏檢' if x['category']=='FN' else '誤報'}；同一片的 Dinomaly 分數 {x['dinomaly_score']:.4f}，門檻 {x['dinomaly_threshold']:.4f}，判為{state}。")
+    p('案例各取該判定類型的標註順序第一筆，只作事後解釋。原解碼器與 NN 特徵路徑的 teacher 輸出已在這些實際輸入上逐值核對一致，兩種分數也由保存權重與選中樣板重新計算核對。熱圖各自正規化，沒有裂縫像素答案，不能把中間的紅色區域當成真實裂縫輪廓。')
+    p('這輪補上簡單方法對照，讓「重建是否比正常樣板參考更有用」成為可驗證的問題。證據仍限於單一種子、三個有正例的驗證折與整片標註；還不能宣稱已證明裂縫定位、跨資料集泛化或競賽分數提升。')
+
 path=OUT/('太陽能板裂痕研究_期末報告完整版.docx' if completed else '太陽能板裂痕研究_期末報告圖文稿.docx')
 doc.save(path); print(path)
