@@ -1868,3 +1868,8 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 | 3 種子＋PVF all | 0.9731 | 0.8737 | 0.7382 | 0.7037 | 0.8222 |
 - PVF all 單模型與對照種子同級（0.759 vs 0.750/0.757），但折2（ISM 會崩的那折）0.646，沒有崩 → 樣貌接近的外部資料不傷模型。
 - 併入 ensemble 比「加一個普通種子」高 0.018–0.026，方向一致但幅度仍在種子起伏量級內，證據偏弱；是否上傳待決定。
+
+### 外部資料大量搜集（2026-12-03 下午，使用者：「狂查資料來做訓練」）
+- Roboflow Universe：hotspot 類別約 300 個資料集（Chrome 讀取；WebFetch 被擋）。大的：Tunghai University「Drone」4.25k（fault/hotspot，台灣，需先與測試集比對去重，避免含比賽影像）、UTeM Photovoltaic Array Defect 7.48k、class dataset new2_panel 7.38k（含 Broken crack）、UTeM 3.13k、shuju 3k、ab9353678 2.77k、MAHIDON 2.44k（含 cracks）、MARIUS LEE 2.23k（Bypass Diode/Cell Fault/Hotspot）、thermalimaging 2.23k、Solveview 2.12k、dd 2.11k、GSU 1.74k。裂痕：Crack Solar Panel（CC BY 4.0，387–929 張）、Solar PV Maintenance Combined 2.5k（cracked）。下載需 Roboflow 帳號與 API key（使用者自行申請）。
+- 這些是整張圖＋瑕疵小框，要轉成面板級：用模組一 YOLO 框面板，與瑕疵框重疊的面板當正樣本、其餘當負樣本；先用感知雜湊與測試集比對去重。
+- 其他：PHSNet（J. Imaging 2026）UAV 紅外線熱點 4,025 張／25,181 框，下載處待查；Zenodo 16420123 只有面板框；HF Manishsahu53 22,810 張無標註。
