@@ -1810,3 +1810,17 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - Dinomaly（只學正常，4 折 AP 0.715）與正常樣板 NN 對照（0.210）已完成，可直接當自監督那條線與論文比較的素材。
 - 訓練標籤只有面板級、沒有像素級；分類模型＋Grad-CAM 找裂痕位置，本身就是弱監督定位，可以這樣框。
 - 熱點已有 C-RADIO 三種子；DINOv2/v3 做過骨幹對照，跨骨幹 ensemble 尚未做。
+
+## 2026-12-03 端到端 pipeline（solar-pipeline-1201b）結果與外部資料實驗啟動
+
+### pipeline 結果（`pipeline/run.sh` train 模式，參數全部來自訓練集）
+- 2026-12-01 16:37Z PIPELINE_OK：1392 張，hotspot 1012、crack 66、solar_panel 62784。
+- VERIFY：只讀存好的權重重跑 hotspot_s1，與訓練當下分數 max|diff| 0.0087，≥0.5 判定一致率 99.996%。
+- 和 0.7645 版比（中心點 20px 內算同一塊）：熱點 1012 vs 927，重疊 660；裂痕 66 vs 125，重疊 52。
+- 上傳檔與 6 個 scores 取回 `outputs/pipeline-1201/`（不取權重）。
+
+### 外部資料：InfraredSolarModules（彭老師建議「上網找資料來訓練」）
+- 來源 https://github.com/RaptorMaps/InfraredSolarModules ，MIT，zip SHA256 b82c706b…5b5e；2 萬張 24×40 紅外線單板裁圖、12 類。
+- 訓練集熱點有兩種樣子：單一電池亮點、約 1/3 板發亮（旁路二極體）。對應兩組正樣本：cell＝Cell+Cell-Multi（3165）、diode＝再加 Diode+Diode-Multi（4839）；負樣本 No-Anomaly 10000；薄膜 Hot-Spot 與其他異常不用。
+- `--extra-bank`：每批正樣本格位依 `--extra-share`（0.5）抽外部，並抽等量外部負樣本，外部來源本身不帶標籤訊號；比賽資料至少占每批一半。
+- 4 折（與 contrast 基準同配方、seed 1，只多外部資料）：H100 `ext-cell`、`ext-diode`，作業內自行下載並驗雜湊。
