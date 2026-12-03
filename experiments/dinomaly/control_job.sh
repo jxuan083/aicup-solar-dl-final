@@ -5,8 +5,6 @@ OUT="$ROOT/controlled-nn-1201"
 mkdir -p "$OUT"
 exec > >(tee -a "$OUT/job.log") 2>&1
 export PIP_DISABLE_PIP_VERSION_CHECK=1 OMP_NUM_THREADS=8 MPLBACKEND=Agg PYTHONUNBUFFERED=1
-cp /workspace/nn_control.py "$ROOT/code/nn_control.py"
-cp /workspace/control-requirements.txt "$ROOT/code/control-requirements.txt"
 python -m pip install -q --retries 4 --timeout 60 -r "$ROOT/code/control-requirements.txt"
 python "$ROOT/code/prepare_weights.py" --upstream "$ROOT/upstream"
 python -m pip freeze > "$OUT/environment.txt"
