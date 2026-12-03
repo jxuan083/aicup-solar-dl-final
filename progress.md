@@ -1838,3 +1838,10 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - 單獨加外部資料變差，主要是折2 崩掉（任何門檻都 ≤0.17）：排序本身壞掉，不是門檻問題 → 外部 24×40 單張自拉伸的樣貌和比賽面板分布不一致（老師提醒的狀況）。
 - 併入 ensemble +0.009，但多一個成員本身就可能帶來這點提升；對照組 `hs-seed4`（同配方第 4 個種子、無外部資料）與較低比例 `ext-diode25`（--extra-share 0.25）已啟動，比完才決定。
 - 本機評分：`uv run --no-project --with numpy --with shapely --with scipy python scripts/kfold_threshold.py`；機率平均工具在 scratchpad `meanfold.py`（與 pipeline/assemble.py 同規則）。
+
+### 找和測試集相像的外部資料：PVF-10（使用者：「不能找跟測試資料像的嗎」）
+- PVF-10（Wang et al., Applied Energy 2024；https://github.com/wangbobby1026/PVF-Dataset ；非商業研究免費）：8 座電廠 DJI 無人機紅外線，5,579 張單板裁圖約 50×67 px，10 類；**偽色**（與測試集 200 張偽色同類），解析度接近測試遠景面板。zip SHA256 5bbedd95…5189（Google Drive）。
+- 前處理與測試偽色圖相同：invert_inferno 還原強度（目視確認熱點還原為亮），再依面板自身的旋轉矩形轉正（與訓練裁圖相同）。
+- pvf_core＝hot cell＋substring open circuit（1541）；pvf_all＝再加 junction box heat、string short circuit、short circuit panel（2839）；負樣本 healthy＋bottom dirt＋debris＋shadow（2609）。
+- InfraredSolarModules 的教訓（比例 0.5 時折2 崩）→ PVF 兩組都用 --extra-share 0.25；H100 `pvf-core`、`pvf-all` 排隊中。
+- 其他查到的：Zenodo 16420123（Mavic 3T 整張紅外線 351 張，只有面板框、無瑕疵類別，CC BY 4.0，可補模組一）；HF Manishsahu53（22,810 張無標註 DJI 熱影像，apache-2.0，19GB，可做自監督）。可見光空拍裂痕資料仍沒找到。
