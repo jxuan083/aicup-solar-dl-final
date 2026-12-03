@@ -28,6 +28,9 @@ def assert_paired(left,right):
 def audit(root,reference_root):
     done=json.loads((root/'DONE.json').read_text())
     assert done['complete'] and done['folds']=='0,1,2,3'
+    diagnostic=json.loads((root/'diagnostics_DONE.json').read_text())
+    assert diagnostic['complete'] and diagnostic['folds']==4 and diagnostic['teacher_path_identical']
+    verified_cases=0
     rows=[]
     for fold in range(4):
         new=root/f'fold{fold}';old=reference_root/f'verified-1201-{"a" if fold in (0,2) else "b"}/full5000-official/fold{fold}/full'
@@ -47,6 +50,13 @@ def audit(root,reference_root):
             actual=pair['dinomaly'][key];expected=old_metrics['conditions']['native'][key]
             assert actual==expected or (actual is not None and expected is not None and abs(actual-expected)<1e-12)
         assert pair['dinomaly']['threshold']==old_metrics['threshold']
+        cases=json.loads((new/'diagnostic/cases.json').read_text())['cases']
+        assert cases
+        for case in cases:
+            assert case['teacher_max_abs_difference']==0.
+            assert abs(case['score']-case['recomputed_score'])<2e-4
+            assert abs(case['dinomaly_score']-case['recomputed_dinomaly_score'])<2e-4
+            verified_cases+=1
         rows.append(dict(fold=fold,**pair))
     totals={}
     for method in ('dinomaly','normal_template_nn'):
@@ -54,7 +64,7 @@ def audit(root,reference_root):
         pos=sum(r['positives'] for r in x);neg=sum(r['negatives'] for r in x)
         totals[method]=dict(macro_ap=float(np.mean([r['average_precision'] for r in x if r['average_precision'] is not None])),
             true_positives=tp,false_positives=fp,positives=pos,negatives=neg,recall=tp/pos,false_positive_rate=fp/neg)
-    return dict(complete=True,paired_identity_verified=True,condition='native',factor='reference feature generation',
+    return dict(complete=True,paired_identity_verified=True,verified_cases=verified_cases,teacher_path_identical=True,execution_date='2026-12-03',condition='native',factor='reference feature generation',
         reference='Dinomaly full 5000 steps',rows=rows,aggregate=totals,
         limitations=['One seed; three positive validation folds; correlated panels within scenes',
             'Whole-panel crack labels, no crack-pixel localization ground truth',
