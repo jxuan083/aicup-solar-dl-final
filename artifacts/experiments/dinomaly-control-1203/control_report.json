@@ -1,0 +1,138 @@
+{
+  "complete": true,
+  "paired_identity_verified": true,
+  "verified_cases": 11,
+  "teacher_path_identical": true,
+  "execution_date": "2026-12-03",
+  "condition": "native",
+  "factor": "reference feature generation",
+  "reference": "Dinomaly full 5000 steps",
+  "rows": [
+    {
+      "fold": 0,
+      "dinomaly": {
+        "threshold": 0.1605381816625595,
+        "average_precision": 0.8411894891732784,
+        "auroc": 0.9717600865230885,
+        "true_positives": 10,
+        "false_positives": 0,
+        "positives": 310,
+        "negatives": 2058,
+        "recall": 0.03225806451612903,
+        "false_positive_rate": 0.0
+      },
+      "normal_template_nn": {
+        "threshold": 0.7483271956443787,
+        "average_precision": 0.5889723055888799,
+        "auroc": 0.9376155992350858,
+        "true_positives": 0,
+        "false_positives": 4,
+        "positives": 310,
+        "negatives": 2058,
+        "recall": 0.0,
+        "false_positive_rate": 0.001943634596695821
+      }
+    },
+    {
+      "fold": 1,
+      "dinomaly": {
+        "threshold": 0.16741915047168732,
+        "average_precision": 0.3877123254776222,
+        "auroc": 0.984394271187294,
+        "true_positives": 0,
+        "false_positives": 13,
+        "positives": 34,
+        "negatives": 2337,
+        "recall": 0.0,
+        "false_positive_rate": 0.005562687205819427
+      },
+      "normal_template_nn": {
+        "threshold": 0.7483271956443787,
+        "average_precision": 0.025300320022388856,
+        "auroc": 0.7354703113594603,
+        "true_positives": 0,
+        "false_positives": 213,
+        "positives": 34,
+        "negatives": 2337,
+        "recall": 0.0,
+        "false_positive_rate": 0.09114249037227215
+      }
+    },
+    {
+      "fold": 2,
+      "dinomaly": {
+        "threshold": 0.13974609971046448,
+        "average_precision": null,
+        "auroc": null,
+        "true_positives": 0,
+        "false_positives": 584,
+        "positives": 0,
+        "negatives": 20201,
+        "recall": null,
+        "false_positive_rate": 0.02890945992772635
+      },
+      "normal_template_nn": {
+        "threshold": 0.8392136693000793,
+        "average_precision": null,
+        "auroc": null,
+        "true_positives": 0,
+        "false_positives": 0,
+        "positives": 0,
+        "negatives": 20201,
+        "recall": null,
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "fold": 3,
+      "dinomaly": {
+        "threshold": 0.16637885570526123,
+        "average_precision": 0.9159722222222222,
+        "auroc": 0.9998486988097639,
+        "true_positives": 8,
+        "false_positives": 3,
+        "positives": 8,
+        "negatives": 4957,
+        "recall": 1.0,
+        "false_positive_rate": 0.0006052047609441194
+      },
+      "normal_template_nn": {
+        "threshold": 0.7253251075744629,
+        "average_precision": 0.01610869398130147,
+        "auroc": 0.9473219689328224,
+        "true_positives": 4,
+        "false_positives": 246,
+        "positives": 8,
+        "negatives": 4957,
+        "recall": 0.5,
+        "false_positive_rate": 0.04962679039741779
+      }
+    }
+  ],
+  "aggregate": {
+    "dinomaly": {
+      "macro_ap": 0.714958012291041,
+      "true_positives": 18,
+      "false_positives": 600,
+      "positives": 352,
+      "negatives": 29553,
+      "recall": 0.05113636363636364,
+      "false_positive_rate": 0.020302507359658918
+    },
+    "normal_template_nn": {
+      "macro_ap": 0.21012710653085673,
+      "true_positives": 4,
+      "false_positives": 463,
+      "positives": 352,
+      "negatives": 29553,
+      "recall": 0.011363636363636364,
+      "false_positive_rate": 0.015666768179203466
+    }
+  },
+  "limitations": [
+    "One seed; three positive validation folds; correlated panels within scenes",
+    "Whole-panel crack labels, no crack-pixel localization ground truth",
+    "Template NN has no optimization steps; equal normal object set, not equal compute",
+    "P99 calibration rule is identical; numerical thresholds are method-specific"
+  ]
+}

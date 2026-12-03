@@ -208,3 +208,8 @@ Dinomaly 官方群組四折、兩臂、500/5000步共16組訓練及48組評估�
 full 的排序較好，但固定normal-calibration門檻下 no_noise 的召回與誤報較好；不能以AP代替部署效果。
 參見 artifacts/experiments/dinomaly-1201/study_report.json、study_summary.png 及 presentation/docx_preview/太陽能板裂痕研究_期末報告完整版.docx。
 Word 20頁28圖，保留初測與完整實驗的區別；無像素GT、無同協議監督模型對照、不把模擬縮小當真實遠景量測。
+
+## 2026-12-03 裂痕論文方法對照
+
+依使用者只改操縱變因的要求，補同一DINOv2、相同物件manifest與評分／校準管線的整片正常樣板NN，不增加監督標籤、換骨幹或調外層門檻。四折原圖macro AP：Dinomaly full5000=0.714958、NN=0.210127；TP18/4（352裂痕）、FP600/463（29553正常）。三個正例折Dinomaly AP皆高，告警不能宣稱全面改善。
+`artifacts/experiments/dinomaly-control-1203/`保存核算JSON與圖；原始逐片分數、11個已重算核對案例在`outputs/dinomaly-control-1203/`。Word追加方法固定表、四折配對結果、漏檢與誤報的正常參考樣板。研究仍限單種子、整片標籤與三個正例驗證折。

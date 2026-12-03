@@ -127,3 +127,26 @@ RTX5080、seed1、500 steps、官方 G04 留出（2368 panels，其中 310 crack
 - 在作者原始流程的一個公開基準子集做正控制，將移植協議改動列出；未完成前不稱已重現原論文。
 
 優先補基線與難例證據，再決定是否擴大訓練。不得只增加步數、種子或調整外層驗證門檻來把本輪數字做漂亮。
+
+## 2026-12-03 固定條件的方法對照完成
+
+使用者在12/01補充只改操縱變因，因此本輪僅比較參考特徵產生方法：Dinomaly full 5000步 vs 正常面板整片對齊樣板最近鄰。前節的監督頭、C-RADIO、多種子與新校準方案不在本輪執行範圍。
+
+固定相同encoder權重、兩組特徵、官方四折、seed1、fit/calibration/validation物件、裁圖、392輸入、batch16、float32/TF32、異常圖與top1%分數、正常P99校準規則。數值門檻由相同正常資料各自校準，不共用異常分數數值。NN無優化步數，不宣稱計算成本相同；不是PatchCore。
+
+| 原圖方法 | 有正例三折macro AP | TP/352 | FP/29553 |
+|---|---:|---:|---:|
+| Dinomaly full 5000 | 0.714958 | 18 | 600 |
+| 正常整片樣板NN | 0.210127 | 4 | 463 |
+
+Dinomaly在三個有正例的折AP皆較高，但整體誤報數也較高；不能宣稱二元告警全面勝出。NN無正例fold2的誤報為0，Dinomaly為584，場景差異仍很明顯。此對照支持相對於這個整片樣板機制的排序改善，不代表所有最近鄰方法都輸，也不證明像素裂縫定位。
+
+實際執行：H100 `solar-nn-control-1203`；案例核對 `solar-nn-verify-1203`。四折資料身份配對、P99、AP/AUROC/TP/FP均由保存分數重新核算；11個案例重新載入原解碼器與選中正常樣板，teacher路徑逐值一致，重算分數與原分數差<2e-4。18項合成工程測試通過，研究證據仍為單種子與三個正例驗證折。
+
+- 協議：[CONTROLLED_COMPARISON.md](CONTROLLED_COMPARISON.md)
+- 核算結果：[control_report.json](../../artifacts/experiments/dinomaly-control-1203/control_report.json)
+- 圖表：[control_summary.png](../../artifacts/experiments/dinomaly-control-1203/control_summary.png)
+- 原始分數與11個圖像案例：`outputs/dinomaly-control-1203/controlled-nn-1201/`
+- `audit_control.py`只讀保存分數，不執行模型；`render_control.py`僅允許CUDA。權重與作者repo留雲端。
+
+12/01原嘗試因workdir的S3掛載失敗，未開始計算；12/03改直接傳送自有小型程式後完成，沒有更改資料／模型條件來避開掛載問題。
