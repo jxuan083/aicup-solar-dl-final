@@ -28,11 +28,14 @@ DEFECTS = {
     "crack": dict(modality="EO", flags=["--eo-texture", "1"], seeds=(1, 2, 3), threshold=0.5),
 }
 
-# Outside training data (off unless PIPELINE_EXTRA=<set>:<share>, e.g. diode:0.25).
-# InfraredSolarModules (Raptor Maps, MIT), packed by scripts/build_extra_bank.py; hotspot only.
-EXTRA_DATA = dict(defect="hotspot",
-                  url="https://raw.githubusercontent.com/RaptorMaps/InfraredSolarModules/master/2020-02-14_InfraredSolarModules.zip",
-                  sha256="b82c706bc719b045ac4f8930570d81767a8a170d0998ca3e09283b585db05b5e")
+# Outside training data as one extra ensemble member (on with PIPELINE_EXTRA=1).
+# PVF-10 (Wang et al., Applied Energy 2024; non-commercial research): DJI drone IR crops in a
+# palette like the test set's pseudo-colour frames, packed by scripts/build_extra_bank.py.
+# 4-fold, hotspot, threshold 0.5: three seeds 0.8139; three seeds + a fourth plain seed 0.8044;
+# three seeds + this member 0.8302 (progress.md 2026-12-03).
+EXTRA_MEMBER = dict(defect="hotspot", positives="pvf_core", share=0.25, seed=1,
+                    gdrive="1SQq0hETXi8I3Kdq9tDAEVyZgIsRCbOah",
+                    sha256="5bbedd95fd99b98198fcea84017c9243af8d4e8aeef307a3bd77200919195189")
 
 # Module 4: one cause sentence per defect class.
 REASON = {"hotspot": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。",

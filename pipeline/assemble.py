@@ -48,12 +48,16 @@ def main():
     ap.add_argument("--panels-eo", type=Path, required=True)
     ap.add_argument("--scores-dir", type=Path, required=True, help="holds <defect>_s<seed>.npz")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--extra-member", action="store_true", help="also average <defect>_x.npz (config.EXTRA_MEMBER)")
     args = ap.parse_args()
 
     panels = {"IR": json.loads(args.panels_ir.read_text()), "EO": json.loads(args.panels_eo.read_text())}
     sub, counts = {}, Counter()
     for defect, cfg in C.DEFECTS.items():
-        prob = probabilities([args.scores_dir / f"{defect}_s{s}.npz" for s in cfg["seeds"]])
+        paths = [args.scores_dir / f"{defect}_s{s}.npz" for s in cfg["seeds"]]
+        if args.extra_member and defect == C.EXTRA_MEMBER["defect"]:
+            paths.append(args.scores_dir / f"{defect}_x.npz")
+        prob = probabilities(paths)
         for key, boxes in panels[cfg["modality"]].items():
             stem = Path(key).stem
             out = []
