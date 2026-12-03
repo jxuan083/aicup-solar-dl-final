@@ -227,7 +227,7 @@ if completed:
         p('熱圖由對應 checkpoint 重新產生，分數已與原評估結果比對。不同圖的顏色各自正規化；分類依據是分數與固定門檻。沒有裂縫像素答案，紅色區域不能當成已驗證的裂縫位置。')
 
     page('完整實驗後的研究結論')
-    img(ROOT/'artifacts/experiments/dinomaly-1201/study_summary.png','圖 27　完整四折的解析度與訓練預算比較。AP 取有正例三折的平均，誤報統計另外保留無正例折。虛線為 500 步，實線為 5,000 步。',2.8)
+    img(ROOT/'artifacts/experiments/dinomaly-1201/study_summary.png','圖 27　完整四折的解析度與訓練預算比較。AP 取有正例三折的平均，誤報統計另外保留無正例折。虛線為 500 步，實線為 5,000 步。',2.55)
     for arm in ('full','no_noise'):
         small=next(x for x in report['aggregates'] if x['steps']==500 and x['arm']==arm and x['condition']=='native')
         large=next(x for x in report['aggregates'] if x['steps']==5000 and x['arm']==arm and x['condition']=='native')
@@ -235,7 +235,7 @@ if completed:
     p('在本輪單一種子的 5,000 步實驗中，full 在三種解析度的 macro AP 均高於 no_noise；500 步原圖條件則相反。但原圖的平均優勢主要由 fold 1 驅動，fold 0 與 fold 3 的 AP 反而是 no_noise 較高，不能宣稱雜訊在每個場景都有效。兩組在解析度降低時仍明顯退步；短預算的消融也不能直接否定作者的雜訊設計。')
     p('full 的 macro AP 較高，但在這個固定門檻下，no_noise 的召回率較高、正常誤報也較少。兩種評估衡量的問題不同，不能只憑 AP 選擇告警模型。正常校準資料的第 99 百分位，也不保證新場景的正常誤報率只有 1%。若要用於巡檢告警，還需要在訓練側設計校準方式，再用未參與調整的場景驗證。')
     p('目前證據限於這個太陽能板資料集、官方群組切分與單一種子。方法沒有使用 crack 作特徵重建訓練，但評估仍依賴資料集的整片 crack 標註；沒有證明模型找到了物理裂縫，也還沒有同協議的監督式模型比較。因此不把論文移植結果寫成競賽成績提升。')
-    p('本輪結果已由獨立匯出程序重新核算逐片 AP、AUROC、門檻與誤報。完整數字與來源在 outputs/dinomaly-1201/verified-1201-report.json；各折保留資料協議、訓練曲線、逐片分數與實際輸出圖片，方便報告時追溯。')
+    p('逐片分數與資料協議保存在 12 月 1 日的實驗附件，已獨立重算 AP、AUROC、門檻與誤報。各折保留訓練紀錄與實際圖片，可追溯結果。')
 
 # The method control is appended only after its saved scores pass the paired audit.
 control_path=ROOT/'artifacts/experiments/dinomaly-control-1203/control_report.json'
