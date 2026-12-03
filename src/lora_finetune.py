@@ -300,6 +300,11 @@ def main():
     ap.add_argument('--augment', type=int, default=1, help='1=random geo/photometric aug on train crops')
     ap.add_argument('--synth-paste', type=int, default=0, help='N real-module Poisson-blend synthetic positives to add')
     ap.add_argument('--synth-bank', type=Path, help='synth_bank.npy of diffusion-generated defect crops to add as positives')
+    ap.add_argument('--extra-bank', type=Path,
+                    help='npz of outside panel crops: pos/neg arrays [N,H,W] uint8 (e.g. InfraredSolarModules)')
+    ap.add_argument('--extra-share', type=float, default=0.5,
+                    help='share of positive slots per batch drawn from --extra-bank; as many negative slots '
+                         'come from its negatives, so the outside source itself carries no label signal')
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--pseudo-positives', type=Path,
                     help='Self-training positives: JSON {image key: [{points: quad}]} from pseudo_label.py')
@@ -361,6 +366,18 @@ def main():
         pos_crops = pos_crops + resized
         print(f'added {len(resized)} diffusion synthetic positives -> {len(pos_crops)} total', flush=True)
 
+    extra_pos, extra_neg = [], []
+    if args.extra_bank:
+        # Outside data stays in its own pools: drawing it at a fixed share keeps the
+        # competition panels at least half of every batch however large the outside set is.
+        eb = np.load(args.extra_bank)
+        w0, h0 = size
+        def lift(a):
+            return [np.repeat(cv2.resize(x, (w0, h0), interpolation=cv2.INTER_LINEAR)[None], 3, axis=0) for x in a]
+        extra_pos, extra_neg = lift(eb['pos']), lift(eb['neg'])
+        print(f'extra bank {args.extra_bank.name}: {len(extra_pos)} positives {len(extra_neg)} negatives '
+              f'at share {args.extra_share}', flush=True)
+
     if bool(args.pseudo_positives) != bool(args.pseudo_image_dir):
         ap.error('Pseudo-labelling needs both --pseudo-positives and --pseudo-image-dir')
     n_pseudo = 0
@@ -387,9 +404,11 @@ def main():
     for epoch in range(args.epochs):
         running = 0.0
         for _ in range(args.steps_per_epoch):
-            pi = rng.integers(len(pos_crops), size=npos)
-            ni = rng.integers(len(neg_crops), size=nneg)
-            batch = [pos_crops[i] for i in pi] + [neg_crops[i] for i in ni]
+            ne = min(int(rng.binomial(npos, args.extra_share)), nneg) if extra_pos else 0
+            pi = rng.integers(len(pos_crops), size=npos - ne)
+            ni = rng.integers(len(neg_crops), size=nneg - ne)
+            batch = ([pos_crops[i] for i in pi] + [extra_pos[i] for i in rng.integers(len(extra_pos), size=ne)]
+                     + [neg_crops[i] for i in ni] + [extra_neg[i] for i in rng.integers(len(extra_neg), size=ne)])
             if args.augment:
                 batch = [geo_photo_aug(c, rng) for c in batch]
             y = torch.tensor([1.0] * npos + [0.0] * nneg, device='cuda')
