@@ -33,7 +33,7 @@ def dhash(image):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--frames", type=Path, required=True, help="folder(s) of single-hotspot frames, searched recursively")
+    ap.add_argument("--frames", type=Path, nargs="+", required=True, help="folders of single-hotspot frames, searched recursively")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--z-pos", type=float, default=10.0)
     ap.add_argument("--z-neg", type=float, default=3.0)
@@ -57,7 +57,7 @@ def main():
 
     test_hashes = np.stack([dhash(cv2.imread(str(p))) for d in args.exclude for p in sorted(d.glob("*.jpg"))]) \
         if args.exclude else np.zeros((0, 8), np.uint8)
-    frames = sorted(p for p in args.frames.rglob("*.jpg"))
+    frames = sorted(p for d in args.frames for p in d.rglob("*.jpg"))
     pos, neg, kept, skipped, dup = [], [], 0, 0, 0
     for n, path in enumerate(frames, 1):
         image = cv2.imread(str(path))
