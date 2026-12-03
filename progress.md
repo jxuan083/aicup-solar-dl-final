@@ -1845,3 +1845,13 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - pvf_core＝hot cell＋substring open circuit（1541）；pvf_all＝再加 junction box heat、string short circuit、short circuit panel（2839）；負樣本 healthy＋bottom dirt＋debris＋shadow（2609）。
 - InfraredSolarModules 的教訓（比例 0.5 時折2 崩）→ PVF 兩組都用 --extra-share 0.25；H100 `pvf-core`、`pvf-all` 排隊中。
 - 其他查到的：Zenodo 16420123（Mavic 3T 整張紅外線 351 張，只有面板框、無瑕疵類別，CC BY 4.0，可補模組一）；HF Manishsahu53（22,810 張無標註 DJI 熱影像，apache-2.0，19GB，可做自監督）。可見光空拍裂痕資料仍沒找到。
+
+### 對照結果：InfraredSolarModules 不採用
+| 版本（門檻 0.5） | 折0 | 折1 | 折2 | 折3 | 平均 |
+|---|---:|---:|---:|---:|---:|
+| ctrs4（第 4 種子，無外部） | 0.9621 | 0.8024 | 0.5772 | 0.6843 | 0.7565 |
+| ISM diode 比例 0.25 | 0.9621 | 0.7688 | 0.1052 | 0.5890 | 0.6063 |
+| 3 種子＋ctrs4 | 0.9731 | 0.8592 | 0.6818 | 0.7037 | 0.8044 |
+| 3 種子＋ISM diode25 | 0.9731 | 0.8701 | 0.6565 | 0.7037 | 0.8008 |
+- 比例降到 0.25 單模型反而更差（0.606），折2 仍崩 → 不是比例問題，是資料樣貌不像。
+- 只多一個種子，ensemble 就在 0.800–0.823 之間跳動；先前 3 種子＋ISM 的 +0.009 落在雜訊內。ISM 不進 pipeline。
