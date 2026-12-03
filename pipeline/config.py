@@ -28,6 +28,12 @@ DEFECTS = {
     "crack": dict(modality="EO", flags=["--eo-texture", "1"], seeds=(1, 2, 3), threshold=0.5),
 }
 
+# Outside training data (off unless PIPELINE_EXTRA=<set>:<share>, e.g. diode:0.25).
+# InfraredSolarModules (Raptor Maps, MIT), packed by scripts/build_extra_bank.py; hotspot only.
+EXTRA_DATA = dict(defect="hotspot",
+                  url="https://raw.githubusercontent.com/RaptorMaps/InfraredSolarModules/master/2020-02-14_InfraredSolarModules.zip",
+                  sha256="b82c706bc719b045ac4f8930570d81767a8a170d0998ca3e09283b585db05b5e")
+
 # Module 4: one cause sentence per defect class.
 REASON = {"hotspot": "推測旁路二極體發生異常，導致該區電池串被迫旁通而發熱。",
           "crack": "表層結構出現破裂，模組完整性受損。"}
