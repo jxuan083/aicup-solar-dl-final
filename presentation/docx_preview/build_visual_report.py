@@ -6,7 +6,7 @@ from docx import Document
 from docx.shared import Inches,Pt,RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH,WD_LINE_SPACING
 
 ROOT=Path(__file__).resolve().parents[2];OUT=Path(__file__).resolve().parent
 AS=OUT/'visual_assets';AS.mkdir(exist_ok=True)
@@ -91,7 +91,8 @@ def page(title,first=False):
 def text(s):doc.add_paragraph(s)
 def picture(path,caption,maxheight=7.45,width=7):
     im=Image.open(path);w=min(width,maxheight*im.width/im.height);h=w*im.height/im.width
-    p=doc.add_paragraph();p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_after=Pt(4)
+    p=doc.add_paragraph();p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.space_before=Pt(6);p.paragraph_format.space_after=Pt(4)
+    p.paragraph_format.line_spacing=Pt(h*72+4);p.paragraph_format.line_spacing_rule=WD_LINE_SPACING.AT_LEAST
     shape=p.add_run().add_picture(str(path),width=Inches(w));shape._inline.docPr.set('descr',caption)
     doc.add_paragraph(caption,'Caption');areas[-1]+=w*h
 
