@@ -44,7 +44,8 @@ def audit(root,reference_root):
             assert a==b or (a is not None and b is not None and abs(a-b)<1e-12),(fold,key,a,b)
         old_metrics=json.loads((old/'metrics.json').read_text())
         for key in ('average_precision','auroc','false_positives','positives'):
-            assert pair['dinomaly'][key]==old_metrics['conditions']['native'][key]
+            actual=pair['dinomaly'][key];expected=old_metrics['conditions']['native'][key]
+            assert actual==expected or (actual is not None and expected is not None and abs(actual-expected)<1e-12)
         assert pair['dinomaly']['threshold']==old_metrics['threshold']
         rows.append(dict(fold=fold,**pair))
     totals={}
