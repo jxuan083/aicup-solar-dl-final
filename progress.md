@@ -1873,3 +1873,24 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - Roboflow Universe：hotspot 類別約 300 個資料集（Chrome 讀取；WebFetch 被擋）。大的：Tunghai University「Drone」4.25k（fault/hotspot，台灣，需先與測試集比對去重，避免含比賽影像）、UTeM Photovoltaic Array Defect 7.48k、class dataset new2_panel 7.38k（含 Broken crack）、UTeM 3.13k、shuju 3k、ab9353678 2.77k、MAHIDON 2.44k（含 cracks）、MARIUS LEE 2.23k（Bypass Diode/Cell Fault/Hotspot）、thermalimaging 2.23k、Solveview 2.12k、dd 2.11k、GSU 1.74k。裂痕：Crack Solar Panel（CC BY 4.0，387–929 張）、Solar PV Maintenance Combined 2.5k（cracked）。下載需 Roboflow 帳號與 API key（使用者自行申請）。
 - 這些是整張圖＋瑕疵小框，要轉成面板級：用模組一 YOLO 框面板，與瑕疵框重疊的面板當正樣本、其餘當負樣本；先用感知雜湊與測試集比對去重。
 - 其他：PHSNet（J. Imaging 2026）UAV 紅外線熱點 4,025 張／25,181 框，下載處待查；Zenodo 16420123 只有面板框；HF Manishsahu53 22,810 張無標註。
+
+## 2026-12-03 傍晚：四個復現、HF 弱標註、完整 pipeline（含 PVF-10）
+
+### 復現別人的瑕疵偵測方法（同一套 4 折，各自最佳門檻；我的方法用部署的 0.5）
+| 方法 | 對象 | 門檻 0.5 | 各自最佳 | 我的方法 |
+|---|---|---:|---:|---:|
+| PatchCore（Roth 2022） | 裂痕 | 0.039 | 0.177 | 0.833 |
+| Attention MIL（Ilse 2018） | 熱點 | 0.530 | 0.530 | 0.814（單模型 0.750） |
+| VLM 零樣本 Qwen2.5-VL-7B | 熱點 | 0.013 | 0.167（固定比例） | 0.814 |
+| EO＋IR 跨模態融合 | 熱點 | 0.734 | 0.771 | 0.814 |
+- 跨模態融合在折2 0.670（我的單模型 0.417），其他折較低。
+
+### HF 弱標註外部資料（seyeddd/Solar-PV-Clean-Hotspot-Images，single_hotspot 2,549 張 DJI 紅外線，只有整張圖標籤）
+- 無訓練亮點規則挑熱點板（z≥10）：1,616 正、6,462 負；832 張無明顯亮點略過；101 張與測試集相似（dHash ≤6）已剔除。bank 存 /cache/ext/hfweak_bank.npz。
+- 4 折（比例 0.25）：單模型 0.697；3 種子＋HF 0.8310；3 種子＋PVF＋HF 0.8309；對照 3 種子＋普通種子 0.8044。
+
+### 完整 pipeline 從頭跑（solar-full-1203，PIPELINE_EXTRA=1，PVF-10 成員）
+- PIPELINE_OK；VERIFY 存權重重跑：hotspot_s1 max|diff| 0.0058、hotspot_x 0.0072、crack_s1 0.019，判定一致率 ≥99.996%。
+- 輸出：熱點 1,236（偽色 1,118、灰階 118），裂痕 77；12/01 基準版熱點 1,012（偽色 910）、裂痕 66；0.7645 版熱點 927（偽色 823）。重疊：與 12/01 熱點 936、裂痕 59；與 0.7645 熱點 729、裂痕 52。
+- 上傳檔：`submissions/UPLOAD_NOW/submit_pipeline_pvf_2026-12-03.json`（含 PVF）、`submit_pipeline_base_2026-12-01.json`（無外部資料）。
+- 風險：加 PVF 後偽色圖熱點再增加 208 個；先前 threshold050（偽色 1,493）上傳熱點變低，偽色多標的方向需用上傳驗證。
