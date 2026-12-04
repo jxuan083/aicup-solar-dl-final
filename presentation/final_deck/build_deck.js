@@ -102,7 +102,7 @@ function modSlide(title, focus, ok, no, img, cap, notes, src, fs) {
   s.addText("面板框、熱點、裂痕與成因句的模組化流程", { x: 0.8, y: 3.25, w: 11.5, h: 0.6, fontFace: F, fontSize: 22,
     color: "D5DEE7", margin: 0 });
   s.addText("潘振軒　112306034", { x: 0.8, y: 4.6, w: 6, h: 0.45, fontFace: F, fontSize: 20, color: "FFFFFF", margin: 0 });
-  s.addText("最終 pipeline 0.8312，排名 133／366　·　Private 排名：待補", { x: 0.8, y: 5.15, w: 11, h: 0.45, fontFace: F,
+  s.addText("最終上傳 0.8312，截止時第 134 名　·　Private 正式名次：12/09 公布", { x: 0.8, y: 5.15, w: 11, h: 0.45, fontFace: F,
     fontSize: 18, color: "9FB4C7", margin: 0 });
   s.addNotes("這個專題是參加 AI CUP 2026 太陽能板瑕疵與成因競賽的完整過程。Private 排名 12/04 截止後補。");
 }
