@@ -300,7 +300,7 @@ def main():
     ap.add_argument('--augment', type=int, default=1, help='1=random geo/photometric aug on train crops')
     ap.add_argument('--synth-paste', type=int, default=0, help='N real-module Poisson-blend synthetic positives to add')
     ap.add_argument('--synth-bank', type=Path, help='synth_bank.npy of diffusion-generated defect crops to add as positives')
-    ap.add_argument('--extra-bank', type=Path,
+    ap.add_argument('--extra-bank', type=Path, nargs='+',
                     help='npz of outside panel crops: pos/neg arrays [N,H,W] uint8 (e.g. InfraredSolarModules)')
     ap.add_argument('--extra-share', type=float, default=0.5,
                     help='share of positive slots per batch drawn from --extra-bank; as many negative slots '
@@ -370,12 +370,13 @@ def main():
     if args.extra_bank:
         # Outside data stays in its own pools: drawing it at a fixed share keeps the
         # competition panels at least half of every batch however large the outside set is.
-        eb = np.load(args.extra_bank)
         w0, h0 = size
         def lift(a):
             return [np.repeat(cv2.resize(x, (w0, h0), interpolation=cv2.INTER_LINEAR)[None], 3, axis=0) for x in a]
-        extra_pos, extra_neg = lift(eb['pos']), lift(eb['neg'])
-        print(f'extra bank {args.extra_bank.name}: {len(extra_pos)} positives {len(extra_neg)} negatives '
+        for bank in args.extra_bank:  # several sources are pooled; each keeps its own crop size until lifted
+            eb = np.load(bank)
+            extra_pos += lift(eb['pos']); extra_neg += lift(eb['neg'])
+        print(f'extra bank {", ".join(b.name for b in args.extra_bank)}: {len(extra_pos)} positives {len(extra_neg)} negatives '
               f'at share {args.extra_share}', flush=True)
 
     if bool(args.pseudo_positives) != bool(args.pseudo_image_dir):
