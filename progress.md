@@ -1894,3 +1894,9 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - 輸出：熱點 1,236（偽色 1,118、灰階 118），裂痕 77；12/01 基準版熱點 1,012（偽色 910）、裂痕 66；0.7645 版熱點 927（偽色 823）。重疊：與 12/01 熱點 936、裂痕 59；與 0.7645 熱點 729、裂痕 52。
 - 上傳檔：`submissions/UPLOAD_NOW/submit_pipeline_pvf_2026-12-03.json`（含 PVF）、`submit_pipeline_base_2026-12-01.json`（無外部資料）。
 - 風險：加 PVF 後偽色圖熱點再增加 208 個；先前 threshold050（偽色 1,493）上傳熱點變低，偽色多標的方向需用上傳驗證。
+
+## 2026-12-04 跨骨幹 ensemble（老師「ensemble 那幾個大模型」；使用者：「說不定 DINO 需要很多資料」）
+- DINOv3-L，現役配方（拉對比／紋路、全參數微調、16 輪、seed1），4 折門檻 0.5：
+  - 熱點：只用比賽資料 0.674；＋PVF（0.25）0.565；＋PVF＋HF（0.5）0.504 → 外部資料越多越差，「需要更多資料」不成立。
+  - 熱點 ensemble：C-RADIO 3 種子＋DINOv3 0.812；＋DINOv3(PVF) 0.818；＋DINOv3(全部) 0.825；＋PVF＋HF＋DINOv3 0.827；皆未超過 3 種子＋PVF 0.830 → 熱點不加 DINOv3。
+  - 裂痕：DINOv3 單獨 0.727；C-RADIO seed1＋DINOv3 0.863（C-RADIO seed1 0.833）。對照組 C-RADIO 裂痕 seed2、seed3 4 折已啟動（bb-crs2／bb-crs3），比較 3 種子 vs 3 種子＋DINOv3 後決定。
