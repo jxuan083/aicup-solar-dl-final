@@ -24,7 +24,7 @@ COMMON = ["--backbone", "c-radio-v4-h", "--full", "1", "--lr", "1e-5", "--epochs
 DEFECTS = {
     # 4-fold: 3-seed mean probability >= 0.5 -> hotspot F1 0.8139 (fold best 0.5-0.95)
     "hotspot": dict(modality="IR", flags=["--ir-contrast", "1"], seeds=(1, 2, 3), threshold=0.5),
-    # 4-fold: texture-enhanced model probability >= 0.5 -> crack F1 0.8333
+    # 4-fold: 3-seed mean probability >= 0.5 -> crack F1 0.9023 (seed 1 alone 0.8333)
     "crack": dict(modality="EO", flags=["--eo-texture", "1"], seeds=(1, 2, 3), threshold=0.5),
 }
 

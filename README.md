@@ -26,12 +26,13 @@ bash pipeline/run.sh TRAIN_DIR TEST_DIR WORK_DIR [train|infer]
 
 | 項目 | 熱點 | 裂痕 |
 |---|---:|---:|
-| 我的方法（部署組合） | 0.814（加 PVF-10 0.830） | 0.833（單一種子） |
+| 我的方法（部署組合，3 種子） | 0.814（加 PVF-10 0.830） | 0.902 |
 | PatchCore（Roth 2022，各自最佳門檻） | | 0.177 |
 | Attention MIL（Ilse 2018） | 0.530 | |
 | VLM 零樣本 Qwen2.5-VL-7B | 0.167 | |
 | EO＋IR 跨模態融合 | 0.771 | |
 | Dinomaly（Guo 2025，AP，作者原版程式） | | AP 0.715 |
+| C-RADIO 3 種子＋DINOv3-L（跨骨幹 ensemble） | 0.812 | 0.913（未採用：與種子起伏同級） |
 
 完整實驗紀錄：[progress.md](progress.md)；期末簡報：`presentation/final_deck/`；proposal：`proposal/`。
 
