@@ -26,7 +26,7 @@ bash pipeline/run.sh TRAIN_DIR TEST_DIR WORK_DIR [train|infer]
 
 | 項目 | 熱點 | 裂痕 |
 |---|---:|---:|
-| 我的方法（部署組合） | 0.814（加 PVF-10 0.830） | 0.833 |
+| 我的方法（部署組合） | 0.814（加 PVF-10 0.830） | 0.833（單一種子） |
 | PatchCore（Roth 2022，各自最佳門檻） | | 0.177 |
 | Attention MIL（Ilse 2018） | 0.530 | |
 | VLM 零樣本 Qwen2.5-VL-7B | 0.167 | |
