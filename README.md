@@ -1,3 +1,44 @@
+# AI CUP 2026 太陽能板瑕疵與成因｜Deep Learning Final
+
+潘振軒 112306034。現況更新：2026-12-04。Public 最佳 **0.7645**（151／336，2026-11-29）。
+
+## 重現：一條指令從測試影像到上傳檔
+
+```bash
+bash pipeline/run.sh TRAIN_DIR TEST_DIR WORK_DIR [train|infer]
+# 例：bash pipeline/run.sh 9_16_train_set/train 9_30_test_set/test /tmp/work train
+# 加外部資料成員（PVF-10）：PIPELINE_EXTRA=1 bash pipeline/run.sh ...（PVF_ZIP=本機 zip 可略過下載）
+```
+
+| 模組 | 做法 | 程式 |
+|---|---|---|
+| 一、面板框 | YOLOv8-seg（比賽資料微調）；偽色紅外線先還原灰階；遠景 1600／1408 兩尺寸取角點平均 | `pipeline/panels.py` |
+| 二、熱點 | C-RADIOv4-H 全參數微調，紅外線每張圖拉對比，3 種子機率平均 ≥ 0.5 | `src/lora_finetune.py`、`pipeline/score.py` |
+| 三、裂痕 | 同骨幹，可見光紋路強化，3 種子機率平均 ≥ 0.5 | 同上 |
+| 四、成因句 | 熱點、裂痕各一句固定成因句 | `pipeline/assemble.py` |
+
+- 所有設定與門檻都在 `pipeline/config.py`，全部由訓練集 4 折（依官方拍攝組別切分）決定，沒有依測試集調整；新的測試集照同一套程式跑。
+- `train`：重新訓練全部模型並存權重（H100 從頭約 1 小時 45 分，含套件安裝與面板偵測）；`infer`：讀 `WORK_DIR/runs/*/weights` 只做推論。
+- 2026-12-03 在 H100 從頭完整跑過，存權重重跑推論與訓練當下判定一致率 ≥ 99.996%（`progress.md` 同日紀錄）。
+- 外部資料：PVF-10（Wang et al., Applied Energy 2024，非商業研究免費，GitHub wangbobby1026/PVF-Dataset），只作為熱點的第 4 個 ensemble 成員；4 折 0.8139 → 0.8302（對照：多加一個普通種子 0.8044）。
+
+## 4 折結果（門檻 0.5，F1）
+
+| 項目 | 熱點 | 裂痕 |
+|---|---:|---:|
+| 我的方法（部署組合） | 0.814（加 PVF-10 0.830） | 0.833 |
+| PatchCore（Roth 2022，各自最佳門檻） | | 0.177 |
+| Attention MIL（Ilse 2018） | 0.530 | |
+| VLM 零樣本 Qwen2.5-VL-7B | 0.167 | |
+| EO＋IR 跨模態融合 | 0.771 | |
+| Dinomaly（Guo 2025，AP，作者原版程式） | | AP 0.715 |
+
+完整實驗紀錄：[progress.md](progress.md)；期末簡報：`presentation/final_deck/`；proposal：`proposal/`。
+
+---
+
+## 歷史紀錄（2026-10～11 月，數字為當時狀態）
+
 > 最新平台回報（2026-11-09）：**0.1287978，194/204，文字0分**。本地舊代理0.8100不能當官網能力證據；[原始結果](docs/results/2026-11-09_best_development.json)與[同賽GitHub／公開模型查核](research_notes/github_2026-11-09/summary.md)。以下較早實驗數字保留為歷史。
 
 # AI CUP 2026 太陽能板缺陷辨識｜Deep Learning Final
