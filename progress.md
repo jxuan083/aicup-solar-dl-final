@@ -1901,3 +1901,7 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
   - 熱點 ensemble：C-RADIO 3 種子＋DINOv3 0.812；＋DINOv3(PVF) 0.818；＋DINOv3(全部) 0.825；＋PVF＋HF＋DINOv3 0.827；皆未超過 3 種子＋PVF 0.830 → 熱點不加 DINOv3。
   - 裂痕：DINOv3 單獨 0.727；C-RADIO seed1＋DINOv3 0.863（C-RADIO seed1 0.833）。對照組 C-RADIO 裂痕 seed2、seed3 4 折已啟動（bb-crs2／bb-crs3），比較 3 種子 vs 3 種子＋DINOv3 後決定。
 - 裂痕對照（C-RADIO 紋路配方）：seed2 0.866、seed3 0.874；seed1+2 0.916；**3 種子 0.902（現役 pipeline）**；3 種子＋DINOv3 0.913。DINOv3 只 +0.011，小於種子組合的起伏（2 種子 0.916 > 3 種子 0.902），先前 +0.030 來自成員數而非骨幹 → 跨骨幹 ensemble 不採用。README／簡報／config 的裂痕數字由單種子 0.833 更正為 3 種子 0.902。
+
+## 2026-12-04 18:54 上傳 `submit_pipeline_base_2026-12-01.json`（pipeline 原版，無外部資料）= **0.8312155**（133/366）
+- F1_TIoU 0.75887、TEXT 1.0；panel 0.90338、hotspot 0.53916、crack **0.83408**（0.7645 版：0.889／0.513／0.588）。
+- 裂痕大進步來自 3 種子機率 ≥0.5 取代固定比例（4 折 0.902 方向一致）。下一步：上傳 PVF 版比熱點，23:59 前最後上傳較高者。
