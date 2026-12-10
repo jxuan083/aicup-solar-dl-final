@@ -280,6 +280,25 @@ function focus(title, i, f, r, lines, note, srcT) {
   srcLine(s, "4 折各距離 F1；分類器 C-RADIOv4-H（6.53 億參數，NVIDIA 2026）全參數微調");
   s.addNotes("（30 秒）我的想法是每張圖依自己的亮度範圍拉對比，偽色圖先還原。分距離看：近景本來就好，0.920 到 0.948；中景從 0.090 跳到 0.744，因為中景亮條紋在原圖對比太低，模型抓得到位置但分數被壓得很低；遠景持平。分類器是 C-RADIOv4-H 全參數微調，3 個種子平均後 4 折 0.814。");
 }
+// 11 Interpretation + short history
+{
+  const s = base("熱點驗證 0.814、測試只有 0.539，推測主要落在訓練集沒有的偽色圖");
+  strip(s, 2);
+  img(s, EDA("19_pseudocolor_zoom.png"), M, 1.45, 12.33, 3107 / 573);
+  s.addText([{ text: "0.814", options: { color: C.navy } }, { text: "  →  ", options: { color: C.muted } }, { text: "0.539", options: { color: C.red } }],
+    { x: M, y: 4.0, w: 6.2, h: 1.0, fontFace: F, fontSize: 54, bold: true, margin: 0 });
+  txt(s, [{ text: "4 折驗證 → Public 測試（熱點）", options: { breakLine: true, color: C.muted } },
+          { text: "測試 1,012 個熱點中 910 個在偽色圖" }],
+      { x: M, y: 5.05, w: 6.2, h: 1.8 });
+  s.addChart(pres.charts.LINE, [{ name: "Public", labels: ["11/10", "11/29", "12/04"], values: [0.6312, 0.7645, 0.8312] }],
+    { x: 7.2, y: 4.0, w: 5.63, h: 2.85, chartColors: [C.navy], lineSize: 3, lineDataSymbolSize: 8, showValue: true,
+      dataLabelFormatCode: "0.000", dataLabelFontSize: 14, dataLabelFontFace: F, dataLabelPosition: "t", catAxisLabelFontFace: F,
+      catAxisLabelFontSize: 14, valAxisMinVal: 0.55, valAxisMaxVal: 0.9, valAxisHidden: true, valGridLine: { style: "none" },
+      showLegend: false, showTitle: true, title: "Public 歷程（Private 0.8045）", titleFontFace: F, titleFontSize: 14 });
+  srcLine(s, "跨色表一致性：arXiv 2512.06504 (2025)");
+  s.addNotes("（40 秒）上圖是同一塊偽色區域的四種還原方式，還原只是近似。熱點 4 折 0.814，測試只有 0.539，測試熱點九成在偽色圖，4 折量不到，這是推測、沒有直接驗證。右下是分數歷程，最後 Public 0.8312、Private 0.8045。下一步是讓模型直接學跨色表不變的特徵。謝謝。");
+}
+
 focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902", 2, "farsim.jpg", 608 / 380,
   [{ text: "只訓最後一層：裂痕 0", options: { breakLine: true } },
    { text: "全參數微調：Public 0.475 → 0.588", options: { breakLine: true } },
@@ -368,25 +387,6 @@ focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, nul
   s.addNotes("（45 秒）驗證依官方拍攝組別切 4 折，因為訓練集多是連拍，隨機切會高估。所有方法在同一套折上比。裂痕：PatchCore 0.177，我 0.902。熱點：VLM 0.167、MIL 0.530、融合 0.771，我 0.814。前人方法取它們自己最好的門檻，對它們有利。");
 }
 
-
-// 11 Interpretation + short history
-{
-  const s = base("熱點驗證 0.814、測試只有 0.539，推測主要落在訓練集沒有的偽色圖");
-  strip(s, 3);
-  img(s, EDA("19_pseudocolor_zoom.png"), M, 1.45, 12.33, 3107 / 573);
-  s.addText([{ text: "0.814", options: { color: C.navy } }, { text: "  →  ", options: { color: C.muted } }, { text: "0.539", options: { color: C.red } }],
-    { x: M, y: 4.0, w: 6.2, h: 1.0, fontFace: F, fontSize: 54, bold: true, margin: 0 });
-  txt(s, [{ text: "4 折驗證 → Public 測試（熱點）", options: { breakLine: true, color: C.muted } },
-          { text: "測試 1,012 個熱點中 910 個在偽色圖" }],
-      { x: M, y: 5.05, w: 6.2, h: 1.8 });
-  s.addChart(pres.charts.LINE, [{ name: "Public", labels: ["11/10", "11/29", "12/04"], values: [0.6312, 0.7645, 0.8312] }],
-    { x: 7.2, y: 4.0, w: 5.63, h: 2.85, chartColors: [C.navy], lineSize: 3, lineDataSymbolSize: 8, showValue: true,
-      dataLabelFormatCode: "0.000", dataLabelFontSize: 14, dataLabelFontFace: F, dataLabelPosition: "t", catAxisLabelFontFace: F,
-      catAxisLabelFontSize: 14, valAxisMinVal: 0.55, valAxisMaxVal: 0.9, valAxisHidden: true, valGridLine: { style: "none" },
-      showLegend: false, showTitle: true, title: "Public 歷程（Private 0.8045）", titleFontFace: F, titleFontSize: 14 });
-  srcLine(s, "跨色表一致性：arXiv 2512.06504 (2025)");
-  s.addNotes("（40 秒）上圖是同一塊偽色區域的四種還原方式，還原只是近似。熱點 4 折 0.814，測試只有 0.539，測試熱點九成在偽色圖，4 折量不到，這是推測、沒有直接驗證。右下是分數歷程，最後 Public 0.8312、Private 0.8045。下一步是讓模型直接學跨色表不變的特徵。謝謝。");
-}
 
 // 12 References (not presented)
 {
