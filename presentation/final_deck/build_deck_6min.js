@@ -107,28 +107,43 @@ function strip(s, cur) {
 }
 function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio }); return y + w / ratio; }
 
-// 1 Cover (COVER=A: photo pair right; COVER=B: full-bleed photo under dark overlay)
+// 1 Cover. COVER=A photo pair right / B full-bleed photo; THEME picks the colour scheme.
+const THEMES = {
+  black: { bg: "0B0B0C", title: "FFFFFF", sub: "A6A6A6", stat: "FFFFFF", accent: "E0453A" },
+  white: { bg: "FFFFFF", title: "1A1A1A", sub: "6B6B6B", stat: "1A1A1A", accent: "C00000" },
+  charcoal: { bg: "2B2F33", title: "FFFFFF", sub: "B9BEC3", stat: "FFFFFF", accent: "F2A541" },
+  navy: { bg: C.dark, title: "FFFFFF", sub: "9FB4C7", stat: "FFFFFF", accent: "FFFFFF" },
+};
 {
   const s = pres.addSlide(); page += 1;
-  const mode = process.env.COVER || "A";
-  s.background = { color: C.dark };
+  const mode = process.env.COVER || "T", T = THEMES[process.env.THEME || "white"];
+  s.background = { color: T.bg };
   if (mode === "A") {
     s.addImage({ path: IMG("eo_panels.jpg"), x: 6.9, y: 0, w: 6.43, h: 3.75, sizing: { type: "cover", w: 6.43, h: 3.75 } });
     s.addImage({ path: IMG("ir_panels.jpg"), x: 6.9, y: 3.75, w: 6.43, h: 3.75, sizing: { type: "cover", w: 6.43, h: 3.75 } });
     s.addText("可見光 EO", { x: 7.1, y: 3.3, w: 3, h: 0.35, fontFace: F, fontSize: 14, color: "FFFFFF", bold: true, margin: 0 });
     s.addText("紅外線 IR", { x: 7.1, y: 7.05, w: 3, h: 0.35, fontFace: F, fontSize: 14, color: "FFFFFF", bold: true, margin: 0 });
-  } else {
+  } else if (mode === "B") {
     s.addImage({ path: IMG("eo_panels.jpg"), x: 0, y: 0, w: W, h: 7.5, sizing: { type: "cover", w: W, h: 7.5 } });
-    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: 7.5, fill: { color: C.dark, transparency: 22 }, line: { type: "none" } });
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: 7.5, fill: { color: T.bg, transparency: 22 }, line: { type: "none" } });
   }
+  if (mode === "T") {
+    s.addText("深度學習期末專題 · AI CUP 2026 太陽能板瑕疵與成因競賽", { x: 0.9, y: 1.6, w: 11.5, h: 0.45, fontFace: F, fontSize: 20, color: T.sub, margin: 0 });
+    s.addText("從空拍影像找出故障太陽能板", { x: 0.9, y: 2.2, w: 11.5, h: 1.1, fontFace: F, fontSize: 48, bold: true, color: T.title, margin: 0 });
+    s.addText([{ text: "Private ", options: { color: T.sub } }, { text: "0.8045", options: { color: T.accent } }], { x: 0.9, y: 3.75, w: 11.5, h: 0.9, fontFace: F, fontSize: 44, bold: true, margin: 0 });
+    s.addText("第 101 / 368 名　·　Public 0.8312　·　Baseline 0.6523", { x: 0.9, y: 4.7, w: 11.5, h: 0.45, fontFace: F, fontSize: 20, color: T.sub, margin: 0 });
+    s.addText("潘振軒　112306034", { x: 0.9, y: 5.7, w: 11.5, h: 0.45, fontFace: F, fontSize: 20, color: T.title, margin: 0 });
+    s.addNotes("（10 秒）AI CUP 太陽能板瑕疵競賽，最後 Private 0.8045，368 隊第 101 名。");
+  } else {
   const tw = mode === "A" ? 5.9 : 11.5, ty = mode === "A" ? 1.7 : 3.4;
-  s.addText("深度學習期末專題 · AI CUP 2026", { x: 0.7, y: ty, w: tw, h: 0.4, fontFace: F, fontSize: 18, color: "9FB4C7", margin: 0 });
-  s.addText(mode === "A" ? "從空拍影像\n找出故障太陽能板" : "從空拍影像找出故障太陽能板", { x: 0.7, y: ty + 0.5, w: tw, h: mode === "A" ? 1.7 : 0.9, fontFace: F, fontSize: 40, bold: true, color: "FFFFFF", margin: 0, valign: "top" });
+  s.addText("深度學習期末專題 · AI CUP 2026", { x: 0.7, y: ty, w: tw, h: 0.4, fontFace: F, fontSize: 18, color: T.sub, margin: 0 });
+  s.addText(mode === "A" ? "從空拍影像\n找出故障太陽能板" : "從空拍影像找出故障太陽能板", { x: 0.7, y: ty + 0.5, w: tw, h: mode === "A" ? 1.7 : 0.9, fontFace: F, fontSize: 40, bold: true, color: T.title, margin: 0, valign: "top" });
   const y2 = ty + (mode === "A" ? 2.4 : 1.6);
-  s.addText("Private 0.8045", { x: 0.7, y: y2, w: tw, h: 0.75, fontFace: F, fontSize: 36, bold: true, color: "FFFFFF", margin: 0 });
-  s.addText(mode === "A" ? "第 101 / 368 名\nPublic 0.8312　·　Baseline 0.6523" : "第 101 / 368 名　·　Public 0.8312　·　Baseline 0.6523", { x: 0.7, y: y2 + 0.75, w: tw, h: mode === "A" ? 0.75 : 0.4, fontFace: F, fontSize: 18, color: "D5DEE7", margin: 0 });
-  s.addText("潘振軒　112306034", { x: 0.7, y: y2 + 1.75, w: tw, h: 0.4, fontFace: F, fontSize: 18, color: "FFFFFF", margin: 0 });
+  s.addText([{ text: "Private ", options: { color: T.sub } }, { text: "0.8045", options: { color: T.accent } }], { x: 0.7, y: y2, w: tw, h: 0.75, fontFace: F, fontSize: 36, bold: true, margin: 0 });
+  s.addText(mode === "A" ? "第 101 / 368 名\nPublic 0.8312　·　Baseline 0.6523" : "第 101 / 368 名　·　Public 0.8312　·　Baseline 0.6523", { x: 0.7, y: y2 + 0.75, w: tw, h: mode === "A" ? 0.75 : 0.4, fontFace: F, fontSize: 18, color: T.sub, margin: 0 });
+  s.addText("潘振軒　112306034", { x: 0.7, y: y2 + 1.75, w: tw, h: 0.4, fontFace: F, fontSize: 18, color: T.title, margin: 0 });
   s.addNotes("（10 秒）AI CUP 太陽能板瑕疵競賽，最後 Private 0.8045，368 隊第 101 名。");
+  }
 }
 
 // 2 Task
