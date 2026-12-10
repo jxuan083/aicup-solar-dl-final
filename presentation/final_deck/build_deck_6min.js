@@ -324,14 +324,14 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
       { x: 8.0, y: 1.4, w: 4.83, h: 3.5, fontSize: 20, paraSpaceAfter: 14 });
   txt(s, [{ text: "我做了什麼", options: { bold: true, color: C.navy, breakLine: true } },
           { text: "作者原版程式，只餵比賽的正常面板；官方拍攝組別 4 折、16 個模型", options: { breakLine: true } },
-          { text: "門檻：正常板異常分數的第 99 百分位（假設沒有裂痕標註）", options: { breakLine: true } },
+          { text: "Threshold：正常板異常分數的第 99 百分位（假設沒有裂痕標註）", options: { breakLine: true } },
           { text: "對照組：同樣特徵與評分，只把「重建」換成「拿最像的正常訓練板比」", options: {} }],
       { x: M, y: y0 + ih + 0.25, w: 12.33, h: 1.7, fontSize: 17 });
   srcLine(s, "圖：Guo et al. (2025) Dinomaly, CVPR, Fig. 2（紅色編號為本報告加註）");
-  s.addNotes("（40 秒）Dinomaly 不生圖片，它重建的是特徵。第一步用凍結的 DINOv2 把面板切小塊抽特徵；第二步故意加雜訊，避免模型直接把輸入複製回去；第三步用 Transformer、只拿正常板訓練，學會把特徵還原成正常的樣子；第四步比較原始和重建特徵，重建不回來的地方就是異常。我做的事：用作者原版程式，只餵比賽的正常面板，官方 4 折訓練 16 個模型；門檻用正常板分數的第 99 百分位；另外做一個對照組，只把重建換成直接拿最像的正常訓練板比。");
+  s.addNotes("（40 秒）Dinomaly 不生圖片，它重建的是特徵。第一步用凍結的 DINOv2 把面板切小塊抽特徵；第二步故意加雜訊，避免模型直接把輸入複製回去；第三步用 Transformer、只拿正常板訓練，學會把特徵還原成正常的樣子；第四步比較原始和重建特徵，重建不回來的地方就是異常。我做的事：用作者原版程式，只餵比賽的正常面板，官方 4 折訓練 16 個模型；threshold 用正常板分數的第 99 百分位；另外做一個對照組，只把重建換成直接拿最像的正常訓練板比。");
 }
 {
-  const s = base("Dinomaly 結果：依可疑度排名，裂痕大多集中在前面，但實際設定門檻失敗");
+  const s = base("Dinomaly 結果：依可疑度排名，裂痕大多集中在前面，但實際設定 threshold 失敗");
   strip(s, 2);
   txt(s, [{ text: "原本想解決：遠景裂痕沒有標註，監督式學不到 → 改成只學正常板，看能否把裂痕當異常抓出來", options: { color: C.navy } }],
       { x: M, y: 1.08, w: 12.33, h: 0.35, fontSize: 16 });
@@ -341,14 +341,14 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
       { x: 6.1, y: 1.6, w: 6.73, h: 0.8 });
   s.addText([{ text: "0.715", options: { color: C.red } }, { text: "  vs  對照 ", options: { color: C.muted, fontSize: 24 } }, { text: "0.210", options: { color: C.muted } }],
     { x: 6.1, y: 2.45, w: 6.73, h: 0.9, fontFace: F, fontSize: 48, bold: true, margin: 0 });
-  txt(s, [{ text: "實際設定門檻：只讓 1% 的正常板超過", options: { bold: true, breakLine: true } },
+  txt(s, [{ text: "實際設定 threshold：只讓 1% 的正常板超過", options: { bold: true, breakLine: true } },
           { text: "352 片裂痕只有 18 片超過，另有 600 片正常板誤報", options: { breakLine: true } },
           { text: " ", options: { breakLine: true } },
           { text: "→ 大多數裂痕沒有比最可疑的那 1% 正常板更可疑", options: { bold: true, color: C.navy } }],
       { x: 6.1, y: 3.65, w: 6.73, h: 3.0 });
   cap(s, "左上輸入、右上 Dinomaly 異常圖、左下對照組異常圖、右下對照選中的正常板", M, 6.3, 5.4);
   srcLine(s, "4 折、單一種子；AP 只計有裂痕的 3 折；共 352 片裂痕、29,553 片正常板");
-  s.addNotes("（35 秒）回顧一下目的：遠景裂痕沒有標註，監督式學不到，所以想試只學正常板、把裂痕當異常抓出來。左邊是一塊裂痕板：右上是 Dinomaly 的異常圖，紅色區域比較集中；左下對照組的紅色散得比較開。依可疑度把所有面板排名，Dinomaly 的裂痕大多集中在前面，AP 0.715，對照只有 0.210。但實際要設門檻時失敗了：沒有裂痕標註，只能用正常板定線、只讓 1% 正常板超過，結果 352 片裂痕只有 18 片超過，還有 600 片誤報。大多數裂痕沒有比最可疑的正常板更可疑，所以比賽沒有採用。");
+  s.addNotes("（35 秒）回顧一下目的：遠景裂痕沒有標註，監督式學不到，所以想試只學正常板、把裂痕當異常抓出來。左邊是一塊裂痕板：右上是 Dinomaly 的異常圖，紅色區域比較集中；左下對照組的紅色散得比較開。依可疑度把所有面板排名，Dinomaly 的裂痕大多集中在前面，AP 0.715，對照只有 0.210。但實際要設 threshold 時失敗了：沒有裂痕標註，只能用正常板定線、只讓 1% 正常板超過，結果 352 片裂痕只有 18 片超過，還有 600 片誤報。大多數裂痕沒有比最可疑的正常板更可疑，所以比賽沒有採用。");
 }
 {
   const s = base("縮到遠景大小，Dinomaly 裂痕 AP 從 0.715 掉到 0.17");
