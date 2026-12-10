@@ -229,34 +229,29 @@ function focus(title, i, f, r, lines, note, srcT) {
   if (srcT) srcLine(s, srcT);
   s.addNotes(note);
 }
-// Module 1a: box accuracy, 4-fold, same protocol for every step
+// Module 1: box accuracy (4-fold) + pseudo-colour restore, one slide
 {
-  const s = base("模組一：重訓、去重複、沿邊緣貼齊，紅外線面板 F1 0.876 → 0.922");
+  const s = base("模組一：重訓、去重複、邊緣貼齊、偽色還原，面板框一步步變準");
   strip(s, 2);
   archBand(s, 0);
-  const L = ["原偵測模型", "每折重訓", "＋去重複框", "＋邊緣貼齊"];
+  const L = ["原模型", "每折重訓", "＋去重複", "＋邊緣貼齊"];
   s.addChart(pres.charts.BAR, [
     { name: "可見光 EO", labels: L, values: [0.894, 0.872, 0.874, 0.887] },
     { name: "紅外線 IR", labels: L, values: [0.876, 0.894, 0.895, 0.922] }],
-    { x: M, y: 3.15, w: 7.6, h: 3.75, barDir: "col", barGapWidthPct: 55, chartColors: ["C9CED3", C.red], showValue: true,
-      dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", dataLabelFontSize: 13, dataLabelFontFace: F,
-      catAxisLabelFontFace: F, catAxisLabelFontSize: 15, valAxisMinVal: 0.8, valAxisMaxVal: 0.95, valAxisHidden: true,
-      valGridLine: { style: "none" }, showLegend: true, legendPos: "t", legendFontFace: F, legendFontSize: 14 });
-  txt(s, [{ text: "YOLOv8 分割模型框面板", options: { breakLine: true } },
-          { text: "去重複：刪掉重疊框", options: { breakLine: true } },
-          { text: "邊緣貼齊：沿亮度變化把框邊推到面板邊緣", options: { breakLine: true } },
-          { text: " ", options: { breakLine: true } },
-          { text: "遠景再用 1408＋1600 兩種解析度取平均", options: { bold: true, breakLine: true } },
-          { text: "IR 0.926 → 0.936、EO 0.940 → 0.948", options: { color: C.muted } }],
-      { x: 8.5, y: 3.3, w: 4.33, h: 3.6, fontSize: 18 });
-  srcLine(s, "面板框 F1（tightness-aware IoU）；前四欄為 4 折平均，遠景解析度為驗證集遠景 147 張");
-  s.addNotes("（30 秒）面板框是所有分數的基礎，因為瑕疵框就是面板框。用比賽資料每折重訓後，紅外線從 0.876 到 0.894；去掉重疊框再小幅提升；最有效的是沿亮度變化把框邊推到面板邊緣，紅外線到 0.922。遠景面板很小，再用兩種高解析度推論取平均。可見光重訓後略降，最後貼邊拉回 0.887。");
+    { x: M, y: 3.1, w: 6.2, h: 3.8, barDir: "col", barGapWidthPct: 55, chartColors: ["C9CED3", C.red], showValue: true,
+      dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", dataLabelFontSize: 12, dataLabelFontFace: F,
+      catAxisLabelFontFace: F, catAxisLabelFontSize: 14, valAxisMinVal: 0.8, valAxisMaxVal: 0.95, valAxisHidden: true,
+      valGridLine: { style: "none" }, showLegend: true, legendPos: "t", legendFontFace: F, legendFontSize: 13,
+      showTitle: true, title: "面板框 F1（4 折）", titleFontFace: F, titleFontSize: 14 });
+  img(s, IMG("rebox.jpg"), 6.95, 3.2, 5.88, 900 / 383);
+  txt(s, [{ text: "偽色圖先還原成灰階再框：0.668 → 0.867", options: { bold: true, breakLine: true } },
+          { text: "遠景再用 1408＋1600 兩種解析度取平均", options: { color: C.muted, breakLine: true } },
+          { text: "邊緣貼齊＝沿亮度變化把框邊推到面板邊", options: { color: C.muted } }],
+      { x: 6.95, y: 3.3 + 5.88 * 383 / 900, w: 5.88, h: 1.3, fontSize: 16 });
+  srcLine(s, "左：4 折平均；右圖左直接框、右還原後重框；YOLOv8-seg：Ultralytics (2023)");
+  s.addNotes("（35 秒）瑕疵框就是面板框，所以框準是所有分數的基礎。YOLOv8 每折用比賽資料重訓，紅外線 0.876 到 0.894；刪掉重疊框；沿亮度變化把框邊推到面板邊緣，紅外線到 0.922。可見光重訓略降，貼邊後拉回 0.887。右邊是測試集偽色熱像：直接框會漏，先還原成灰階再框，面板分數 0.668 回到 0.867。遠景再用兩種高解析度推論取平均。");
 }
-focus("模組一：偽色圖先還原成灰階再框，面板分數 0.668 → 0.867", 0, "rebox.jpg", 900 / 383,
-  [{ text: "測試集有 200 張偽色熱像，訓練集沒有", options: { breakLine: true } },
-   { text: " ", options: { breakLine: true } },
-   { text: "左：直接框　右：還原後重框", options: { color: C.muted } }],
-  "（25 秒）測試集有 200 張換了色表的偽色熱像，訓練集一張都沒有。直接框會漏，先還原成灰階再框，面板分數從 0.668 回到 0.867。", "YOLOv8-seg：Ultralytics (2023)");
+
 // Module 2a: three shooting distances (user's design)
 {
   const s = base("模組二：熱點依拍攝距離分三層，每層的樣子與成因都不同");
@@ -292,8 +287,58 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
    { text: " ", options: { breakLine: true } },
    { text: "圖：左近景原圖，右縮小模擬遠景（Public 掉分，未採用）", options: { color: C.muted, breakLine: true } },
    { text: " ", options: { breakLine: true } },
-   { text: "遠景裂痕訓練集沒有標註 → 改試 Dinomaly 只學正常板（見實驗頁）", options: { bold: true, color: C.navy } }],
+   { text: "遠景裂痕訓練集沒有標註 → 改試 Dinomaly 只學正常板（見下頁）", options: { bold: true, color: C.navy } }],
   "（25 秒）裂痕只出現在近景。全參數微調是裂痕單步進步最多的改動；最後用 3 個種子機率 ≥ 0.5 取代固定比例，Public 裂痕到 0.834。右圖是模擬遠景的嘗試，Public 反而掉分，所以沒採用。遠景裂痕在訓練集完全沒有標註，監督式學不到，這就是我後面試 Dinomaly、只用正常板訓練的原因。");
+// Dinomaly, following the crack module (why: far-range cracks have no labels)
+{
+  const s = base("Dinomaly 實驗設計：只用正常板訓練，和正常樣板對照只換一件事");
+  strip(s, 2);
+  img(s, IMG("dino_flow.png"), M, 1.35, 7.3, 1400 / 690);
+  txt(s, [{ text: "為什麼試", options: { bold: true, color: C.navy, breakLine: true } },
+          { text: "遠景裂痕沒有標註；老師建議自監督、學正常的東西", options: { breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "怎麼做", options: { bold: true, color: C.navy, breakLine: true } },
+          { text: "作者原版程式，只餵正常面板", options: { breakLine: true } },
+          { text: "官方拍攝組別 4 折，共 16 個模型", options: { breakLine: true } },
+          { text: "門檻：正常板異常分數的第 99 百分位", options: { breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "對照：直接拿最像的正常訓練面板比", options: { color: C.muted } }],
+      { x: 8.2, y: 1.45, w: 4.63, h: 5.4, fontSize: 18 });
+  srcLine(s, "Guo et al. (2025) Dinomaly, CVPR；特徵為凍結的 DINOv2");
+  s.addNotes("（30 秒）遠景裂痕在訓練集沒有標註，老師也建議試自監督、只學正常的東西，所以我用 Dinomaly。它只拿正常面板訓練，學會重建正常的特徵；裂痕重建不出來，差距就是異常分數。為了證明有效，我做了一個對照組：同樣的特徵、同樣的評分，只把重建換成直接拿最像的正常訓練面板比。官方組別 4 折，門檻用正常板分數的第 99 百分位。");
+}
+{
+  const s = base("Dinomaly 結果：排序能力是對照的 3 倍，但固定門檻只抓到 18 / 352 片");
+  strip(s, 2);
+  img(s, IMG("dino_case.png"), M, 1.35, 4.5, 816 / 888);
+  s.addText([{ text: "0.715", options: { color: C.red } }, { text: "  vs  ", options: { color: C.muted, fontSize: 28 } }, { text: "0.210", options: { color: C.muted } }],
+    { x: 6.1, y: 1.5, w: 6.7, h: 1.0, fontFace: F, fontSize: 54, bold: true, margin: 0 });
+  txt(s, [{ text: "裂痕 AP（排序能力）：Dinomaly vs 正常樣板", options: { color: C.muted, breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "用正常板定門檻後：", options: { bold: true, breakLine: true } },
+          { text: "抓到裂痕 18 / 352（5.1%），誤報 600 片", options: { breakLine: true } },
+          { text: "對照組只抓到 4 片", options: { color: C.muted, breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "→ 分得出誰比較可疑，但還不能直接當偵測器", options: { bold: true, color: C.navy } }],
+      { x: 6.1, y: 2.65, w: 6.73, h: 4.2, fontSize: 20 });
+  cap(s, "左上輸入、右上 Dinomaly 異常圖、左下對照組異常圖、右下對照選中的正常板", M, 6.3, 5.3);
+  srcLine(s, "4 折、單一種子；AP 只計有裂痕的 3 折；共 352 片裂痕、29,553 片正常板");
+  s.addNotes("（35 秒）左邊是一塊裂痕板：右上是 Dinomaly 的異常圖，紅色區域比較集中；左下對照組的紅色散得比較開。量化上，裂痕 AP，也就是把裂痕排在前面的能力，Dinomaly 0.715，對照只有 0.210。但用正常板定門檻後，352 片裂痕只抓到 18 片，還有 600 片誤報。所以它分得出誰比較可疑，還不能直接當偵測器，比賽上沒有採用。");
+}
+{
+  const s = base("縮到遠景大小，Dinomaly 裂痕 AP 從 0.715 掉到 0.17");
+  strip(s, 2);
+  img(s, IMG("dino.jpg"), M, 1.35, 8.2, 1000 / 483);
+  txt(s, [{ text: "把近景裂痕板縮小模擬遠景", options: { breakLine: true } },
+          { text: "原圖　0.715", options: { breakLine: true } },
+          { text: "短邊 85 px　0.50", options: { breakLine: true } },
+          { text: "短邊 42 px　0.17", options: { bold: true, color: C.red, breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "拿掉雜訊瓶頸（消融）：0.643", options: { color: C.muted } }],
+      { x: 9.0, y: 1.5, w: 3.83, h: 5.3, fontSize: 20 });
+  srcLine(s, "縮小為模擬退化，沒有像素級裂痕答案；單一種子");
+  s.addNotes("（25 秒）最後回到遠景：我把近景裂痕板縮小到遠景的大小。短邊 85 像素時 AP 掉到 0.50，42 像素只剩 0.17。代表在遠景解析度下，裂痕這種細線本身就幾乎看不見，問題不只是沒有標註。拿掉 Dinomaly 的雜訊瓶頸 AP 降到 0.643，作者的設計在這裡也有效。");
+}
 focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, null, 1,
   [{ text: "熱點：研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。", options: { breakLine: true } },
    { text: "裂痕：該模組板破損，裂縫波及內部導電結構。", options: { breakLine: true } },
@@ -323,23 +368,6 @@ focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, nul
   s.addNotes("（45 秒）驗證依官方拍攝組別切 4 折，因為訓練集多是連拍，隨機切會高估。所有方法在同一套折上比。裂痕：PatchCore 0.177，我 0.902。熱點：VLM 0.167、MIL 0.530、融合 0.771，我 0.814。前人方法取它們自己最好的門檻，對它們有利。");
 }
 
-
-// 11 Dinomaly (teacher's self-supervised suggestion)
-{
-  const s = base("Dinomaly 只學正常板：裂痕 AP 0.715，縮到遠景大小降到 0.17");
-  strip(s, 3);
-  img(s, IMG("dino.jpg"), M, 1.4, 8.0, 1000 / 483);
-  txt(s, [{ text: "回應老師「自監督、學正常的東西」", options: { bold: true, color: C.navy, breakLine: true } },
-          { text: "作者原版程式，官方 4 折", options: { breakLine: true } },
-          { text: "裂痕 AP 0.715", options: { bold: true, color: C.red, breakLine: true } },
-          { text: "對照：正常樣板最近鄰 0.210", options: { breakLine: true } },
-          { text: "短邊 85 px：0.50；42 px：0.17", options: { breakLine: true } },
-          { text: " ", options: { breakLine: true } },
-          { text: "單一種子；用正常板定門檻漏抓多，未用於比賽", options: { color: C.muted } }],
-      { x: 8.8, y: 1.5, w: 4.03, h: 5.3, fontSize: 18 });
-  srcLine(s, "Guo et al. (2025) Dinomaly, CVPR；AP＝排序能力，與前頁 F1 不同指標");
-  s.addNotes("（35 秒）彭老師建議試自監督、只學正常的東西。我用 Dinomaly 作者原版程式，只拿正常面板訓練，在官方 4 折上裂痕 AP 0.715，正常樣板最近鄰對照只有 0.210。左圖是把面板縮小到遠景大小後 AP 的變化：85 px 掉到 0.50，42 px 只剩 0.17，代表遠景裂痕本身就幾乎看不到。限制是單一種子，而且用正常板定門檻時漏抓很多，所以沒有用在比賽。");
-}
 
 // 11 Interpretation + short history
 {
