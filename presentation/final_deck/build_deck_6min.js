@@ -125,7 +125,7 @@ function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio
   const s = base("每張空拍要框出所有面板，再標出裂痕板與熱點板");
   strip(s, 0);
   img(s, EDA("12_train_0001_explained.png"), M, 1.45, 12.33, 2267 / 720);
-  txt(s, [{ text: "故障板拖低發電，人工逐張看太慢。", options: { breakLine: true } },
+  txt(s, [{ text: "故障板拖低發電，人工逐張看太慢，也沒辦法直接快速肉眼判斷。", options: { breakLine: true } },
           { text: "評分＝0.7 × 框的 F1（框越貼越高）＋ 0.3 × 成因句相似度（BERTScore）", options: { color: C.muted } }],
       { x: M, y: 5.6, w: 12.33, h: 1.2 });
   s.addNotes("（35 秒）左邊可見光判裂痕，右邊紅外線判熱點。綠框是面板，紅框是故障板。瑕疵框就是整塊面板的框，所以本質是：框出每塊板、逐塊分類、配一句成因。");
@@ -135,8 +135,8 @@ function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio
 {
   const s = base("只用比賽提供的 1,046 對影像，初版 Public 做到 0.7645");
   strip(s, 0);
-  img(s, EDA("06_train_samples.png"), M, 1.45, 5.3 * 1543 / 2024, 1543 / 2024);
-  const x = M + 5.3 * 1543 / 2024 + 0.6;
+  img(s, EDA("06_train_samples.png"), M, 1.3, 5.6 * 1543 / 2024, 1543 / 2024);
+  const x = M + 5.6 * 1543 / 2024 + 0.6;
   s.addText("0.7645", { x, y: 1.9, w: 7, h: 1.3, fontFace: F, fontSize: 72, bold: true, color: C.red, margin: 0 });
   txt(s, [{ text: "初版 Public（11/29），高於 Baseline 0.6523", options: { breakLine: true } },
           { text: " ", options: { breakLine: true } },
@@ -148,21 +148,21 @@ function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio
 
 // 4 Related work: paper figures with one-line contrast
 {
-  const s = base("前人四種做法：我採用先框面板再分類，其餘拿來復現比較");
+  const s = base("");
   strip(s, 1);
   const cells = [
     { f: "paper_corley_top.png", r: 1719 / 395, t: "Corley 2025：先框面板再判瑕疵", c: "採用：同樣先框板，但我把瑕疵當逐片分類", hi: true },
     { f: "paper_patchcore.png", r: 1681 / 431, t: "PatchCore 2022：只記正常小塊特徵", c: "比較：不需瑕疵標註，但會抓到污漬反光" },
-    { f: "paper_dinomaly_main.png", r: 2440 / 1219, t: "Dinomaly 2025：重建正常特徵找異常", c: "比較：只學正常板，裂痕排序好但誤報多" },
+    { f: "paper_dinomaly_main.png", r: 2440 / 1219, t: "Dinomaly 2025：重建正常特徵找異常", c: "比較：只學正常板，自監督方向（結果見實驗頁）" },
     { f: "paper_qwen.png", r: 1563 / 1047, t: "Qwen2.5-VL 2025：直接問視覺語言模型", c: "比較：不用訓練，但排不出誰最像熱點" },
   ];
   cells.forEach((c, i) => {
-    const x = M + (i % 2) * 6.27, y = 1.45 + Math.floor(i / 2) * 2.8, w = 5.95, ih = 1.75;
+    const x = M + (i % 2) * 6.27, y = 0.55 + Math.floor(i / 2) * 3.2, w = 5.95, ih = 2.4;
     const iw = Math.min(w, ih * c.r), ihh = iw / c.r;
     s.addImage({ path: IMG(c.f), x: x + (w - iw) / 2, y: y + (ih - ihh) / 2, w: iw, h: ihh });
     if (c.hi) s.addShape(pres.shapes.RECTANGLE, { x: x - 0.05, y: y - 0.05, w: w + 0.1, h: ih + 0.1, fill: { type: "none" }, line: { color: C.red, width: 2.5 } });
     s.addText([{ text: c.t, options: { bold: true, breakLine: true } }, { text: c.c, options: { color: c.hi ? C.red : C.muted } }],
-      { x, y: y + ih + 0.08, w, h: 0.75, fontFace: F, fontSize: 15, color: C.body, margin: 0, valign: "top" });
+      { x, y: y + ih + 0.06, w, h: 0.62, fontFace: F, fontSize: 15, color: C.body, margin: 0, valign: "top" });
   });
   srcLine(s, "圖：Corley et al. (2025) Fig. 5；Roth et al. (2022) Fig. 2；Guo et al. (2025) Fig. 2；Bai et al. (2025) Fig. 1");
   s.addNotes("（45 秒）Corley 的流程先偵測面板再找瑕疵，我採用這個架構。另外三種：PatchCore、Dinomaly 只學正常板，Qwen2.5-VL 直接問大模型；還有 Attention MIL 和可見光加紅外線融合。這五種我都在同一套驗證上復現，結果在實驗頁。");
@@ -170,15 +170,15 @@ function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio
 
 // 5 Method overview: my architecture, red frame = part borrowed from Corley
 {
-  const s = base("我的架構沿用 Corley 的先框後判，熱點與裂痕各走一條分類管線");
+  const s = base("架構沿用 Corley 的先框後判，模組化作調整");
   strip(s, 2);
   archBand(s);
   s.addShape(pres.shapes.RECTANGLE, { x: 2.3, y: 1.08, w: 5.7, h: 2.05, fill: { type: "none" }, line: { color: C.red, width: 3, dashType: "dash" } });
   s.addText("借用 Corley 2025：先框面板，再判斷", { x: 2.3, y: 3.2, w: 5.7, h: 0.35, fontFace: F, fontSize: 16, color: C.red, bold: true, margin: 0 });
-  img(s, IMG("paper_corley_top.png"), M, 3.75, 8.2, 1719 / 395);
+  img(s, IMG("paper_corley_top.png"), M, 3.75, 9.3, 1719 / 395);
   txt(s, [{ text: "差別", options: { bold: true, color: C.navy, breakLine: true } },
           { text: "他們找瑕疵小框；比賽的瑕疵框就是整片面板，所以我改成逐片分類", options: { breakLine: true } }],
-      { x: 9.0, y: 3.75, w: 3.83, h: 3 });
+      { x: 10.1, y: 3.75, w: 2.73, h: 3 });
   srcLine(s, "下圖：Corley et al. (2025) Fig. 5");
   s.addNotes("（35 秒）紅色虛線是借用 Corley 的部分：先框出面板，再判斷每塊有沒有問題。差別在於他們偵測瑕疵小框，而比賽的瑕疵框就是整片面板，所以我把第二步改成逐片分類。接下來四頁依序看每個模組。");
 }
@@ -189,8 +189,8 @@ function focus(title, i, f, r, lines, note, srcT) {
   strip(s, 2);
   archBand(s, i);
   if (f) {
-    const h = 3.5, w = Math.min(8.2, h * r);
-    s.addImage({ path: IMG(f), x: M, y: 3.3, w, h: w / r });
+    const h = 3.7, w = Math.min(8.8, h * r);
+    s.addImage({ path: IMG(f), x: M, y: 3.25, w, h: w / r });
     txt(s, lines, { x: M + w + 0.4, y: 3.4, w: 12.83 - (M + w + 0.4), h: 3.4 });
   } else txt(s, lines, { x: M, y: 3.4, w: 12.33, h: 3.4, fontSize: 24 });
   if (srcT) srcLine(s, srcT);
@@ -242,6 +242,24 @@ focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, nul
   s.addNotes("（45 秒）驗證依官方拍攝組別切 4 折，因為訓練集多是連拍，隨機切會高估。所有方法在同一套折上比。裂痕：PatchCore 0.177，我 0.902。熱點：VLM 0.167、MIL 0.530、融合 0.771，我 0.814。前人方法取它們自己最好的門檻，對它們有利。");
 }
 
+
+// 11 Dinomaly (teacher's self-supervised suggestion)
+{
+  const s = base("Dinomaly 只學正常板：裂痕 AP 0.715，縮到遠景大小降到 0.17");
+  strip(s, 3);
+  img(s, IMG("dino.jpg"), M, 1.4, 8.0, 1000 / 483);
+  txt(s, [{ text: "回應老師「自監督、學正常的東西」", options: { bold: true, color: C.navy, breakLine: true } },
+          { text: "作者原版程式，官方 4 折", options: { breakLine: true } },
+          { text: "裂痕 AP 0.715", options: { bold: true, color: C.red, breakLine: true } },
+          { text: "對照：正常樣板最近鄰 0.210", options: { breakLine: true } },
+          { text: "短邊 85 px：0.50；42 px：0.17", options: { breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "單一種子；用正常板定門檻漏抓多，未用於比賽", options: { color: C.muted } }],
+      { x: 8.8, y: 1.5, w: 4.03, h: 5.3, fontSize: 18 });
+  srcLine(s, "Guo et al. (2025) Dinomaly, CVPR；AP＝排序能力，與前頁 F1 不同指標");
+  s.addNotes("（35 秒）彭老師建議試自監督、只學正常的東西。我用 Dinomaly 作者原版程式，只拿正常面板訓練，在官方 4 折上裂痕 AP 0.715，正常樣板最近鄰對照只有 0.210。左圖是把面板縮小到遠景大小後 AP 的變化：85 px 掉到 0.50，42 px 只剩 0.17，代表遠景裂痕本身就幾乎看不到。限制是單一種子，而且用正常板定門檻時漏抓很多，所以沒有用在比賽。");
+}
+
 // 11 Interpretation + short history
 {
   const s = base("熱點驗證 0.814、測試只有 0.539，推測主要落在訓練集沒有的偽色圖");
@@ -250,8 +268,7 @@ focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, nul
   s.addText([{ text: "0.814", options: { color: C.navy } }, { text: "  →  ", options: { color: C.muted } }, { text: "0.539", options: { color: C.red } }],
     { x: M, y: 4.0, w: 6.2, h: 1.0, fontFace: F, fontSize: 54, bold: true, margin: 0 });
   txt(s, [{ text: "4 折驗證 → Public 測試（熱點）", options: { breakLine: true, color: C.muted } },
-          { text: "測試 1,012 個熱點中 910 個在偽色圖", options: { breakLine: true } },
-          { text: "下一步：跨色表一致性訓練", options: { bold: true } }],
+          { text: "測試 1,012 個熱點中 910 個在偽色圖" }],
       { x: M, y: 5.05, w: 6.2, h: 1.8 });
   s.addChart(pres.charts.LINE, [{ name: "Public", labels: ["11/10", "11/29", "12/04"], values: [0.6312, 0.7645, 0.8312] }],
     { x: 7.2, y: 4.0, w: 5.63, h: 2.85, chartColors: [C.navy], lineSize: 3, lineDataSymbolSize: 8, showValue: true,
