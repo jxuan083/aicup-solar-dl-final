@@ -346,6 +346,20 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
   srcLine(s, "4 折、單一種子；AP 只計有裂痕的 3 折；共 352 片裂痕、29,553 片正常板");
   s.addNotes("（35 秒）回顧一下目的：遠景裂痕沒有標註，監督式學不到，所以想試只學正常板、把裂痕當異常抓出來。左邊是一塊裂痕板：右上是 Dinomaly 的異常圖，紅色區域比較集中；左下對照組的紅色散得比較開。依可疑度把所有面板排名，Dinomaly 的裂痕大多集中在前面，AP 0.715，對照只有 0.210。但實際要設門檻時失敗了：沒有裂痕標註，只能用正常板定線、只讓 1% 正常板超過，結果 352 片裂痕只有 18 片超過，還有 600 片誤報。大多數裂痕沒有比最可疑的正常板更可疑，所以比賽沒有採用。");
 }
+{
+  const s = base("縮到遠景大小，Dinomaly 裂痕 AP 從 0.715 掉到 0.17");
+  strip(s, 2);
+  img(s, IMG("dino.jpg"), M, 1.35, 8.2, 1000 / 483);
+  txt(s, [{ text: "把近景裂痕板縮小模擬遠景", options: { breakLine: true } },
+          { text: "原圖　0.715", options: { breakLine: true } },
+          { text: "短邊 85 px　0.50", options: { breakLine: true } },
+          { text: "短邊 42 px　0.17", options: { bold: true, color: C.red, breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "拿掉雜訊瓶頸（消融）：0.643", options: { color: C.muted } }],
+      { x: 9.0, y: 1.5, w: 3.83, h: 5.3, fontSize: 20 });
+  srcLine(s, "縮小為模擬退化，沒有像素級裂痕答案；單一種子");
+  s.addNotes("（25 秒）最後回到遠景：我把近景裂痕板縮小到遠景的大小。短邊 85 像素時 AP 掉到 0.50，42 像素只剩 0.17。代表在遠景解析度下，裂痕這種細線本身就幾乎看不見，問題不只是沒有標註。拿掉 Dinomaly 的雜訊瓶頸 AP 降到 0.643，作者的設計在這裡也有效。");
+}
 focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, null, 1,
   [{ text: "熱點：研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。", options: { breakLine: true } },
    { text: "裂痕：該模組板破損，裂縫波及內部導電結構。", options: { breakLine: true } },
