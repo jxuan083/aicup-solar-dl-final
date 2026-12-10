@@ -202,10 +202,10 @@ focus("模組一：偽色圖先還原成灰階再框，面板分數 0.668 → 0.
    { text: "左：直接框　右：還原後重框", options: { color: C.muted } }],
   "（25 秒）測試集有 200 張換了色表的偽色熱像，訓練集一張都沒有。直接框會漏，先還原成灰階再框，面板分數從 0.668 回到 0.867。", "YOLOv8-seg：Ultralytics (2023)");
 focus("模組二：每塊板依自己亮度拉對比，熱點中景 0.09 → 0.74", 1, "contrast.jpg", 1280 / 746,
-  [{ text: "C-RADIO（NVIDIA 視覺基礎模型）全參數微調", options: { breakLine: true } },
+  [{ text: "C-RADIOv4-H（NVIDIA 視覺基礎模型，6.53 億參數）全參數微調", options: { breakLine: true } },
    { text: " ", options: { breakLine: true } },
    { text: "3 個種子平均，4 折 0.814", options: { bold: true, color: C.red } }],
-  "（25 秒）紅框是熱點答案。熱點是板內局部亮點，拉對比後中景的亮條紋就看得到。分類器用 C-RADIO 全參數微調，3 個種子平均。", "C-RADIOv4：NVIDIA (2026)");
+  "（25 秒）紅框是熱點答案。熱點是板內局部亮點，拉對比後中景的亮條紋就看得到。分類器用 C-RADIO 全參數微調，3 個種子平均。", "C-RADIOv4-H：NVIDIA (2026)，653M 參數");
 focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902", 2, "farsim.jpg", 608 / 380,
   [{ text: "只訓最後一層：裂痕 0", options: { breakLine: true } },
    { text: "全參數微調：Public 0.475 → 0.588", options: { breakLine: true } },
