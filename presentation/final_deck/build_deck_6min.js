@@ -242,13 +242,8 @@ focus("模組一：偽色圖先還原成灰階再框，面板分數 0.668 → 0.
   const rows = [["", "熱點樣子", "訓練集主要成因"], ["近景", "亮塊", "模組板破裂 194/222"], ["中景", "亮條紋", "二極體或電池串 30/31"], ["遠景", "暗格子", "隱裂或電性異常 190/191"]];
   s.addTable(rows.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: i === 0 || j === 0, color: i === 0 ? C.muted : C.body,
       fill: { color: i === 0 ? "FFFFFF" : (i % 2 ? C.light : "FFFFFF") } } }))),
-    { x: M, y: 3.4, w: 7.6, colW: [1.3, 2.2, 4.1], fontFace: F, fontSize: 20, rowH: 0.62, border: { type: "none" }, margin: 0.08 });
-  txt(s, [{ text: "距離由模組一的面板框數判斷", options: { breakLine: true } },
-          { text: "紅外線準確率 99.9%", options: { bold: true, color: C.red, breakLine: true } },
-          { text: " ", options: { breakLine: true } },
-          { text: "框多＝遠景、框少＝近景", options: { color: C.muted } }],
-      { x: 8.6, y: 3.45, w: 4.23, h: 3.2 });
-  s.addNotes("（25 秒）熱點不是同一種東西。訓練集裡近景熱點是亮塊，多半是模組板破裂；中景是亮條紋，多半是二極體或電池串；遠景反而是暗格子，多是隱裂或電性異常。拍攝距離可以直接用模組一框到的面板數判斷，紅外線準確率 99.9%。");
+    { x: M, y: 3.4, w: 12.33, colW: [2.0, 3.5, 6.83], fontFace: F, fontSize: 22, rowH: 0.72, border: { type: "none" }, margin: 0.08 });
+  s.addNotes("（25 秒）熱點不是同一種東西。訓練集裡近景熱點是亮塊，多半是模組板破裂；中景是亮條紋，多半是二極體或電池串；遠景反而是暗格子，多是隱裂或電性異常。拍攝距離用模組一框到的面板數就能判斷。");
 }
 // Module 2b: per-image contrast stretch, evaluated per distance
 {
@@ -272,8 +267,10 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
    { text: "全參數微調：Public 0.475 → 0.588", options: { breakLine: true } },
    { text: "3 種子機率 ≥ 0.5：Public 0.834", options: { bold: true, color: C.red, breakLine: true } },
    { text: " ", options: { breakLine: true } },
-   { text: "圖：左近景原圖，右縮小模擬遠景（Public 掉分，未採用）", options: { color: C.muted } }],
-  "（25 秒）裂痕只出現在近景。全參數微調是裂痕單步進步最多的改動；最後用 3 個種子機率 ≥ 0.5 取代固定比例，Public 裂痕到 0.834。右圖是模擬遠景的嘗試，Public 反而掉分，所以沒採用。");
+   { text: "圖：左近景原圖，右縮小模擬遠景（Public 掉分，未採用）", options: { color: C.muted, breakLine: true } },
+   { text: " ", options: { breakLine: true } },
+   { text: "遠景裂痕訓練集沒有標註 → 改試 Dinomaly 只學正常板（見實驗頁）", options: { bold: true, color: C.navy } }],
+  "（25 秒）裂痕只出現在近景。全參數微調是裂痕單步進步最多的改動；最後用 3 個種子機率 ≥ 0.5 取代固定比例，Public 裂痕到 0.834。右圖是模擬遠景的嘗試，Public 反而掉分，所以沒採用。遠景裂痕在訓練集完全沒有標註，監督式學不到，這就是我後面試 Dinomaly、只用正常板訓練的原因。");
 focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, null, 1,
   [{ text: "熱點：研判為模組內部隱裂或電性異常，使局部電阻上升而產生異常發熱。", options: { breakLine: true } },
    { text: "裂痕：該模組板破損，裂縫波及內部導電結構。", options: { breakLine: true } },
