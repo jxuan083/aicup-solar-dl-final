@@ -308,22 +308,22 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
   s.addNotes("（30 秒）遠景裂痕在訓練集沒有標註，老師也建議試自監督、只學正常的東西，所以我用 Dinomaly。它只拿正常面板訓練，學會重建正常的特徵；裂痕重建不出來，差距就是異常分數。為了證明有效，我做了一個對照組：同樣的特徵、同樣的評分，只把重建換成直接拿最像的正常訓練面板比。官方組別 4 折，門檻用正常板分數的第 99 百分位。");
 }
 {
-  const s = base("Dinomaly 結果：排序能力是對照的 3 倍，但固定門檻只抓到 18 / 352 片");
+  const s = base("Dinomaly 結果：依可疑度排名，裂痕大多集中在前面，但實際設定門檻失敗");
   strip(s, 2);
   img(s, IMG("dino_case.png"), M, 1.35, 4.5, 816 / 888);
-  s.addText([{ text: "0.715", options: { color: C.red } }, { text: "  vs  ", options: { color: C.muted, fontSize: 28 } }, { text: "0.210", options: { color: C.muted } }],
-    { x: 6.1, y: 1.5, w: 6.7, h: 1.0, fontFace: F, fontSize: 54, bold: true, margin: 0 });
-  txt(s, [{ text: "裂痕 AP（排序能力）：Dinomaly vs 正常樣板", options: { color: C.muted, breakLine: true } },
+  txt(s, [{ text: "依可疑度把全部面板排名", options: { bold: true, breakLine: true } },
+          { text: "裂痕排越前面越好（AP）", options: { color: C.muted } }],
+      { x: 6.1, y: 1.4, w: 6.73, h: 0.8 });
+  s.addText([{ text: "0.715", options: { color: C.red } }, { text: "  vs  對照 ", options: { color: C.muted, fontSize: 24 } }, { text: "0.210", options: { color: C.muted } }],
+    { x: 6.1, y: 2.25, w: 6.73, h: 0.9, fontFace: F, fontSize: 48, bold: true, margin: 0 });
+  txt(s, [{ text: "實際設定門檻：只讓 1% 的正常板超過", options: { bold: true, breakLine: true } },
+          { text: "352 片裂痕只有 18 片超過，另有 600 片正常板誤報", options: { breakLine: true } },
           { text: " ", options: { breakLine: true } },
-          { text: "用正常板定門檻後：", options: { bold: true, breakLine: true } },
-          { text: "抓到裂痕 18 / 352（5.1%），誤報 600 片", options: { breakLine: true } },
-          { text: "對照組只抓到 4 片", options: { color: C.muted, breakLine: true } },
-          { text: " ", options: { breakLine: true } },
-          { text: "→ 分得出誰比較可疑，但還不能直接當偵測器", options: { bold: true, color: C.navy } }],
-      { x: 6.1, y: 2.65, w: 6.73, h: 4.2, fontSize: 20 });
+          { text: "→ 大多數裂痕沒有比最可疑的那 1% 正常板更可疑", options: { bold: true, color: C.navy } }],
+      { x: 6.1, y: 3.5, w: 6.73, h: 3.2 });
   cap(s, "左上輸入、右上 Dinomaly 異常圖、左下對照組異常圖、右下對照選中的正常板", M, 6.3, 5.3);
   srcLine(s, "4 折、單一種子；AP 只計有裂痕的 3 折；共 352 片裂痕、29,553 片正常板");
-  s.addNotes("（35 秒）左邊是一塊裂痕板：右上是 Dinomaly 的異常圖，紅色區域比較集中；左下對照組的紅色散得比較開。量化上，裂痕 AP，也就是把裂痕排在前面的能力，Dinomaly 0.715，對照只有 0.210。但用正常板定門檻後，352 片裂痕只抓到 18 片，還有 600 片誤報。所以它分得出誰比較可疑，還不能直接當偵測器，比賽上沒有採用。");
+  s.addNotes("（35 秒）左邊是一塊裂痕板：右上是 Dinomaly 的異常圖，紅色區域比較集中；左下對照組的紅色散得比較開。依可疑度把所有面板排名，Dinomaly 的裂痕大多集中在前面，AP 0.715，對照只有 0.210。但實際要設門檻時失敗了：沒有裂痕標註，只能用正常板定線、只讓 1% 正常板超過，結果 352 片裂痕只有 18 片超過，還有 600 片誤報。大多數裂痕沒有比最可疑的正常板更可疑，所以比賽沒有採用。");
 }
 {
   const s = base("縮到遠景大小，Dinomaly 裂痕 AP 從 0.715 掉到 0.17");
