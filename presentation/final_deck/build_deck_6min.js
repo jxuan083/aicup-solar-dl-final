@@ -231,10 +231,10 @@ function focus(title, i, f, r, lines, note, srcT) {
 }
 // Module 1: box accuracy (4-fold) + pseudo-colour restore, one slide
 {
-  const s = base("模組一：重訓、去重複、邊緣貼齊、偽色還原，面板框一步步變準");
+  const s = base("模組一：重訓、去重複、邊緣夾擠、偽色還原，面板框一步步變準");
   strip(s, 2);
   archBand(s, 0);
-  const L = ["原模型", "每折重訓", "＋去重複", "＋邊緣貼齊"];
+  const L = ["原模型", "每折重訓", "＋去重複", "＋邊緣夾擠"];
   s.addChart(pres.charts.BAR, [
     { name: "可見光 EO", labels: L, values: [0.894, 0.872, 0.874, 0.887] },
     { name: "紅外線 IR", labels: L, values: [0.876, 0.894, 0.895, 0.922] }],
@@ -246,10 +246,10 @@ function focus(title, i, f, r, lines, note, srcT) {
   img(s, IMG("rebox.jpg"), 6.95, 3.2, 5.88, 900 / 383);
   txt(s, [{ text: "偽色圖先還原成灰階再框：0.668 → 0.867", options: { bold: true, breakLine: true } },
           { text: "遠景再用 1408＋1600 兩種解析度取平均", options: { color: C.muted, breakLine: true } },
-          { text: "邊緣貼齊＝沿亮度變化把框邊推到面板邊", options: { color: C.muted } }],
+          { text: "邊緣夾擠：框外是黑底、框內是面板亮度邊緣，兩側夾住框邊", options: { color: C.muted } }],
       { x: 6.95, y: 3.3 + 5.88 * 383 / 900, w: 5.88, h: 1.3, fontSize: 16 });
   srcLine(s, "左：4 折平均；右圖左直接框、右還原後重框；YOLOv8-seg：Ultralytics (2023)");
-  s.addNotes("（35 秒）瑕疵框就是面板框，所以框準是所有分數的基礎。YOLOv8 每折用比賽資料重訓，紅外線 0.876 到 0.894；刪掉重疊框；沿亮度變化把框邊推到面板邊緣，紅外線到 0.922。可見光重訓略降，貼邊後拉回 0.887。右邊是測試集偽色熱像：直接框會漏，先還原成灰階再框，面板分數 0.668 回到 0.867。遠景再用兩種高解析度推論取平均。");
+  s.addNotes("（35 秒）瑕疵框就是面板框，所以框準是所有分數的基礎。YOLOv8 每折用比賽資料重訓，紅外線 0.876 到 0.894；刪掉重疊框；做邊緣夾擠：我發現影像在標註框外全是純黑，所以框邊沿面板亮度邊緣往外推、碰到黑底就停，兩邊夾住，紅外線到 0.922。可見光重訓略降，夾擠後拉回 0.887。右邊是測試集偽色熱像：直接框會漏，先還原成灰階再框，面板分數 0.668 回到 0.867。遠景再用兩種高解析度推論取平均。");
 }
 
 // Module 2a: three shooting distances (user's design)
