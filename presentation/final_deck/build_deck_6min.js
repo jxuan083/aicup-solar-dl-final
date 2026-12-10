@@ -164,7 +164,7 @@ const THEMES = {
   img(s, EDA("06_train_samples.png"), M, 1.3, 5.6 * 1543 / 2024, 1543 / 2024);
   const x = M + 5.6 * 1543 / 2024 + 0.6;
   s.addText("0.7645", { x, y: 1.9, w: 7, h: 1.3, fontFace: F, fontSize: 72, bold: true, color: C.red, margin: 0 });
-  txt(s, [{ text: "初版 Public（11/29），高於 Baseline 0.6523", options: { breakLine: true } },
+  txt(s, [{ text: "Public 最高紀錄，高於 Baseline 0.6523", options: { breakLine: true } },
           { text: " ", options: { breakLine: true } },
           { text: "訓練資料只有 1,046 對 EO／IR，瑕疵極少：", options: { breakLine: true } },
           { text: "裂痕 352 片、熱點 444 片，對上近 3 萬片正常板", options: { color: C.muted } }],
@@ -193,10 +193,10 @@ function paperRow(s, f, r, x, y, w, h, t, c, hi) {
 {
   const s = base("前人二：Dinomaly 重建正常特徵、Qwen2.5-VL 直接問模型（皆為比較）");
   strip(s, 1);
-  let y = paperRow(s, "paper_dinomaly_main.png", 2440 / 1219, M, 1.3, 6.6, 4.9, "", "", false);
-  txt(s, [{ text: "Dinomaly 2025　", options: { bold: true, breakLine: true } }, { text: "只學正常板的自監督做法，結果見實驗頁", options: { color: C.muted } }], { x: M, y: 6.1, w: 6.6, h: 0.8, fontSize: 18 });
-  paperRow(s, "paper_qwen.png", 1563 / 1047, 7.35, 1.3, 5.48, 4.7, "", "", false);
-  txt(s, [{ text: "Qwen2.5-VL 2025　", options: { bold: true, breakLine: true } }, { text: "不用訓練直接問，但排不出誰最像熱點", options: { color: C.muted } }], { x: 7.35, y: 6.1, w: 5.48, h: 0.8, fontSize: 18 });
+  let y = paperRow(s, "paper_dinomaly_main.png", 2440 / 1219, M, 1.3, 6.6, 4.4, "", "", false);
+  txt(s, [{ text: "Dinomaly 2025　", options: { bold: true, breakLine: true } }, { text: "只學正常板的自監督做法，用 Transformer 重建正常特徵，重建不出來的地方算異常", options: { color: C.muted } }], { x: M, y: 5.85, w: 6.6, h: 1.05, fontSize: 16 });
+  paperRow(s, "paper_qwen.png", 1563 / 1047, 7.35, 1.3, 5.48, 4.4, "", "", false);
+  txt(s, [{ text: "Qwen2.5-VL 2025　", options: { bold: true, breakLine: true } }, { text: "不用訓練直接問，但排不出誰最像熱點", options: { color: C.muted } }], { x: 7.35, y: 5.85, w: 5.48, h: 1.05, fontSize: 16 });
   srcLine(s, "圖：Guo et al. (2025) Fig. 2；Bai et al. (2025) Fig. 1；另復現 Attention MIL (Ilse 2018)、EO＋IR 融合 (Pinho 2025)");
   s.addNotes("（25 秒）Dinomaly 只用正常影像訓練，重建正常特徵，重建不出來的地方就是異常。Qwen2.5-VL 是視覺語言模型，直接問它這塊板有沒有熱點。另外還復現了 Attention MIL 和可見光加紅外線融合，結果都在實驗頁。");
 }
