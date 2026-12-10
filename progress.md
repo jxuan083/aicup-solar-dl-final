@@ -1923,3 +1923,9 @@ CPU job auto-summary 會自動彙整到 /data/solar-kfold/out/SUMMARY_2026-11-29
 - 使用者重新上傳 pipeline 原版作為最後一次（Private 取最後一次），目前第 134 名（0.8312；18:54 時為 133/366）。
 - 前 25%（以 514 隊計 ≤128 名）差約 6 名；最終名次 12/09 公布，未交程式或無法重現的隊伍會被移除。
 - 12/09–12/16 待辦：12/01 權重（雲端 /cache/solar-pipeline-1201/runs，約 15GB）放到 Colab 可下載處（地點待使用者決定）、Colab 筆記本（安裝→下載權重→infer→上傳檔）、README 重現說明、報告補 Private 名次與 AttributionScanner。
+
+## 2026-12-11 期末 6 分鐘簡報（助教規定：6 分鐘報告＋1 分鐘 Q&A，Introduction／Related work／Method／Experiments）
+- 檔案：`presentation/final_deck/太陽能板瑕疵偵測_期末報告_6分鐘.pptx`（產生器 `build_deck_6min.js`），12 頁，第 12 頁為 References，上台不講；舊 12 頁版保留作 Q&A 備用。
+- 使用者要求：以圖為主、「為什麼重要」一句帶過、初版 0.7645（只用比賽資料）、前人用論文原圖對比、架構紅框逐模組聚焦（4 頁同圖）、不放結論頁。
+- 論文圖由 arXiv 裁切：Corley Fig.5、PatchCore Fig.2、Dinomaly Fig.2、Qwen2.5-VL Fig.1（`final_deck/img/paper_*.png`）；MIL 無架構圖、Pinho 為付費論文，只出現在比較長條圖。
+- 待辦：使用者計時練習，超時則把模組四頁併入總覽。
