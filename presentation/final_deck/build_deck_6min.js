@@ -310,11 +310,28 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
   "（25 秒）裂痕只出現在近景。全參數微調是裂痕單步進步最多的改動；最後用 3 個種子機率 ≥ 0.5 取代固定比例，Public 裂痕到 0.834。右圖是模擬遠景的嘗試，Public 反而掉分，所以沒採用。遠景裂痕在訓練集完全沒有標註，監督式學不到，這就是我後面試 Dinomaly、只用正常板訓練的原因。");
 // Dinomaly, following the crack module (why: far-range cracks have no labels)
 {
-  const s = base("Dinomaly 實驗設計：只用正常板訓練，和正常樣板對照只換一件事");
+  const s = base("Dinomaly 實驗設計：只用正常板訓練，重建不回來的地方就是異常");
   strip(s, 2);
-  img(s, IMG("dino_flow.png"), (W - 11.0) / 2, 1.35, 11.0, 1400 / 690);
-  srcLine(s, "Guo et al. (2025) Dinomaly, CVPR；特徵為凍結的 DINOv2");
-  s.addNotes("（30 秒）遠景裂痕在訓練集沒有標註，老師也建議試自監督、只學正常的東西，所以我用 Dinomaly。它只拿正常面板訓練，學會重建正常的特徵；裂痕重建不出來，差距就是異常分數。為了證明有效，我做了一個對照組：同樣的特徵、同樣的評分，只把重建換成直接拿最像的正常訓練面板比。官方組別 4 折，門檻用正常板分數的第 99 百分位。");
+  const iw = 7.2, ih = iw * 1219 / 2440, x0 = M, y0 = 1.3;
+  s.addImage({ path: IMG("paper_dinomaly_main.png"), x: x0, y: y0, w: iw, h: ih });
+  const mk = [["1", 0.40, 0.06], ["2", 0.92, 0.47], ["3", 0.40, 0.80], ["4", 0.13, 0.62]];
+  mk.forEach(([n, fx, fy]) => s.addText(n, { x: x0 + fx * iw - 0.18, y: y0 + fy * ih - 0.18, w: 0.36, h: 0.36, shape: pres.shapes.OVAL,
+    fill: { color: C.red }, color: "FFFFFF", bold: true, fontFace: F, fontSize: 14, align: "center", valign: "middle", margin: 0 }));
+  txt(s, [{ text: "① 凍結的 DINOv2 切小塊、抽特徵", options: { breakLine: true } },
+          { text: "② 故意加雜訊，不讓模型直接複製", options: { breakLine: true } },
+          { text: "③ Transformer 只用正常板訓練，重建特徵", options: { breakLine: true } },
+          { text: "④ 原始 vs 重建的距離＝異常圖", options: { breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "為什麼不用 diffusion 生圖？", options: { bold: true, color: C.navy, breakLine: true } },
+          { text: "重建特徵比重建像素穩、一次 forward 就好；生成太強會把瑕疵也生回來", options: { color: C.muted } }],
+      { x: 8.0, y: 1.3, w: 4.83, h: 3.7, fontSize: 16 });
+  txt(s, [{ text: "我做了什麼", options: { bold: true, color: C.navy, breakLine: true } },
+          { text: "作者原版程式，只餵比賽的正常面板；官方拍攝組別 4 折、16 個模型", options: { breakLine: true } },
+          { text: "門檻：正常板異常分數的第 99 百分位（假設沒有裂痕標註）", options: { breakLine: true } },
+          { text: "對照組：同樣特徵與評分，只把「重建」換成「拿最像的正常訓練板比」", options: {} }],
+      { x: M, y: y0 + ih + 0.25, w: 12.33, h: 1.7, fontSize: 17 });
+  srcLine(s, "圖：Guo et al. (2025) Dinomaly, CVPR, Fig. 2（紅色編號為本報告加註）");
+  s.addNotes("（40 秒）Dinomaly 不生圖片，它重建的是特徵。第一步用凍結的 DINOv2 把面板切小塊抽特徵；第二步故意加雜訊，避免模型直接把輸入複製回去；第三步用 Transformer、只拿正常板訓練，學會把特徵還原成正常的樣子；第四步比較原始和重建特徵，重建不回來的地方就是異常。不用 diffusion 是因為它在像素空間生圖、要跑很多步，生得太好還會把瑕疵生回來。我做的事：用作者原版程式，只餵比賽的正常面板，官方 4 折訓練 16 個模型；門檻用正常板分數的第 99 百分位；另外做一個對照組，只把重建換成直接拿最像的正常訓練板比。");
 }
 {
   const s = base("Dinomaly 結果：依可疑度排名，裂痕大多集中在前面，但實際設定門檻失敗");
