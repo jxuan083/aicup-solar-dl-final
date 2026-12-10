@@ -312,17 +312,7 @@ focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902",
 {
   const s = base("Dinomaly 實驗設計：只用正常板訓練，和正常樣板對照只換一件事");
   strip(s, 2);
-  img(s, IMG("dino_flow.png"), M, 1.35, 7.3, 1400 / 690);
-  txt(s, [{ text: "為什麼試", options: { bold: true, color: C.navy, breakLine: true } },
-          { text: "遠景裂痕沒有標註；老師建議自監督、學正常的東西", options: { breakLine: true } },
-          { text: " ", options: { breakLine: true } },
-          { text: "怎麼做", options: { bold: true, color: C.navy, breakLine: true } },
-          { text: "作者原版程式，只餵正常面板", options: { breakLine: true } },
-          { text: "官方拍攝組別 4 折，共 16 個模型", options: { breakLine: true } },
-          { text: "門檻：正常板異常分數的第 99 百分位", options: { breakLine: true } },
-          { text: " ", options: { breakLine: true } },
-          { text: "對照：直接拿最像的正常訓練面板比", options: { color: C.muted } }],
-      { x: 8.2, y: 1.45, w: 4.63, h: 5.4, fontSize: 18 });
+  img(s, IMG("dino_flow.png"), (W - 11.0) / 2, 1.35, 11.0, 1400 / 690);
   srcLine(s, "Guo et al. (2025) Dinomaly, CVPR；特徵為凍結的 DINOv2");
   s.addNotes("（30 秒）遠景裂痕在訓練集沒有標註，老師也建議試自監督、只學正常的東西，所以我用 Dinomaly。它只拿正常面板訓練，學會重建正常的特徵；裂痕重建不出來，差距就是異常分數。為了證明有效，我做了一個對照組：同樣的特徵、同樣的評分，只把重建換成直接拿最像的正常訓練面板比。官方組別 4 折，門檻用正常板分數的第 99 百分位。");
 }
