@@ -98,6 +98,7 @@ function txt(s, runs, o) {
   s.addText(runs, Object.assign({ fontFace: F, fontSize: B, color: C.body, margin: 0, valign: "top", paraSpaceAfter: 8 }, o));
 }
 function srcLine(s, t) { cite(s, t); }
+function cap(s, t, x, y, w) { s.addText(t, { x, y, w, h: 0.35, fontFace: F, fontSize: 14, color: C.muted, margin: 0, valign: "top" }); }
 // Section strip: grey out, never hide (pptx skill, Section navigation)
 const SECT = ["Introduction", "Related work", "Method", "Experiments"];
 function strip(s, cur) {
@@ -106,17 +107,27 @@ function strip(s, cur) {
 }
 function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio }); return y + w / ratio; }
 
-// 1 Cover
+// 1 Cover (COVER=A: photo pair right; COVER=B: full-bleed photo under dark overlay)
 {
   const s = pres.addSlide(); page += 1;
+  const mode = process.env.COVER || "A";
   s.background = { color: C.dark };
-  s.addText("深度學習期末專題 · AI CUP 2026 太陽能板瑕疵與成因競賽", { x: 0.8, y: 1.6, w: 11.5, h: 0.45, fontFace: F,
-    fontSize: 18, color: "9FB4C7", margin: 0 });
-  s.addText("從空拍影像找出故障太陽能板", { x: 0.8, y: 2.2, w: 11.5, h: 1.0, fontFace: F, fontSize: 40, bold: true,
-    color: "FFFFFF", margin: 0 });
-  s.addText("潘振軒　112306034", { x: 0.8, y: 3.6, w: 6, h: 0.45, fontFace: F, fontSize: 20, color: "FFFFFF", margin: 0 });
-  s.addText("Private 0.8045（第 101 / 368 名）　·　Public 0.8312　·　Baseline 0.6523", { x: 0.8, y: 4.2, w: 11.5, h: 0.45,
-    fontFace: F, fontSize: 20, color: "9FB4C7", margin: 0 });
+  if (mode === "A") {
+    s.addImage({ path: IMG("eo_panels.jpg"), x: 6.9, y: 0, w: 6.43, h: 3.75, sizing: { type: "cover", w: 6.43, h: 3.75 } });
+    s.addImage({ path: IMG("ir_panels.jpg"), x: 6.9, y: 3.75, w: 6.43, h: 3.75, sizing: { type: "cover", w: 6.43, h: 3.75 } });
+    s.addText("可見光 EO", { x: 7.1, y: 3.3, w: 3, h: 0.35, fontFace: F, fontSize: 14, color: "FFFFFF", bold: true, margin: 0 });
+    s.addText("紅外線 IR", { x: 7.1, y: 7.05, w: 3, h: 0.35, fontFace: F, fontSize: 14, color: "FFFFFF", bold: true, margin: 0 });
+  } else {
+    s.addImage({ path: IMG("eo_panels.jpg"), x: 0, y: 0, w: W, h: 7.5, sizing: { type: "cover", w: W, h: 7.5 } });
+    s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: 7.5, fill: { color: C.dark, transparency: 22 }, line: { type: "none" } });
+  }
+  const tw = mode === "A" ? 5.9 : 11.5, ty = mode === "A" ? 1.7 : 3.4;
+  s.addText("深度學習期末專題 · AI CUP 2026", { x: 0.7, y: ty, w: tw, h: 0.4, fontFace: F, fontSize: 18, color: "9FB4C7", margin: 0 });
+  s.addText(mode === "A" ? "從空拍影像\n找出故障太陽能板" : "從空拍影像找出故障太陽能板", { x: 0.7, y: ty + 0.5, w: tw, h: mode === "A" ? 1.7 : 0.9, fontFace: F, fontSize: 40, bold: true, color: "FFFFFF", margin: 0, valign: "top" });
+  const y2 = ty + (mode === "A" ? 2.4 : 1.6);
+  s.addText("Private 0.8045", { x: 0.7, y: y2, w: tw, h: 0.75, fontFace: F, fontSize: 36, bold: true, color: "FFFFFF", margin: 0 });
+  s.addText(mode === "A" ? "第 101 / 368 名\nPublic 0.8312　·　Baseline 0.6523" : "第 101 / 368 名　·　Public 0.8312　·　Baseline 0.6523", { x: 0.7, y: y2 + 0.75, w: tw, h: mode === "A" ? 0.75 : 0.4, fontFace: F, fontSize: 18, color: "D5DEE7", margin: 0 });
+  s.addText("潘振軒　112306034", { x: 0.7, y: y2 + 1.75, w: tw, h: 0.4, fontFace: F, fontSize: 18, color: "FFFFFF", margin: 0 });
   s.addNotes("（10 秒）AI CUP 太陽能板瑕疵競賽，最後 Private 0.8045，368 隊第 101 名。");
 }
 
@@ -146,26 +157,33 @@ function img(s, f, x, y, w, ratio) { s.addImage({ path: f, x, y, w, h: w / ratio
   s.addNotes("（30 秒）左邊是訓練集樣本。資料量有限、瑕疵非常少，初版只用比賽資料就做到 0.7645。接下來看前人怎麼做，以及我怎麼往上推。");
 }
 
-// 4 Related work: paper figures with one-line contrast
+// 4a/4b Related work: paper figures large, two papers per slide
+function paperRow(s, f, r, x, y, w, h, t, c, hi) {
+  const iw = Math.min(w, h * r), ih = iw / r;
+  s.addImage({ path: IMG(f), x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih });
+  if (hi) s.addShape(pres.shapes.RECTANGLE, { x: x + (w - iw) / 2 - 0.06, y: y + (h - ih) / 2 - 0.06, w: iw + 0.12, h: ih + 0.12,
+    fill: { type: "none" }, line: { color: C.red, width: 2.5 } });
+  return y + (h + ih) / 2;
+}
 {
-  const s = base("");
+  const s = base("前人一：Corley 先框再判（採用），PatchCore 只學正常（比較）");
   strip(s, 1);
-  const cells = [
-    { f: "paper_corley_top.png", r: 1719 / 395, t: "Corley 2025：先框面板再判瑕疵", c: "採用：同樣先框板，但我把瑕疵當逐片分類", hi: true },
-    { f: "paper_patchcore.png", r: 1681 / 431, t: "PatchCore 2022：只記正常小塊特徵", c: "比較：不需瑕疵標註，但會抓到污漬反光" },
-    { f: "paper_dinomaly_main.png", r: 2440 / 1219, t: "Dinomaly 2025：重建正常特徵找異常", c: "比較：只學正常板，自監督方向（結果見實驗頁）" },
-    { f: "paper_qwen.png", r: 1563 / 1047, t: "Qwen2.5-VL 2025：直接問視覺語言模型", c: "比較：不用訓練，但排不出誰最像熱點" },
-  ];
-  cells.forEach((c, i) => {
-    const x = M + (i % 2) * 6.27, y = 0.55 + Math.floor(i / 2) * 3.2, w = 5.95, ih = 2.4;
-    const iw = Math.min(w, ih * c.r), ihh = iw / c.r;
-    s.addImage({ path: IMG(c.f), x: x + (w - iw) / 2, y: y + (ih - ihh) / 2, w: iw, h: ihh });
-    if (c.hi) s.addShape(pres.shapes.RECTANGLE, { x: x - 0.05, y: y - 0.05, w: w + 0.1, h: ih + 0.1, fill: { type: "none" }, line: { color: C.red, width: 2.5 } });
-    s.addText([{ text: c.t, options: { bold: true, breakLine: true } }, { text: c.c, options: { color: c.hi ? C.red : C.muted } }],
-      { x, y: y + ih + 0.06, w, h: 0.62, fontFace: F, fontSize: 15, color: C.body, margin: 0, valign: "top" });
-  });
-  srcLine(s, "圖：Corley et al. (2025) Fig. 5；Roth et al. (2022) Fig. 2；Guo et al. (2025) Fig. 2；Bai et al. (2025) Fig. 1");
-  s.addNotes("（45 秒）Corley 的流程先偵測面板再找瑕疵，我採用這個架構。另外三種：PatchCore、Dinomaly 只學正常板，Qwen2.5-VL 直接問大模型；還有 Attention MIL 和可見光加紅外線融合。這五種我都在同一套驗證上復現，結果在實驗頁。");
+  let y = paperRow(s, "paper_corley_top.png", 1719 / 395, M, 1.2, 12.33, 2.35, "", "", true);
+  txt(s, [{ text: "Corley 2025　", options: { bold: true } }, { text: "採用：同樣先框板；他們找瑕疵小框，我改成逐片分類", options: { color: C.red } }], { x: M, y: y + 0.08, w: 12.33, h: 0.4 });
+  y = paperRow(s, "paper_patchcore.png", 1681 / 431, M, 4.2, 12.33, 2.2, "", "", false);
+  txt(s, [{ text: "PatchCore 2022　", options: { bold: true } }, { text: "比較：不需瑕疵標註，但污漬、反光也算異常", options: { color: C.muted } }], { x: M, y: y + 0.08, w: 12.33, h: 0.4 });
+  srcLine(s, "圖：Corley et al. (2025) Fig. 5；Roth et al. (2022) Fig. 2");
+  s.addNotes("（25 秒）Corley 的太陽能電廠巡檢流程先偵測面板再找瑕疵，我採用這個先框後判的架構。PatchCore 只記住正常影像小塊的特徵，離正常越遠越可疑，不需要瑕疵標註。");
+}
+{
+  const s = base("前人二：Dinomaly 重建正常特徵、Qwen2.5-VL 直接問模型（皆為比較）");
+  strip(s, 1);
+  let y = paperRow(s, "paper_dinomaly_main.png", 2440 / 1219, M, 1.3, 6.6, 4.9, "", "", false);
+  txt(s, [{ text: "Dinomaly 2025　", options: { bold: true, breakLine: true } }, { text: "只學正常板的自監督做法，結果見實驗頁", options: { color: C.muted } }], { x: M, y: 6.1, w: 6.6, h: 0.8, fontSize: 18 });
+  paperRow(s, "paper_qwen.png", 1563 / 1047, 7.35, 1.3, 5.48, 4.7, "", "", false);
+  txt(s, [{ text: "Qwen2.5-VL 2025　", options: { bold: true, breakLine: true } }, { text: "不用訓練直接問，但排不出誰最像熱點", options: { color: C.muted } }], { x: 7.35, y: 6.1, w: 5.48, h: 0.8, fontSize: 18 });
+  srcLine(s, "圖：Guo et al. (2025) Fig. 2；Bai et al. (2025) Fig. 1；另復現 Attention MIL (Ilse 2018)、EO＋IR 融合 (Pinho 2025)");
+  s.addNotes("（25 秒）Dinomaly 只用正常影像訓練，重建正常特徵，重建不出來的地方就是異常。Qwen2.5-VL 是視覺語言模型，直接問它這塊板有沒有熱點。另外還復現了 Attention MIL 和可見光加紅外線融合，結果都在實驗頁。");
 }
 
 // 5 Method overview: my architecture, red frame = part borrowed from Corley
@@ -201,11 +219,39 @@ focus("模組一：偽色圖先還原成灰階再框，面板分數 0.668 → 0.
    { text: " ", options: { breakLine: true } },
    { text: "左：直接框　右：還原後重框", options: { color: C.muted } }],
   "（25 秒）測試集有 200 張換了色表的偽色熱像，訓練集一張都沒有。直接框會漏，先還原成灰階再框，面板分數從 0.668 回到 0.867。", "YOLOv8-seg：Ultralytics (2023)");
-focus("模組二：每塊板依自己亮度拉對比，熱點中景 0.09 → 0.74", 1, "contrast.jpg", 1280 / 746,
-  [{ text: "C-RADIOv4-H（NVIDIA 視覺基礎模型，6.53 億參數）全參數微調", options: { breakLine: true } },
-   { text: " ", options: { breakLine: true } },
-   { text: "3 個種子平均，4 折 0.814", options: { bold: true, color: C.red } }],
-  "（25 秒）紅框是熱點答案。熱點是板內局部亮點，拉對比後中景的亮條紋就看得到。分類器用 C-RADIO 全參數微調，3 個種子平均。", "C-RADIOv4-H：NVIDIA (2026)，653M 參數");
+// Module 2a: three shooting distances (user's design)
+{
+  const s = base("模組二：熱點依拍攝距離分三層，每層的樣子與成因都不同");
+  strip(s, 2);
+  archBand(s, 1);
+  const rows = [["", "熱點樣子", "訓練集主要成因"], ["近景", "亮塊", "模組板破裂 194/222"], ["中景", "亮條紋", "二極體或電池串 30/31"], ["遠景", "暗格子", "隱裂或電性異常 190/191"]];
+  s.addTable(rows.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: i === 0 || j === 0, color: i === 0 ? C.muted : C.body,
+      fill: { color: i === 0 ? "FFFFFF" : (i % 2 ? C.light : "FFFFFF") } } }))),
+    { x: M, y: 3.4, w: 7.6, colW: [1.3, 2.2, 4.1], fontFace: F, fontSize: 20, rowH: 0.62, border: { type: "none" }, margin: 0.08 });
+  txt(s, [{ text: "距離由模組一的面板框數判斷", options: { breakLine: true } },
+          { text: "紅外線準確率 99.9%", options: { bold: true, color: C.red, breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "框多＝遠景、框少＝近景", options: { color: C.muted } }],
+      { x: 8.6, y: 3.45, w: 4.23, h: 3.2 });
+  s.addNotes("（25 秒）熱點不是同一種東西。訓練集裡近景熱點是亮塊，多半是模組板破裂；中景是亮條紋，多半是二極體或電池串；遠景反而是暗格子，多是隱裂或電性異常。拍攝距離可以直接用模組一框到的面板數判斷，紅外線準確率 99.9%。");
+}
+// Module 2b: per-image contrast stretch, evaluated per distance
+{
+  const s = base("模組二：每張圖依自己亮度拉對比，中景熱點 0.090 → 0.744");
+  strip(s, 2);
+  archBand(s, 1);
+  s.addChart(pres.charts.BAR, [
+    { name: "原圖", labels: ["近景", "中景", "遠景"], values: [0.920, 0.090, 0.514] },
+    { name: "拉對比", labels: ["近景", "中景", "遠景"], values: [0.948, 0.744, 0.505] }],
+    { x: M, y: 3.2, w: 5.6, h: 3.7, barDir: "col", barGapWidthPct: 60, chartColors: ["C9CED3", C.red], showValue: true,
+      dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", dataLabelFontSize: 14, dataLabelFontFace: F,
+      catAxisLabelFontFace: F, catAxisLabelFontSize: 16, valAxisMinVal: 0, valAxisMaxVal: 1.1, valAxisHidden: true,
+      valGridLine: { style: "none" }, showLegend: true, legendPos: "t", legendFontFace: F, legendFontSize: 14 });
+  img(s, IMG("contrast.jpg"), 6.6, 3.2, 5.9, 1280 / 746);
+  cap(s, "紅框＝熱點答案；左原圖、右拉對比", 6.6, 6.68, 6.23);
+  srcLine(s, "4 折各距離 F1；分類器 C-RADIOv4-H（6.53 億參數，NVIDIA 2026）全參數微調");
+  s.addNotes("（30 秒）我的想法是每張圖依自己的亮度範圍拉對比，偽色圖先還原。分距離看：近景本來就好，0.920 到 0.948；中景從 0.090 跳到 0.744，因為中景亮條紋在原圖對比太低，模型抓得到位置但分數被壓得很低；遠景持平。分類器是 C-RADIOv4-H 全參數微調，3 個種子平均後 4 折 0.814。");
+}
 focus("模組三：全參數微調讓裂痕進步最多，3 種子 4 折 0.902", 2, "farsim.jpg", 608 / 380,
   [{ text: "只訓最後一層：裂痕 0", options: { breakLine: true } },
    { text: "全參數微調：Public 0.475 → 0.588", options: { breakLine: true } },
@@ -295,4 +341,4 @@ focus("模組四：每類一句固定成因句，文字分數維持 1.0", 3, nul
     { x: M, y: 1.3, w: 12.33, h: 5.6, fontSize: 15, paraSpaceAfter: 6 });
 }
 
-pres.writeFile({ fileName: path.join(__dirname, "太陽能板瑕疵偵測_期末報告_6分鐘.pptx") }).then((f) => console.log("wrote", f));
+pres.writeFile({ fileName: process.env.OUT || path.join(__dirname, "太陽能板瑕疵偵測_期末報告_6分鐘.pptx") }).then((f) => console.log("wrote", f));
