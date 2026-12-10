@@ -229,6 +229,29 @@ function focus(title, i, f, r, lines, note, srcT) {
   if (srcT) srcLine(s, srcT);
   s.addNotes(note);
 }
+// Module 1a: box accuracy, 4-fold, same protocol for every step
+{
+  const s = base("模組一：重訓、去重複、沿邊緣貼齊，紅外線面板 F1 0.876 → 0.922");
+  strip(s, 2);
+  archBand(s, 0);
+  const L = ["原偵測模型", "每折重訓", "＋去重複框", "＋邊緣貼齊"];
+  s.addChart(pres.charts.BAR, [
+    { name: "可見光 EO", labels: L, values: [0.894, 0.872, 0.874, 0.887] },
+    { name: "紅外線 IR", labels: L, values: [0.876, 0.894, 0.895, 0.922] }],
+    { x: M, y: 3.15, w: 7.6, h: 3.75, barDir: "col", barGapWidthPct: 55, chartColors: ["C9CED3", C.red], showValue: true,
+      dataLabelPosition: "outEnd", dataLabelFormatCode: "0.000", dataLabelFontSize: 13, dataLabelFontFace: F,
+      catAxisLabelFontFace: F, catAxisLabelFontSize: 15, valAxisMinVal: 0.8, valAxisMaxVal: 0.95, valAxisHidden: true,
+      valGridLine: { style: "none" }, showLegend: true, legendPos: "t", legendFontFace: F, legendFontSize: 14 });
+  txt(s, [{ text: "YOLOv8 分割模型框面板", options: { breakLine: true } },
+          { text: "去重複：刪掉重疊框", options: { breakLine: true } },
+          { text: "邊緣貼齊：沿亮度變化把框邊推到面板邊緣", options: { breakLine: true } },
+          { text: " ", options: { breakLine: true } },
+          { text: "遠景再用 1408＋1600 兩種解析度取平均", options: { bold: true, breakLine: true } },
+          { text: "IR 0.926 → 0.936、EO 0.940 → 0.948", options: { color: C.muted } }],
+      { x: 8.5, y: 3.3, w: 4.33, h: 3.6, fontSize: 18 });
+  srcLine(s, "面板框 F1（tightness-aware IoU）；前四欄為 4 折平均，遠景解析度為驗證集遠景 147 張");
+  s.addNotes("（30 秒）面板框是所有分數的基礎，因為瑕疵框就是面板框。用比賽資料每折重訓後，紅外線從 0.876 到 0.894；去掉重疊框再小幅提升；最有效的是沿亮度變化把框邊推到面板邊緣，紅外線到 0.922。遠景面板很小，再用兩種高解析度推論取平均。可見光重訓後略降，最後貼邊拉回 0.887。");
+}
 focus("模組一：偽色圖先還原成灰階再框，面板分數 0.668 → 0.867", 0, "rebox.jpg", 900 / 383,
   [{ text: "測試集有 200 張偽色熱像，訓練集沒有", options: { breakLine: true } },
    { text: " ", options: { breakLine: true } },
