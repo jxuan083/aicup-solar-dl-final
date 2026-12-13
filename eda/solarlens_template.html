@@ -8,11 +8,11 @@
 <style>
 :root{
   --bg:#f4f3ef;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--ink3:#8a8984;--line:#e3e2dc;
-  --train:#2a78d6;--test:#eb6834;--bad:#e34948;--ok:#9aa7b4;--pseudo:#4a3aa7;--unk:#cfcdc6;--halo:#fcfcfb;
+  --train:#2a78d6;--test:#eb6834;--bad:#6a3fb5;--ok:#9aa7b4;--pseudo:#4a3aa7;--unk:#cfcdc6;--halo:#fcfcfb;--sel:#0a9b7a;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#121211;--card:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--ink3:#8a8984;--line:#33332f;
-  --train:#3987e5;--test:#d95926;--bad:#e66767;--ok:#6f7b88;--pseudo:#9085e9;--unk:#45453f;--halo:#1a1a19;}}
+  --train:#3987e5;--test:#d95926;--bad:#9a7be0;--ok:#6f7b88;--pseudo:#9085e9;--unk:#45453f;--halo:#1a1a19;--sel:#33d1aa;}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang TC","Heiti TC",sans-serif}
 header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
@@ -44,25 +44,39 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(360px,1fr);gap:1
 #gallery .grid figcaption{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gallery .grid .tag{position:absolute;top:3px;left:3px;font-size:10px;padding:0 5px;border-radius:4px;color:#fff}
 .empty{color:var(--ink3);font-size:13px;padding:10px 0;grid-column:1/-1}
-#slices .tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
-#tiles{display:grid;grid-template-columns:1fr;gap:10px;max-height:calc(100vh - 210px);overflow:auto;padding-right:4px}
-.tile{border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;transition:border-color .15s,box-shadow .15s;background:var(--card)}
-.tile:hover{border-color:var(--ink3)}
-.tile.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
-.tile .th{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:6px}
-.tile .th b{font-size:13px}
-.tile .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:2px 0 6px}
-.tile .bar span{display:block;height:100%;background:var(--bad);border-radius:3px}
+#tmSvg{display:block;width:100%;height:auto}
+#tmSvg .cell{cursor:pointer}#tmSvg .cell:focus{outline:none}#tmSvg .cell:focus-visible rect.bg{stroke:var(--train);stroke-width:3}
+#tmSvg text{font-size:11px;pointer-events:none;font-variant-numeric:tabular-nums}
+#tmSvg .cid{font-weight:600}
+#sliceDetail{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#sliceDetail h3{font-size:13px;margin:0 0 4px}
+#sliceDetail .meta{font-size:12px;color:var(--ink2);margin:0 0 8px}
+#sliceDetail .lbl{font-size:11.5px;color:var(--ink3);margin:8px 0 4px}
+.linkbar{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:12.5px;color:var(--ink2);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin:0 0 8px;min-height:36px}
+.linkbar.on{border:1px solid var(--sel);color:var(--ink);background:color-mix(in srgb,var(--sel) 10%,transparent)}
+.linkbar b{color:var(--ink)}
+.linkbar span{flex:1}.linkbar button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:2px 10px;font:inherit;cursor:pointer}
+.fig{color:var(--sel);font-weight:700;margin-right:6px}
+.guide{margin:16px 20px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:flex-start}
+.guide h2{font-size:13px;margin:2px 0 0;flex:none}
+.guide ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1;font-size:12.5px;color:var(--ink2)}
+.guide li{display:flex;gap:8px}.guide li b{color:var(--ink)}
+.guide .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--sel);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.guide button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:6px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer}
+.guide.hide ol,.guide.hide .gtxt{display:none}
+.galleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 0}
+.galleg span.t{font-size:10px;padding:0 5px;border-radius:4px;color:#fff;margin-right:4px}
+@media(max-width:900px){.guide{flex-direction:column}.guide ol{grid-template-columns:1fr}}
+.unit{font-size:12px;color:var(--ink2);background:var(--bg);border-radius:8px;padding:6px 10px;margin:0 0 10px}
 .mosaic{display:grid;grid-template-columns:repeat(9,1fr);gap:2px}
 .mosaic img{width:100%;aspect-ratio:96/160;object-fit:cover;display:block;border-radius:2px;background:#000}
-.tile .meta{font-size:11.5px;color:var(--ink2);margin-top:5px}
 .note{font-size:12px;color:var(--ink3)}
 a{color:var(--train);text-underline-offset:3px}a:hover{color:var(--ink)}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-offset:4px;border-radius:3px}
 .paper-nav{margin-left:auto;font-size:13px}.cite{font-size:12px;margin-left:6px;font-weight:400}
 #paper-references{margin:0 20px 20px;scroll-margin-top:16px}
 #paper-references>h2{font-size:17px;margin-bottom:6px}
-.paper-intro{color:var(--ink2);max-width:85ch;margin:0 0 16px}
+.paper-intro{color:var(--ink2);max-width:85ch;margin:0 0 16px}.paper-intro.note{margin-top:-10px;font-size:12px}
 .paper{border-top:1px solid var(--line);padding:14px 0;scroll-margin-top:16px}
 .paper:last-child{padding-bottom:0}.paper summary{cursor:pointer;font-weight:600;line-height:1.7}
 .paper summary:hover{color:var(--train)}.paper summary:active{opacity:.7}
@@ -72,57 +86,69 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
 .paper .bibliography{color:var(--ink2);font-size:12.5px;max-width:110ch;margin:0 0 8px}
 .paper-links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
 @media(max-width:600px){.paper dl{grid-template-columns:1fr;gap:4px}.paper dd{margin-bottom:8px}.paper-nav{margin-left:0}#paper-references{margin:0 12px 12px}main{padding:12px}}
-@media (max-width:900px){main{grid-template-columns:1fr}#tiles{max-height:none}}
+@media (max-width:900px){main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <h1>SolarLens<small>太陽能板瑕疵資料的視覺分析</small></h1>
-  <div class="seg" id="modSeg"><button data-v="EO" class="on">EO 可見光</button><button data-v="IR">IR 熱影像</button></div>
+  <div class="seg" id="modSeg"><button data-v="EO" class="on" title="看彩色相機拍的照片">EO 可見光</button><button data-v="IR" title="看熱像儀拍的照片">IR 熱影像</button></div>
   <div class="ctl">上色依據
     <div class="seg" id="colorSeg">
-      <button data-v="split" class="on">train / test</button><button data-v="defect">有無瑕疵</button><button data-v="sim">與 train 相似度</button><button data-v="pseudo">偽色</button>
+      <button data-v="split" class="on" title="照片屬於訓練集或測試集">train / test</button><button data-v="defect" title="訓練照片裡有沒有標註瑕疵">有無瑕疵</button><button data-v="sim" title="測試照片和最像的訓練照片有多像；越深越陌生">與 train 相似度</button><button data-v="pseudo" title="IR 照片是否為偽彩色輸出">偽色</button>
     </div>
   </div>
   <a class="paper-nav" href="#paper-references">論文與實作對照 · 5 篇</a>
 </header>
+<section class="guide" id="guide" aria-label="三步驟上手">
+  <h2>三步驟上手</h2>
+  <ol>
+    <li><span class="n">1</span><span>在上方選 <b>EO 可見光</b> 或 <b>IR 熱影像</b>。</span></li>
+    <li><span class="n">2</span><span>點 <b>圖 2</b> 裡顏色深的格子（瑕疵多的面板群），<b>圖 1</b> 會把這群的來源照片亮成綠色。</span></li>
+    <li><span class="n">3</span><span>按 <b>「看照片 ↓」</b> 在圖 3 檢查原圖；也可以反過來在圖 1 拖曳框選，看圖 2 哪些群被框到。</span></li>
+  </ol>
+  <button id="guideBtn" aria-expanded="true">收起</button>
+</section>
 <main>
   <section class="card" id="map">
-    <h2>影像地圖 <a class="cite" href="#paper-atlas">[1] Embedding Atlas</a></h2>
-    <p class="sub">一點＝一張照片；位置＝DINOv2 影像特徵的 UMAP 投影，越近越像。等高線＝train（藍）與 test（橘）的密度。標籤＝密度分群的自動摘要。拖曳框選可在下方列出照片。</p>
+    <h2><span class="fig">圖 1</span>影像地圖：每張照片在外觀上的相對位置 <a class="cite" href="#paper-atlas">[1] Embedding Atlas</a></h2>
+    <p class="sub">一點＝一張照片（不是面板），兩點越近＝外觀越像（DINOv2 特徵經 UMAP 投影）。等高線＝train／test 照片密集的地方，文字＝該處照片的摘要。顏色可在上方「上色依據」切換，圖例在圖下方。</p>
+    <div class="linkbar" id="linkBar"></div>
     <svg id="mapSvg" viewBox="0 0 760 600" role="img" aria-label="影像特徵投影散點圖"></svg>
     <div class="legend" id="legend"></div>
     <div id="gallery">
-      <div class="head"><h2 id="galTitle">選取的照片</h2><span class="stats" id="galStats"></span></div>
+      <div class="head"><h2><span class="fig">圖 3</span><span id="galTitle">選取的照片</span></h2><span class="stats" id="galStats"></span></div>
+      <p class="galleg">從圖 1 框選或圖 2 點選後出現。縮圖左上角：<span><span class="t" style="background:var(--bad)">瑕疵</span>train 照片有標註瑕疵</span><span><span class="t" style="background:var(--test)">test</span>測試照片（沒有標註）</span>無標籤＝train 照片沒有瑕疵</p>
       <div class="grid" id="galGrid"><div class="empty">在地圖上拖曳框選，或點右邊的切片。</div></div>
     </div>
   </section>
   <section class="card" id="slices">
-    <h2>外觀切片 <a class="cite" href="#paper-attribution">[2] AttributionScanner</a></h2>
-    <p class="sub">面板裁切後拉正，依 DINOv2 特徵分成 24 群。每格＝該群最具代表性的 9 片面板；紅條＝群內瑕疵比例。點一格，左邊地圖會標出這群面板來自哪些照片。</p>
-    <p class="sub">此處借鑑 Mosaic 呈現；分群依據是影像外觀，尚未加入模型歸因或錯誤切片。</p>
-    <div class="tools">
-      <div class="ctl">排序 <div class="seg" id="sortSeg"><button data-v="rate" class="on">瑕疵比例</button><button data-v="n">面板數</button></div></div>
-      <span class="note" id="sampleNote"></span>
-    </div>
-    <div id="tiles"></div>
+    <h2><span class="fig">圖 2</span>外觀切片：哪一群面板瑕疵最多 <a class="cite" href="#paper-attribution">[2] AttributionScanner</a></h2>
+    <p class="sub">每片面板裁切拉正後，依外觀（DINOv2 特徵）分成 24 群。一格＝一群：面積＝面板數，紫色越深＝瑕疵比例越高。點一格看圖 4 細節，同時圖 1 標出來源照片。</p>
+    <p class="note">借鑑論文的 Mosaic 呈現；分群依據是影像外觀，尚未加入模型歸因或錯誤切片。</p>
+    <p class="unit">單位：左邊地圖一點＝一張照片；這裡一格＝一群面板。一張照片的面板可能分散在好幾群，所以選一群時，地圖標出的是「含有這群面板的照片」。</p>
+    <svg id="tmSvg" viewBox="0 0 520 420" role="img" aria-label="外觀切片 treemap：面積為面板數，顏色為瑕疵比例"></svg>
+    <div class="legend" id="tmLegend"></div>
+    <span class="note" id="sampleNote"></span>
+    <div id="sliceDetail"></div>
   </section>
 </main>
 
 <section class="card" id="paper-references" aria-labelledby="paper-heading">
   <h2 id="paper-heading">論文依據與實作對照</h2>
-  <p class="paper-intro">依老師指定的 VIS 2025 conference 或 IEEE Xplore 查找。以下 5 篇均有 VIS 2025 官方收錄紀錄；每篇列出設計來源、目前對應視圖與尚未完成的方法。引用論文不代表完整重現。收錄資訊核對：2026-10-20。</p>
+  <p class="paper-intro">本頁設計參考 5 篇 IEEE VIS 2025 論文：[1]、[2] 已借用到圖 1 與圖 2 的呈現方式；[3]–[5] 是之後加入模型預測時的規劃方向。每篇列出借用了什麼、本頁怎麼實作，以及和原論文的差異。</p>
+  <p class="paper-intro note">出處依 IEEE VIS 2025 官方論文清單與 IEEE Xplore 核對（2026-10-20）。</p>
   <details class="paper" id="paper-atlas" open>
-    <summary>[1] Embedding Atlas: Low-Friction, Interactive Embedding Visualization<span class="status">VIS 2025 Short Paper · 已部分借用：影像地圖與連動探索</span></summary>
+    <summary>[1] Embedding Atlas: Low-Friction, Interactive Embedding Visualization<span class="status">VIS 2025 Short Paper · 已借用：圖 1 影像地圖與連動探索</span></summary>
     <p class="bibliography">Donghao Ren, Fred Hohman, Halden Lin, Dominik Moritz. 2025. Embedding Atlas: Low-Friction, Interactive Embedding Visualization. IEEE VIS 2025 Short Papers.</p>
-    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_8b2cd3c8-c4e3-483a-a519-bbb3683dc274.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://arxiv.org/abs/2505.06386" target="_blank" rel="noopener noreferrer">作者公開稿 ↗</a><a href="#map">查看影像地圖 ↑</a></div>
-    <dl><dt>借用的方法</dt><dd>以嵌入投影、密度摘要、分群標籤與互動選取探索大量樣本。</dd><dt>本頁的實作</dt><dd>DINOv2 特徵經 UMAP 投影；train / test 密度等高線、DBSCAN 簡化分群摘要、縮圖懸停與框選，並與外觀切片連動。</dd><dt>實作界線</dt><dd>以 D3 自行實作相關互動，未整合原版 Embedding Atlas，也未重現其完整分群、標註與百萬點效能系統。投影距離僅供探索，不等於分類正確率。</dd></dl>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_8b2cd3c8-c4e3-483a-a519-bbb3683dc274.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://arxiv.org/abs/2505.06386" target="_blank" rel="noopener noreferrer">作者公開稿 ↗</a><a href="#map">查看圖 1 ↑</a></div>
+    <dl><dt>借用的方法</dt><dd>以嵌入投影、密度摘要、分群標籤與互動選取探索大量樣本。</dd><dt>本頁的實作</dt><dd>DINOv2 特徵經 UMAP 投影；train / test 密度等高線、DBSCAN 簡化分群摘要、縮圖懸停與框選。框選結果會在圖 2 標出相關切片，點選切片也會在圖 1 標出來源照片（雙向連動）。</dd><dt>實作界線</dt><dd>以 D3 自行實作相關互動，未整合原版 Embedding Atlas，也未重現其完整分群、標註與百萬點效能系統。投影距離僅供探索，不等於分類正確率。</dd></dl>
   </details>
   <details class="paper" id="paper-attribution">
-    <summary>[2] AttributionScanner: A Visual Analytics System for Model Validation with Metadata-Free Slice Finding<span class="status">VIS 2025 / IEEE TVCG · 已借用呈現：代表影像 Mosaic；歸因流程未完成</span></summary>
+    <summary>[2] AttributionScanner: A Visual Analytics System for Model Validation with Metadata-Free Slice Finding<span class="status">VIS 2025 / IEEE TVCG · 已借用呈現：圖 2 切片與圖 4 代表面板；歸因流程未完成</span></summary>
     <p class="bibliography">Xiwei Xuan, Jorge Piazentin Ono, Liang Gou, Kwan-Liu Ma, Liu Ren. 2025. AttributionScanner: A Visual Analytics System for Model Validation with Metadata-Free Slice Finding. IEEE Transactions on Visualization and Computer Graphics 31(10), 7436–7447. DOI: 10.1109/TVCG.2025.3546644.</p>
-    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_87a90010-17cf-4a03-a81f-38b56bb28d64.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://doi.org/10.1109/TVCG.2025.3546644" target="_blank" rel="noopener noreferrer">IEEE 正式出版 DOI ↗</a><a href="#slices">查看外觀切片 ↑</a></div>
-    <dl><dt>借用的方法</dt><dd>以代表影像組成 Mosaic，協助理解切片的共同特徵。原論文進一步利用模型歸因，找出共同模型行為與問題切片。</dd><dt>本頁的實作</dt><dd>拉正面板後依 DINOv2 外觀特徵分群，以 9 張代表面板和群內瑕疵比例呈現，點選後連動來源照片。</dd><dt>實作界線</dt><dd>目前沒有 attribution-weighted embeddings、Grad-CAM、特徵反演或修正後重訓。瑕疵比例是資料標籤統計，不是模型錯誤率；現有外觀分群不能宣稱已重現論文的錯誤切片。</dd></dl>
+    <div class="paper-links"><a href="https://ieeevis.org/year/2025/program/paper_87a90010-17cf-4a03-a81f-38b56bb28d64.html" target="_blank" rel="noopener noreferrer">VIS 2025 官方紀錄 ↗</a><a href="https://doi.org/10.1109/TVCG.2025.3546644" target="_blank" rel="noopener noreferrer">IEEE 正式出版 DOI ↗</a><a href="#slices">查看圖 2 ↑</a></div>
+    <dl><dt>借用的方法</dt><dd>以代表影像組成 Mosaic，協助理解切片的共同特徵。原論文進一步利用模型歸因，找出共同模型行為與問題切片。</dd><dt>本頁的實作</dt><dd>拉正面板後依 DINOv2 外觀特徵分成 24 群，以 treemap 呈現（面積＝面板數、顏色＝群內瑕疵比例）；點選一群後，圖 4 顯示 9 片代表面板與瑕疵範例，圖 1 標出來源照片。</dd><dt>實作界線</dt><dd>目前沒有 attribution-weighted embeddings、Grad-CAM、特徵反演或修正後重訓。瑕疵比例是資料標籤統計，不是模型錯誤率；現有外觀分群不能宣稱已重現論文的錯誤切片。</dd></dl>
   </details>
   <details class="paper" id="paper-vista">
     <summary>[3] VISTA: A Visual Analytics Framework to Enhance Foundation Model-Generated Data Labels<span class="status">VIS 2025 / IEEE TVCG · 規劃參考：標註品質診斷；本頁尚未實作</span></summary>
@@ -147,7 +173,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
 <div class="tip" id="tip"></div>
 <script>
 const DATA = /*__DATA__*/null;
-const state = {mod: "EO", color: "split", sort: "rate", slice: null, brushed: null};
+const state = {mod: "EO", color: "split", slice: null, brushed: null, hoverSlice: null, hoverPhoto: null};
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const W = 760, H = 600, M = 18;
 const svg = d3.select("#mapSvg");
@@ -155,7 +181,8 @@ const x = d3.scaleLinear().domain([0, 1]).range([M, W - M]);
 const y = d3.scaleLinear().domain([0, 1]).range([H - M, M]);
 const gContour = svg.append("g"), gPts = svg.append("g"), gLab = svg.append("g"), gBrush = svg.append("g");
 const tip = d3.select("#tip");
-const simColor = d3.scaleSequential(t => d3.interpolateOranges(t)).domain([1.0, 0.75]).clamp(true);
+const simColor = d3.scaleSequential(t => d3.interpolateGreys(0.15 + 0.7 * t)).domain([1.0, 0.75]).clamp(true);
+const darkMQ = matchMedia("(prefers-color-scheme: dark)");
 
 function color(d) {
   switch (state.color) {
@@ -165,20 +192,55 @@ function color(d) {
     case "sim": return d.s === "test" ? simColor(d.sim) : css("--unk");
   }
 }
+function pts() { return DATA.images.filter(d => d.m === state.mod); }
+const filesOf = s => s._set || (s._set = new Set(s.files));
+// 滑過的切片優先（預覽），其次是點選的切片
+function focusSlice() { return state.hoverSlice || state.slice; }
+function inSlice(d, s = focusSlice()) { return !!s && s.modality === d.m && d.s === "train" && filesOf(s).has(d.f); }
+
 function legend() {
+  const el = d3.select("#legend").html(""), f = focusSlice();
+  if (f) {
+    const n = pts().filter(d => inSlice(d, f)).length;
+    el.html(`<span><i style="background:${css("--sel")}"></i>含切片 ${f.id} 面板的照片（${n} 張）</span><span><i style="background:${css("--unk")}"></i>其他照片</span>`);
+    return;
+  }
   const L = {
     split: [["train", "--train"], ["test", "--test"]],
     defect: [["train 有瑕疵", "--bad"], ["train 無瑕疵", "--ok"], ["test（無標註）", "--unk"]],
     pseudo: [["偽色熱像", "--pseudo"], ["一般", "--unk"]],
   }[state.color];
-  const el = d3.select("#legend").html("");
   if (L) L.forEach(([t, v]) => el.append("span").html(`<i style="background:${css(v)}"></i>${t}`));
   else el.html(`test 與最相似 train 照片的相似度：1.00<span class="ramp" style="background:linear-gradient(90deg,${simColor(1)},${simColor(0.75)})"></span>0.75 以下（越深越陌生）　<i style="background:${css("--unk")}"></i>train`);
 }
-function pts() { return DATA.images.filter(d => d.m === state.mod); }
-function inSlice(d) { return state.slice && state.slice.modality === d.m && state.sliceFiles.has(d.f) && d.s === "train"; }
 
-function drawMap() {
+// 一句話說明「現在兩邊是怎麼連在一起的」
+const jump = el => el.append("button").text("看照片 ↓").on("click", () => document.getElementById("gallery").scrollIntoView({behavior: "smooth", block: "start"}));
+function linkBar() {
+  const el = d3.select("#linkBar").html(""), f = focusSlice();
+  if (f) {
+    const n = pts().filter(d => inSlice(d, f)).length, picked = !state.hoverSlice;
+    el.attr("class", "linkbar on");
+    el.append("span").html(`${picked ? "已選" : "預覽"} <b>切片 ${f.id}</b>（${f.n} 片面板）→ 地圖上亮起的 <b>${n}</b> 張照片含有這群面板${picked ? "，下方列出這些照片" : "；點一下可固定"}`);
+    if (picked) jump(el);
+    if (picked) el.append("button").text("清除選取").on("click", () => { clearSlice(); gallery(null); });
+  } else if (state.brushed && state.brushed.length) {
+    const tr = state.brushed.filter(d => d.s === "train").length;
+    el.attr("class", "linkbar on");
+    el.append("span").html(`已框選 <b>${state.brushed.length}</b> 張照片（train ${tr}）→ 右邊亮著的格子有來源照片被框到，格內「框到 %」＝被框到的比例`);
+    jump(el);
+    el.append("button").text("清除框選").on("click", () => gBrush.call(brush.move, null));
+  } else {
+    el.attr("class", "linkbar");
+    el.text("連動：滑過或點右邊一格 → 地圖亮起來源照片；在地圖拖曳框選 → 右邊標出相關的群；滑過照片點 → 右邊框出它的面板所在的群。");
+  }
+}
+
+let contourKey = null;
+function drawContours() {
+  const key = state.mod + (darkMQ.matches ? "d" : "l");
+  if (key === contourKey) return;
+  contourKey = key;
   const P = pts();
   gContour.selectAll("*").remove();
   [["train", "--train"], ["test", "--test"]].forEach(([s, v]) => {
@@ -186,19 +248,26 @@ function drawMap() {
     gContour.append("g").selectAll("path").data(dens).join("path").attr("d", d3.geoPath())
       .attr("fill", css(v)).attr("fill-opacity", 0.035).attr("stroke", css(v)).attr("stroke-opacity", 0.35).attr("stroke-width", 0.8);
   });
-  const sel = state.slice;
+}
+
+function drawMap() {
+  drawContours();
+  const P = pts(), f = focusSlice();
+  gContour.attr("opacity", f ? 0.2 : 1);
   gPts.selectAll("circle").data(P, d => d.id).join("circle")
     .attr("cx", d => x(d.u)).attr("cy", d => y(d.v))
-    .attr("r", d => sel ? (inSlice(d) ? 4.2 : 2) : 2.8)
-    .attr("fill", color)
-    .attr("fill-opacity", d => sel ? (inSlice(d) ? 1 : 0.12) : 0.85)
-    .attr("stroke", d => sel && inSlice(d) ? css("--ink") : css("--card")).attr("stroke-width", d => sel && inSlice(d) ? 1 : 0.6)
+    .attr("r", d => f ? (inSlice(d, f) ? 4.6 : 1.8) : 2.8)
+    .attr("fill", d => f ? (inSlice(d, f) ? css("--sel") : css("--unk")) : color(d))
+    .attr("fill-opacity", d => f ? (inSlice(d, f) ? 1 : 0.5) : 0.85)
+    .attr("stroke", css("--card")).attr("stroke-width", d => f && inSlice(d, f) ? 1.4 : 0.6)
     .on("mousemove", (e, d) => {
       tip.style("display", "block").style("left", Math.min(e.clientX + 14, innerWidth - 216) + "px").style("top", Math.min(e.clientY + 14, innerHeight - 220) + "px")
         .html(`<img src="${d.t}"><b>${d.s}/${d.m}/${d.f}</b><br>${d.s === "train" ? (d.d === "defect" ? "有瑕疵" : "無瑕疵") + ` · ${d.n} 片面板` : "test（無標註）"}${d.p ? " · 偽色" : ""}<br>與最相似 train：<b>${d.sim.toFixed(3)}</b>`);
+      if (state.hoverPhoto !== d) { state.hoverPhoto = d; drawTiles(); }
     })
-    .on("mouseleave", () => tip.style("display", "none"));
-  gPts.selectAll("circle").filter(d => sel && inSlice(d)).raise();
+    .on("mouseleave", () => { tip.style("display", "none"); state.hoverPhoto = null; drawTiles(); });
+  if (f) gPts.selectAll("circle").filter(d => inSlice(d, f)).raise();
+  gLab.attr("opacity", f ? 0.25 : 1);
   const labs = DATA.labels.filter(l => l.modality === state.mod).sort((a, b) => parseInt(b.text) - parseInt(a.text));
   const T = gLab.selectAll("text").data(labs, d => d.text + d.u).join("text")
     .attr("class", d => "lab" + (d.test_only ? " testonly" : ""))
@@ -215,11 +284,11 @@ function drawMap() {
     }
     el.style("display", "none");
   });
-  legend();
+  legend(); linkBar();
 }
 
 const brush = d3.brush().extent([[0, 0], [W, H]]).on("end", ({selection}) => {
-  if (!selection) { state.brushed = null; if (!state.slice) gallery(null); return; }
+  if (!selection) { state.brushed = null; if (!state.slice) gallery(null); drawTiles(); linkBar(); return; }
   const [[x0, y0], [x1, y1]] = selection;
   state.brushed = pts().filter(d => x(d.u) >= x0 && x(d.u) <= x1 && y(d.v) >= y0 && y(d.v) <= y1);
   clearSlice(); gallery(state.brushed, "框選的照片");
@@ -241,28 +310,79 @@ function gallery(list, title) {
   });
 }
 
-function clearSlice() { state.slice = null; d3.selectAll(".tile").classed("on", false); drawMap(); }
+function clearSlice() { state.slice = null; drawMap(); drawTiles(); }
 
+const TW = 520, TH = 420, tmSvg = d3.select("#tmSvg");
+const rateColor = d3.scaleSequential(t => d3.interpolatePurples(0.08 + 0.9 * t)).domain([0, 1]);
+// 框選照片中，屬於這群來源照片的比例（雙向連動：地圖 → 切片）
+function brushedShare(s) {
+  if (!state.brushed || !state.brushed.length) return null;
+  const B = new Set(state.brushed.filter(d => d.s === "train" && d.m === s.modality).map(d => d.f));
+  return s.files.filter(f => B.has(f)).length / s.files.length;
+}
+function pickSlice(d) {
+  state.hoverSlice = null;
+  if (state.slice && state.slice.id === d.id) { clearSlice(); gallery(null); return; }
+  state.slice = d; gBrush.call(brush.move, null);
+  drawMap(); drawTiles();
+  gallery(pts().filter(p => inSlice(p, d)), `切片 ${d.id} 的面板來自這些照片`);
+}
 function drawTiles() {
-  const S = DATA.slices.filter(s => s.modality === state.mod).sort((a, b) => state.sort === "rate" ? b.rate - a.rate || b.n - a.n : b.n - a.n);
-  const T = d3.select("#tiles").selectAll(".tile").data(S, d => d.id).join(enter => {
-    const t = enter.append("div").attr("class", "tile");
-    const th = t.append("div").attr("class", "th");
-    th.append("b").text(d => d.id);
-    th.append("span").html(d => `${d.n} 片 · 瑕疵 <b>${d.n_defect}</b>`);
-    t.append("div").attr("class", "bar").append("span").style("width", d => (d.rate * 100).toFixed(1) + "%");
-    t.append("div").attr("class", "mosaic").selectAll("img").data(d => d.mosaic).join("img").attr("src", s => s).attr("alt", "");
-    t.append("div").attr("class", "meta").text(d => `瑕疵比例 ${(d.rate * 100).toFixed(0)}% · 來自 ${d.files.length} 張照片 · 面積中位 ${(d.area_median * 100).toFixed(2)}%`);
-    return t;
-  }).order();
-  T.classed("on", d => state.slice && state.slice.id === d.id)
-    .on("click", (e, d) => {
-      if (state.slice && state.slice.id === d.id) { clearSlice(); gallery(null); return; }
-      state.slice = d; state.sliceFiles = new Set(d.files); gBrush.call(brush.move, null);
-      d3.selectAll(".tile").classed("on", t => t.id === d.id); drawMap();
-      gallery(pts().filter(inSlice), `切片 ${d.id} 的面板來自這些照片`);
-    });
+  const S = DATA.slices.filter(s => s.modality === state.mod);
+  const root = d3.hierarchy({children: S}).sum(d => d.n || 0).sort((a, b) => b.value - a.value);
+  d3.treemap().size([TW, TH]).paddingInner(2).round(true)(root);
+  const sel = state.slice, anyBrush = state.brushed && state.brushed.length, hp = state.hoverPhoto;
+  const hasPhoto = s => !!hp && hp.s === "train" && hp.m === s.modality && filesOf(s).has(hp.f);
+  const g = tmSvg.selectAll("g.cell").data(root.leaves(), d => d.data.id).join(enter => {
+    const e = enter.append("g").attr("class", "cell").attr("tabindex", 0).attr("role", "button");
+    e.append("rect").attr("class", "bg").attr("rx", 3);
+    e.append("rect").attr("class", "share");
+    e.append("rect").attr("class", "ring").attr("rx", 3).attr("fill", "none");
+    e.append("text").attr("class", "cid"); e.append("text").attr("class", "cnum"); e.append("text").attr("class", "cshare"); e.append("title");
+    return e;
+  });
+  g.attr("transform", d => `translate(${d.x0},${d.y0})`)
+    .attr("aria-label", d => `${d.data.id}，${d.data.n} 片，瑕疵 ${(d.data.rate * 100).toFixed(0)}%`)
+    .on("click", (e, d) => pickSlice(d.data))
+    .on("mouseenter", (e, d) => { state.hoverSlice = d.data; drawMap(); })
+    .on("mouseleave", () => { state.hoverSlice = null; drawMap(); })
+    .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickSlice(d.data); } });
+  const w = d => d.x1 - d.x0, h = d => d.y1 - d.y0, dark = d => d.data.rate > 0.45;
+  const dim = d => (sel && sel.id !== d.data.id) || (anyBrush && !brushedShare(d.data)) || (hp && hp.s === "train" && !hasPhoto(d.data));
+  g.select("rect.bg").attr("width", w).attr("height", h).attr("fill", d => rateColor(d.data.rate))
+    .attr("opacity", d => dim(d) ? 0.3 : 1);
+  g.select("rect.ring").attr("x", 1.5).attr("y", 1.5).attr("width", d => Math.max(0, w(d) - 3)).attr("height", d => Math.max(0, h(d) - 3))
+    .attr("stroke", css("--sel"))
+    .attr("stroke-width", d => sel && sel.id === d.data.id ? 3 : hasPhoto(d.data) ? 2.5 : 0)
+    .attr("stroke-dasharray", d => sel && sel.id === d.data.id ? null : "5 3");
+  g.select("rect.share").attr("x", 0).attr("y", d => h(d) - 6).attr("height", 6)
+    .attr("width", d => { const r = brushedShare(d.data); return r == null ? 0 : w(d) * r; })
+    .attr("fill", css("--sel"));
+  g.select(".cid").attr("x", 6).attr("y", 15).attr("fill", d => dark(d) ? "#fff" : "#1b1b1b")
+    .text(d => w(d) > 36 && h(d) > 20 ? d.data.id : "");
+  g.select(".cnum").attr("x", 6).attr("y", 29).attr("fill", d => dark(d) ? "#fff" : "#3a3a3a")
+    .text(d => w(d) < 64 || h(d) < 36 ? "" : `${d.data.n} 片 · ${(d.data.rate * 100).toFixed(0)}%`);
+  g.select(".cshare").attr("x", 6).attr("y", 43).attr("fill", d => dark(d) ? "#fff" : "#3a3a3a").attr("font-weight", 600)
+    .text(d => { const r = brushedShare(d.data); return r != null && r > 0 && w(d) >= 64 && h(d) >= 52 ? `框到 ${(r * 100).toFixed(0)}%` : ""; });
+  g.select("title").text(d => `${d.data.id}：${d.data.n} 片面板，瑕疵 ${d.data.n_defect} 片（${(d.data.rate * 100).toFixed(1)}%），來自 ${d.data.files.length} 張照片`);
+  const L = d3.select("#tmLegend").html("");
+  L.append("span").html(`瑕疵比例 0%<span class="ramp" style="background:linear-gradient(90deg,${rateColor(0)},${rateColor(0.5)},${rateColor(1)})"></span>100%`);
+  L.append("span").text("面積＝面板數");
+  L.append("span").html(`<i style="background:${css("--sel")};border-radius:2px"></i>綠色＝與左邊地圖連動的部分`);
   d3.select("#sampleNote").text(`正常面板為抽樣（每模態 ${DATA.n_normal_sampled} 片），瑕疵全取，比例偏高於全體`);
+  sliceDetail(sel && sel.modality === state.mod ? sel : null);
+}
+function sliceDetail(d) {
+  const el = d3.select("#sliceDetail").html("");
+  el.append("h3").html(d ? `<span class="fig">圖 4</span>切片 ${d.id} 細節：這群面板長什麼樣` : `<span class="fig">圖 4</span>切片細節`);
+  if (!d) { el.append("div").attr("class", "empty").text("點圖 2 的一格，這裡會顯示該群的代表面板。"); return; }
+  el.append("p").attr("class", "meta").text(`${d.n} 片面板 · 瑕疵 ${d.n_defect} 片（${(d.rate * 100).toFixed(1)}%）· 來自 ${d.files.length} 張照片 · 面積中位 ${(d.area_median * 100).toFixed(2)}%`);
+  el.append("div").attr("class", "lbl").text("上排：最接近群中心的 9 片＝這群的典型外觀");
+  el.append("div").attr("class", "mosaic").selectAll("img").data(d.mosaic).join("img").attr("src", s => s).attr("alt", "");
+  if (d.defect_examples && d.defect_examples.length) {
+    el.append("div").attr("class", "lbl").text("下排：群內有標註瑕疵的面板範例");
+    el.append("div").attr("class", "mosaic").selectAll("img").data(d.defect_examples).join("img").attr("src", s => s).attr("alt", "");
+  }
 }
 
 function seg(id, key, after) {
@@ -271,11 +391,16 @@ function seg(id, key, after) {
     state[key] = this.dataset.v; after();
   });
 }
-seg("modSeg", "mod", () => { state.slice = null; state.brushed = null; gBrush.call(brush.move, null); gallery(null); drawMap(); drawTiles(); });
+seg("modSeg", "mod", () => { state.slice = null; state.hoverSlice = null; state.brushed = null; gBrush.call(brush.move, null); gallery(null); drawMap(); drawTiles(); });
 seg("colorSeg", "color", drawMap);
-seg("sortSeg", "sort", drawTiles);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { drawMap(); });
+darkMQ.addEventListener("change", () => { contourKey = null; drawMap(); drawTiles(); });
 drawMap(); drawTiles();
+(function () {
+  const g = document.getElementById("guide"), b = document.getElementById("guideBtn");
+  const set = hide => { g.classList.toggle("hide", hide); b.textContent = hide ? "展開說明" : "收起"; b.setAttribute("aria-expanded", String(!hide)); };
+  try { set(localStorage.getItem("solarlens-guide") === "hide"); } catch (e) {}
+  b.addEventListener("click", () => { const hide = !g.classList.contains("hide"); set(hide); try { localStorage.setItem("solarlens-guide", hide ? "hide" : "show"); } catch (e) {} });
+})();
 </script>
 </body>
 </html>
