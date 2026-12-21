@@ -18,3 +18,6 @@ solar-dinomaly-1130-r2（一張 H100，TTL 6h），仍不計入本文已完成�
 包含四折、兩臂、兩種預算、三解析度的48組完整核算結果，以及作者架構圖與checkpoint重算的診斷案例。
 初測保留作歷史紀錄，14頁起為完整四折結果。單一seed；沒有監督式baseline與像素GT，不宣稱競賽提升。
 本輪來源數字 `artifacts/experiments/dinomaly-1201/study_report.json`，完整回收明細在 `outputs/dinomaly-1201/`。
+
+## 2026-12-17 LaTeX 版（正式交件）
+正式書面報告改為 `report_latex/main.pdf`（雙欄 4 頁，tectonic 編譯）。依 agent 審核補 Method 公式與超參數、AUROC、雜訊消融結論改為「未支持」、初測縮為一句。TA 回覆：單欄 10–20 頁或雙欄約 5 頁、上限 15 頁。docx 版保留不再維護。

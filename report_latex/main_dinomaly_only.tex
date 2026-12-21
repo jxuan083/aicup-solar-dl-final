@@ -1,0 +1,215 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setCJKmainfont{Songti TC}[BoldFont=Songti TC Bold]
+\setCJKsansfont{Heiti TC}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmathfont{STIX Two Math}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\sffamily}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\sffamily}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{0.8ex}{0.4ex}
+\captionsetup{font=small,labelfont=bf}
+\linespread{1.15}
+\setlength{\parskip}{0.2em}
+
+\title{\sffamily\bfseries 只學正常面板能否找出裂痕？\\Dinomaly 於太陽能板空拍裂痕辨識的移植與受控評估}
+\author{潘振軒（112306034）\\深度學習：基礎及應用　期末專題書面報告}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本研究以 AI CUP 2026 太陽能板瑕疵競賽資料，檢驗只用正常影像訓練的異常偵測方法 Dinomaly~\cite{dinomaly} 能否辨識可見光空拍中的裂痕面板。我們以官方拍攝群組切分四折、門檻只用訓練側正常面板校準，並進行雜訊瓶頸消融、訓練預算比較、解析度退化與只替換參考機制的最近鄰對照。Dinomaly 在三個有裂痕正例的驗證折取得 macro AP 0.715（macro AUROC 0.985），顯著高於同條件的正常樣板最近鄰（0.210）；但以正常資料第 99 百分位為門檻時僅抓到 18／352 片裂痕。面板短邊降至 42 像素時 AP 掉到 0.167，雜訊瓶頸消融則未支持原設計在本資料上的效益。結果顯示特徵重建可提供裂痕排序訊號，卻尚不足以直接用於自動告警。
+\end{abstract}
+
+\section{Introduction}
+\subsection{任務定義}
+本專題參加 AI CUP 2026 太陽能板瑕疵與成因競賽。完整系統分為四個模組：YOLOv8 框出面板、C-RADIO 分類紅外線熱點與可見光裂痕、再配上一句成因，最終 Private 分數 0.8045（368 隊第 101 名）。口頭報告介紹此完整流程；本書面報告聚焦其中最難、也最具研究性的子問題：\textbf{可見光（EO）影像中的裂痕面板辨識}。
+
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{輸入}：一片面板的整片校正裁圖，縮放至 $392\times392$。
+\item \textbf{輸出}：異常分數 $s$ 與異常熱圖；$s$ 大於門檻 $\tau$ 判為 crack。
+\item \textbf{Ground truth}：主辦方的整片面板標籤（crack／正常），\emph{沒有}裂縫像素標註。
+\item \textbf{訓練監督}：只用正常面板；crack 標籤只用於評估。
+\end{itemize}
+
+\subsection{動機}
+電廠面板動輒上萬片，人工判讀空拍成本高且易漏看。裂痕在可見光中常是細微、不連續的紋理，易與格線、反光、污漬混淆（圖~\ref{fig:examples}）；且正例極少：四折合計 352 片 crack 對 29{,}553 片正常。監督式模型在競賽中雖達四折 F1 0.902，但遠景裂痕在訓練集完全沒有標註，監督式無從學起。這促使我們檢驗另一條路：\emph{只學正常外觀，把偏離者視為異常}。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/crack_examples.jpg}
+\caption{四個 EO 場景，紅框為資料集標成 crack 的整片面板。標註只說明「這片有問題」，未指出裂縫位置。}
+\label{fig:examples}
+\end{figure}
+
+\subsection{研究目標}
+(1) 將 Dinomaly 移植到太陽能板裁圖，在不洩漏場景的協議下量測其裂痕排序（AP）與固定門檻下的告警表現；(2) 以消融與受控對照檢驗其設計選擇；(3) 區分「排序有訊號」與「可直接告警」兩種能力。
+
+\section{Related Works}
+\textbf{監督式太陽能板瑕疵辨識。} Deitsch 等人~\cite{deitsch} 在電致發光影像上以 CNN 分類瑕疵電池片，此類方法需大量標註，且多在近距、成像一致的條件下驗證。我們競賽主流程採用視覺基礎模型 C-RADIO（基於 AM-RADIO~\cite{radio}）全參數微調，屬於此路線；其限制是依賴 crack 標註，對無標註的遠景無能為力。
+
+\textbf{無監督異常偵測。} 以 MVTec AD~\cite{mvtec} 為主要 benchmark，只用正常樣本訓練，主要分三類：(i) 重建式，以 autoencoder 重建影像，但模型常連異常也一併重建；(ii) 特徵嵌入式，如 PatchCore~\cite{patchcore} 以凍結骨幹的 patch 特徵建立 coreset 記憶庫，用最近鄰距離作分數；(iii) 知識蒸餾與特徵重建，如 Reverse Distillation~\cite{rd} 讓學生網路重建教師的多層特徵，UniAD~\cite{uniad} 進一步以單一模型處理多類別。
+
+\textbf{Dinomaly。} Dinomaly~\cite{dinomaly} 屬第 (iii) 類，以自監督 DINOv2~\cite{dinov2} 為凍結編碼器，主張以極簡元件（noisy bottleneck、linear attention、loose reconstruction）即可在多類別 benchmark 取得領先，並輸出可視化熱圖。
+
+\textbf{與本研究的關聯與缺口。} 我們在競賽中復現 PatchCore，同一套四折的裂痕 F1 僅 0.177（取其自身最佳門檻；與本文的 AP 非同一指標），檢視案例發現其多半抓到污漬、反光等非瑕疵異常。既有方法主要在近拍、背景單純的工業影像上驗證，未回答三個問題：在背景與光照隨場景變化的空拍上是否仍有效？驗證場景與訓練場景完全隔離時表現如何？面板只剩數十像素時訊號還剩多少？本研究針對這三點提供證據，並以受控對照檢驗「學習式重建」本身是否必要。
+
+\section{Presented Method}
+\subsection{架構}
+圖~\ref{fig:arch} 為 Dinomaly 主流程。給定面板影像 $x$，凍結的 DINOv2-reg ViT-B/14 編碼器取第 2--9 層特徵，分成兩組各四層並平均融合，得編碼特徵 $\{f^{E}_{g}\}_{g=1,2}$。中間層特徵經 MLP 瓶頸（dropout $p=0.2$，即 noisy bottleneck）後，送入 8 層使用 linear attention 的 Transformer 解碼器，並以同樣分組融合得重建特徵 $\{f^{D}_{g}\}$。注入雜訊的目的是讓解碼器無法直接複製輸入，只能學會「把特徵還原成正常的樣子」。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/dinomaly_flow.png}
+\caption{Dinomaly 主流程（取自作者程式庫~\cite{dinomaly}）。上排為凍結編碼器，下排為可訓練解碼器。}
+\label{fig:arch}
+\end{figure}
+
+\subsection{訓練目標}
+只用正常面板訓練，目標是逐位置的 cosine 距離：
+\begin{equation}
+d_{g}(u)=1-\frac{f^{E}_{g}(u)\cdot f^{D}_{g}(u)}{\lVert f^{E}_{g}(u)\rVert\,\lVert f^{D}_{g}(u)\rVert},
+\end{equation}
+其中 $u$ 為空間位置。作者採 hard-mining 版本：距離低於該批第 $q$ 分位的「容易點」梯度乘以 0.1，$q$ 隨訓練由 0 線性升至 0.9，使模型專注於難以重建的區域。這是 loose reconstruction 的核心：不要求逐點完全對齊，只要求整體方向一致。
+
+\subsection{推論與異常分數}
+推論時將兩組 $d_g$ 平均為異常圖 $A$，雙線性放大到 $256\times256$，以 Gaussian（$k{=}5,\sigma{=}4$）平滑，再取前 1\% 像素的平均作為整片分數：
+\begin{equation}
+s(x)=\frac{1}{|\mathcal{T}|}\sum_{u\in\mathcal{T}}\tilde{A}(u),\quad \mathcal{T}=\text{top-1\% of }\tilde{A}.
+\end{equation}
+取前 1\% 而非整張平均，是因為裂痕只佔面板一小區域，整張平均會被正常區稀釋。
+
+\subsection{門檻校準}
+因為沒有 crack 標籤可用，門檻 $\tau$ 取訓練側另外保留的正常面板（最多 512 片）分數的第 99 百分位，$s>\tau$ 即告警。外層驗證資料不參與任何選擇。
+
+\subsection{我們的改動}
+作者實作（固定 commit \texttt{1f252be}）的模型元件全部沿用；我們改變的是資料與評估：輸入換成整片面板（不做中央裁切，避免刪掉邊緣訊號）、依官方群組切折、只用正常資料校準。優化器為 StableAdamW（lr $2\times10^{-3}$、weight decay $10^{-4}$），batch 16，warmup 加 cosine 排程。
+
+\section{Experimental Results}
+\subsection{資料與協議}
+訓練集多為連拍，隨機切分會讓相似場景同時出現在訓練與驗證，高估表現。因此我們依主辦方提供的拍攝群組切四折，同一群組不跨訓練與驗證。每折以其餘群組的正常面板（最多 4{,}096 片）訓練。四折的裂痕數極不平均：fold 0／1／2／3 分別為 310／34／0／8 片；fold 2 沒有正例，不計 AP，但其兩萬多片正常面板正好用來檢驗誤報。
+
+\textbf{指標。} AP 衡量分數能否把裂痕排在正常面板前面，綜合各門檻的 precision 與 recall；AUROC 為輔。因不同折是不同模型，分數不可混算，我們報告三個有正例折的平均（macro）。告警能力則以固定門檻下的召回率與正常誤報數衡量。
+
+\textbf{實驗設計。} (1) \emph{雜訊消融}：full（dropout 0.2）對 no\_noise（dropout 0），其餘完全相同；(2) \emph{訓練預算}：500 對 5{,}000 步（warmup 隨之改變，故為預算與排程的合併比較）；(3) \emph{解析度}：把面板短邊縮到 85 與 42 像素再放大回輸入尺寸，模擬遠景；(4) \emph{受控對照}：見 \S\ref{sec:nn}。所有實驗 seed 1，於 H100 執行。另有一輪單折 500 步的初測，發現門檻過於保守（召回 1.6\%），促成本文的四折設計，數字不再列入比較。
+
+\subsection{主要結果}
+表~\ref{tab:main} 為原圖條件結果。5{,}000 步 full 的 macro AP 為 0.715、macro AUROC 0.985；以本資料裂痕比例（各折約 13.1\%、1.4\%、0.2\%）來看，隨機排序的 AP 僅約等於該比例，顯示模型確有排序訊號。
+
+\begin{table}[t]
+\centering\small
+\caption{原圖條件的四折結果。AP／AUROC 為有正例三折平均；召回與誤報為四折合計（352 片裂痕、29{,}553 片正常）。}
+\label{tab:main}
+\begin{tabular}{llcccc}
+\toprule
+步數 & 設定 & AP & AUROC & 召回 & 誤報\\
+\midrule
+500 & full & 0.577 & 0.973 & 3.4\% & 861\\
+500 & no\_noise & 0.630 & 0.966 & 6.2\% & 587\\
+5000 & full & \textbf{0.715} & \textbf{0.985} & 5.1\% & 600\\
+5000 & no\_noise & 0.643 & 0.971 & \textbf{29.8\%} & \textbf{394}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{排序不等於告警。} 然而以正常資料 P99 為門檻時，full 只抓到 18／352 片裂痕，卻有 600 片誤報，其中 584 片來自無正例的 fold 2。也就是說，多數裂痕並沒有比「最可疑的那 1\% 正常面板」更可疑；而 P99 在訓練側代表 1\% 誤報，到了新場景卻升到約 2.9\%（fold 2）。AP 高不代表門檻能直接使用。
+
+\textbf{各折差異。} 表~\ref{tab:fold} 顯示平均值掩蓋了大幅差異：fold 3 的 8 片裂痕全數抓到（AP 0.916），fold 1 的 AP 卻只有 0.388。fold 0 佔了 310 片裂痕，主導整體召回率。由於 fold 3 僅 8 片正例，其 AP 變異很大，解讀時須保留。
+
+\begin{table}[t]
+\centering\small
+\caption{5{,}000 步、原圖條件的各折結果（TP／FP 為固定門檻）。}
+\label{tab:fold}
+\begin{tabular}{cc cc cc}
+\toprule
+\multirow{2}{*}{折} & \multirow{2}{*}{裂痕} & \multicolumn{2}{c}{full} & \multicolumn{2}{c}{no\_noise}\\
+ & & AP & TP／FP & AP & TP／FP\\
+\midrule
+0 & 310 & 0.841 & 10／0 & 0.883 & 97／0\\
+1 & 34 & 0.388 & 0／13 & 0.099 & 0／15\\
+2 & 0 & -- & 0／584 & -- & 0／351\\
+3 & 8 & 0.916 & 8／3 & 0.947 & 8／28\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{消融：noisy bottleneck}
+5{,}000 步時 full 的 macro AP 較高（0.715 對 0.643），但這個優勢完全來自 fold 1（0.388 對 0.099）；fold 0 與 fold 3 反而是 no\_noise 較高。no\_noise 的召回率（29.8\% 對 5.1\%）與誤報（394 對 600）也都較好，且 500 步時 macro AP 同樣是 no\_noise 較高。綜合而言，\textbf{消融並未支持 noisy bottleneck 在本資料上的效益}。一個可能解釋是：太陽能板外觀高度規律，解碼器本就難以「複製」輸入，雜訊帶來的正則化收益有限。
+
+\subsection{解析度退化}
+圖~\ref{fig:study} 顯示兩種設定的 AP 都隨解析度急降：5{,}000 步 full 在短邊 85 像素時為 0.504、42 像素時僅 0.167（AUROC 0.969、0.797）。這說明在遠景解析度下，裂痕這種細線本身就幾乎消失，問題不只在於缺乏標註；放大回輸入尺寸也無法補回已遺失的細節。此為合成退化，不等於真實遠距拍攝。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig/study_summary.png}
+\caption{四折 macro AP 隨面板短邊解析度變化。虛線 500 步，實線 5{,}000 步。}
+\label{fig:study}
+\end{figure}
+
+\subsection{受控對照：學習式重建是否必要？}
+\label{sec:nn}
+前述消融只比較 Dinomaly 內部設計，仍未回答：排序訊號是否只靠預訓練 DINOv2 就能取得？為此我們設計一個只替換「參考特徵來源」的對照：保存同一批正常訓練面板的特徵，為每片驗證面板找出平均 cosine 相似度最高的正常樣板，以該樣板特徵取代解碼器輸出。骨幹權重、融合層、裁圖、異常圖計算、top-1\% 聚合與 P99 校準全部相同。注意這是整片對齊樣板的最近鄰，並非 PatchCore 的 patch 記憶庫。
+
+\begin{table}[t]
+\centering\small
+\caption{受控對照（原圖、5{,}000 步）。}
+\label{tab:nn}
+\begin{tabular}{c cc cc}
+\toprule
+\multirow{2}{*}{折} & \multicolumn{2}{c}{Dinomaly} & \multicolumn{2}{c}{樣板 NN}\\
+ & AP & TP／FP & AP & TP／FP\\
+\midrule
+0 & 0.841 & 10／0 & 0.589 & 0／4\\
+1 & 0.388 & 0／13 & 0.025 & 0／213\\
+2 & -- & 0／584 & -- & 0／0\\
+3 & 0.916 & 8／3 & 0.016 & 4／246\\
+\midrule
+macro／合計 & \textbf{0.715} & 18／600 & 0.210 & 4／463\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:nn} 顯示 Dinomaly 在 3／3 個有正例的折 AP 較高，macro AP 0.715 對 0.210。在本協議、單一種子下，這支持「學習式重建」相對於整片樣板比對確實提供額外訊號：一個可能解釋是樣板比對對面板角度、光照的細微差異過度敏感（fold 1、3 誤報達 213、246 片），而解碼器學到的是正常外觀的分布而非單一樣本。圖~\ref{fig:cases} 為各折診斷案例。
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f0.jpg}\caption{fold 0，crack，TP}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f1.jpg}\caption{fold 1，crack，FN}\end{subfigure}\\[2pt]
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f2.jpg}\caption{fold 2，正常，FP}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f3.jpg}\caption{fold 3，crack，TP}\end{subfigure}
+\caption{5{,}000 步 full 的診斷案例，每張左為輸入、右為異常圖。(a) 分數 0.164 > 門檻 0.161；(b) 0.147 < 0.167；(c) 0.143 > 0.140；(d) 0.189 > 0.166。分數與門檻差距極小，說明決策邊界相當脆弱。}
+\label{fig:cases}
+\end{figure}
+
+\section{Conclusion}
+\textbf{主要發現。} (1) 只用正常面板訓練的 Dinomaly 在場景隔離的四折驗證中具有裂痕排序訊號（macro AP 0.715、AUROC 0.985）。(2) 在相同特徵與評分流程下，學習式重建明顯優於整片樣板比對（0.715 對 0.210，3／3 折）。(3) 有效解析度是關鍵瓶頸，短邊 42 像素時 AP 降至 0.167。(4) 雜訊瓶頸消融未支持原設計在本資料上的效益。(5) 以正常資料 P99 校準的門檻僅抓到 18／352 片裂痕，排序能力尚無法轉換為可用的告警。
+
+\textbf{貢獻與意義。} 本研究把一篇工業異常偵測論文放到真實空拍巡檢資料上重新檢驗，建立不洩漏場景的評估協議（群組隔離、只用訓練側正常資料校準），並以消融與受控對照把論文的設計主張轉為可檢驗的問題。結果顯示，在缺乏瑕疵標註時，特徵重建適合用於排序人工複檢的優先順序；但 benchmark 上的結論不能直接沿用到成像條件不同的場域，部分設計（noisy bottleneck）的效益也不一定能轉移。
+
+\textbf{限制。} 所有結果為單一種子，無誤差範圍；有正例的驗證折只有三折，裂痕數極不平均（310、34、8）。資料沒有裂縫像素標註，無法驗證熱圖是否覆蓋物理裂縫，熱圖也各自正規化，僅供診斷。解析度實驗為合成退化。PatchCore 與監督式模型的數字為 F1，與本文 AP 不是同一指標，也未在同一協議下逐片比較。500 與 5{,}000 步的比較同時改變了學習率排程。
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{dinomaly} J. Guo, S. Lu, W. Zhang, F. Chen, H. Li, and H. Liao. Dinomaly: The less is more philosophy in multi-class unsupervised anomaly detection. In \emph{CVPR}, pp. 20405--20415, 2025.
+\bibitem{deitsch} S. Deitsch et al. Automatic classification of defective photovoltaic module cells in electroluminescence images. \emph{Solar Energy}, 185, 2019.
+\bibitem{radio} M. Ranzinger, G. Heinrich, J. Kautz, and P. Molchanov. AM-RADIO: Agglomerative vision foundation model -- reduce all domains into one. In \emph{CVPR}, 2024.
+\bibitem{mvtec} P. Bergmann, M. Fauser, D. Sattlegger, and C. Steger. MVTec AD -- a comprehensive real-world dataset for unsupervised anomaly detection. In \emph{CVPR}, 2019.
+\bibitem{patchcore} K. Roth et al. Towards total recall in industrial anomaly detection. In \emph{CVPR}, 2022.
+\bibitem{rd} H. Deng and X. Li. Anomaly detection via reverse distillation from one-class embedding. In \emph{CVPR}, 2022.
+\bibitem{uniad} Z. You et al. A unified model for multi-class anomaly detection. In \emph{NeurIPS}, 2022.
+\bibitem{dinov2} M. Oquab et al. DINOv2: Learning robust visual features without supervision. \emph{TMLR}, 2024.
+\end{thebibliography}
+\end{document}

@@ -8,6 +8,8 @@ import io
 import json
 import os
 
+from render_solarlens import render
+
 import numpy as np
 import pandas as pd
 from PIL import Image
@@ -65,6 +67,5 @@ for s in slices["slices"]:
 
 data = json.dumps({"images": imgs, "labels": labels, "slices": slices["slices"],
                    "n_normal_sampled": slices["n_normal_sampled"]}, ensure_ascii=False)
-tpl = open(os.path.join(ROOT, "eda/solarlens_template.html"), encoding="utf-8").read()
-open(os.path.join(ROOT, "eda/solarlens.html"), "w", encoding="utf-8").write(tpl.replace("/*__DATA__*/null", data))
+render(json.loads(data), os.path.join(ROOT, "eda/solarlens.html"))
 print("written eda/solarlens.html", len(imgs), "images", len(labels), "labels", len(slices["slices"]), "slices")

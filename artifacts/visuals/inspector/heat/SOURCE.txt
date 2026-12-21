@@ -1,0 +1,1 @@
+DINOv2-small · 最後一層 CLS 注意力（暫用的通用 backbone 注意力，非瑕疵決策模型依據）

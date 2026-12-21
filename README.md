@@ -2,6 +2,25 @@
 
 潘振軒 112306034。現況更新：2026-12-04。最新上傳 **0.8312**（133／366，2026-12-04，`pipeline/run.sh` 原版輸出；面板 0.903、熱點 0.539、裂痕 0.834、文字 1.0）。
 
+## SolarLens 視覺化（資訊視覺化期末）：下載即可開
+
+頁面、圖層（`inspector/`）、示範上傳包都已在 repo 內（`layer-inspector` 分支），不需要跑模型或下載資料。
+
+```bash
+git clone -b layer-inspector https://github.com/jxuan083/aicup-solar-panel-final.git
+cd aicup-solar-panel-final
+python3 -m http.server 8000 --bind 127.0.0.1 --directory artifacts/visuals
+# 瀏覽器開 http://127.0.0.1:8000/solarlens.html（加 ?demo=1 直接進展示模式）
+```
+
+- **完整版（報告用）**：上面的 HTTP 方式。所有照片在圖 5 都有原圖、GT、熱圖。不能直接雙擊 `solarlens.html`，瀏覽器會擋掉讀取 `inspector/`。
+- **單檔版（備援）**：直接雙擊 `artifacts/visuals/solarlens-offline.html`，不需伺服器、不需網路，可跑完上傳與 8 步展示；但圖 5 只有示範上傳照片有圖層，舊照片會顯示缺資料。
+- **操作流程**：按「載入內建示範」（或拖入 `artifacts/visuals/demo_upload.zip`）→「開始分析」看特徵擷取動畫 → 落點常駐在圖 1，上方列出落點切片 → 點切片看圖 2／圖 4／熱圖拼貼 → 把切片標為「虛假」會自動進 CoRM 再訓練清單 → 匯出 `retrain_request.json`。「展示模式」只是紅框導覽同一套功能，操作結果退出後保留。
+- **切片編號**：`IR-20`＝IR 面板 KMeans（K=24，DINOv2 768 維特徵）的第 20 群；EO、IR 各 24 群。
+- **熱圖來源**：目前是 DINOv2-small 注意力（過渡用），不是瑕疵模型的 Grad-CAM；畫面上有標示。
+- 改前端後：`python eda/rebuild_solarlens_from_artifact.py` 重建兩個 HTML（需 `demo_upload.zip` 與 `inspector/index.json` 在 `artifacts/visuals/`）。
+- 本 repo 為私有，競賽資料僅供組內使用，不要公開或上傳到其他地方。
+
 ## 重現：一條指令從測試影像到上傳檔
 
 ```bash

@@ -1,0 +1,481 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm,bottom=2.75cm,footskip=1.2cm]{geometry}
+\usepackage{xeCJK}
+\setmainfont{Times New Roman}
+\setsansfont{Helvetica}
+\setCJKmainfont{BiauKaiTC}[AutoFakeBold=2,AutoFakeSlant=0.15]
+\setCJKsansfont{Heiti TC}
+\usepackage{amsmath,amssymb}
+\usepackage{unicode-math}
+\setmathfont{STIX Two Math}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{booktabs,array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\centering\fontsize{20}{24}\selectfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6ex}{0.9ex}
+\titlespacing*{\subsection}{0pt}{1.3ex}{0.5ex}
+\captionsetup{font={small,stretch=1.05},justification=centering,labelfont=bf,labelsep=quad}
+\renewcommand{\figurename}{圖}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{參考文獻}
+\linespread{1.24}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.72}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\captionsetup[table]{position=top}
+\hypersetup{pdftitle={從空拍影像找出故障太陽能板},pdfauthor={潘振軒}}
+\setlength{\parskip}{0.2em}
+
+\title{\bfseries 從空拍影像找出故障太陽能板：\\模組化瑕疵偵測流程與異常偵測方法的實驗比較}
+\author{潘振軒（112306034）\\深度學習：基礎及應用　期末專題書面報告}
+\date{2026 年 12 月}
+
+\begin{document}
+\begin{center}
+{\fontsize{20}{26}\selectfont\bfseries 從空拍影像找出故障太陽能板\par}
+{\fontsize{15}{20}\selectfont\bfseries 模組化瑕疵偵測流程與異常偵測方法的實驗比較\par}
+\medskip 潘振軒（112306034）\quad 2026 年 12 月\\
+深度學習：基礎及應用　期末專題書面報告
+\end{center}
+
+\begin{abstract}
+本專題參加 AI CUP 2026 太陽能板瑕疵與成因競賽：給定成對的可見光（EO）與紅外線（IR）空拍影像，框出所有面板、標出裂痕板與熱點板，並為每個瑕疵配一句成因。我們沿用「先框面板、再逐片分類」的架構，拆成面板框、熱點、裂痕、成因句四個模組，逐一以實驗改進：重訓與邊緣夾擠讓 IR 面板框 F1 由 0.876 升到 0.922，逐圖對比拉伸讓中景熱點 F1 由 0.090 升到 0.744，視覺基礎模型 C-RADIO 全參數微調加三種子平均使裂痕與熱點的四折 F1 達 0.902 與 0.814。在同一套依拍攝群組切分的四折上，我們復現 PatchCore、Attention MIL、Qwen2.5-VL 零樣本與 EO＋IR 融合，皆低於本方法；並以 Dinomaly 檢驗「只學正常面板」能否補上無標註的遠景裂痕。最終 Private 分數 0.8045，368 隊第 101 名。
+\end{abstract}
+
+\section{Introduction}
+\subsection{任務定義}
+太陽能電廠以無人機空拍巡檢，故障面板會降低整串發電，但電廠面板動輒上萬片，人工逐張判讀慢且易漏看，部分裂痕也難以用肉眼直接辨認。本競賽將此問題定義如下（圖~\ref{fig:task}）：
+
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{輸入}：同一片陣列的 EO 與 IR 空拍影像各一張。
+\item \textbf{輸出}：每塊面板的四邊形框與類別（正常、裂痕、熱點），瑕疵框另附一句成因。裂痕在 EO 判斷，熱點在 IR 判斷。
+\item \textbf{Ground truth}：官方以任意四邊形標註每塊面板；瑕疵框就是該面板的整片框，沒有更細的瑕疵位置。
+\item \textbf{評分}：$0.7\times$ 框的 F1（面板、熱點、裂痕三類平均，依框的重疊程度配對）$+\;0.3\times$ 成因句的 F1，其中預測句與答案句以 BERTScore~\cite{bertscore} 相似度判斷是否匹配。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.62\linewidth]{fig/eo_panels.jpg}
+\caption{EO 影像與官方面板框（綠）。瑕疵框即整片面板框，因此本題本質是「框出每塊板＋逐片分類」。}
+\label{fig:task}
+\end{figure}
+
+\subsection{挑戰與目標}
+訓練資料只有 1{,}046 對影像，瑕疵極少：裂痕 352 片、熱點 444 片，對上近 3 萬片正常板。此外，測試集部分 IR 影像是偽色（調色盤上色）而非灰階、遠景面板僅剩數十像素，遠景裂痕在訓練集更完全沒有標註。本專題的目標是：(1) 建立可逐模組改進的完整流程；(2) 以實驗找出每個模組真正有效的改動；(3) 在同一評估協議下與前人方法比較，並檢驗無監督異常偵測能否補上監督式學不到的部分。
+
+\section{Related Works}
+\textbf{空拍光電巡檢流程。} Corley 等人~\cite{corley} 提出大規模 IR 空拍巡檢流程：先偵測面板，再在面板內找瑕疵小框。本專題沿用其「先框後判」的架構，差別在於本競賽的瑕疵框就是整片面板，因此第二步改為逐片分類，不需要偵測小框。
+
+\textbf{偵測與視覺基礎模型。} 面板框採用 YOLOv8~\cite{yolov8} 實例分割；分類器採用 NVIDIA 的 C-RADIO（基於 AM-RADIO~\cite{radio}），它把多個視覺基礎模型蒸餾成單一骨幹，適合在少量資料上微調。
+
+\textbf{無監督異常偵測。} 瑕疵標註稀少時，一個自然的方向是只學正常外觀。PatchCore~\cite{patchcore} 把正常影像的 patch 特徵存成記憶庫，以最近鄰距離作為異常分數；Dinomaly~\cite{dinomaly} 以凍結的 DINOv2 為編碼器，訓練解碼器重建正常特徵，重建不回來處即為異常。兩者都在 MVTec AD 等工業 benchmark 上表現優異，但未在背景、光照隨場景變化的空拍上驗證。
+
+\textbf{弱標註、多模態與 VLM。} Attention MIL~\cite{mil} 把一片面板切成小塊、以注意力加權聚合，適合「整片一個標籤、瑕疵只佔一小區」的情形；Pinho 等人~\cite{pinho} 融合 RGB 與熱像偵測光電瑕疵；Qwen2.5-VL~\cite{qwen} 等視覺語言模型可零樣本直接回答「這片有沒有熱點」。
+
+\textbf{小目標與熱像資料。} 遠景面板僅剩數十像素，SAHI~\cite{sahi} 以切片推論提升小目標偵測，是我們面板框高解析推論的出發點。公開的紅外線光電資料集如 InfraredSolarModules~\cite{ism} 與 PVF-10~\cite{pvf} 提供大量單板熱像，可作為外部訓練資料；其中 PVF-10 同為無人機偽色影像。
+
+\textbf{本專題補上的部分。} 前人方法各自在不同資料與協議下評估，難以比較。我們把上述方法放在\emph{同一套依拍攝群組切分的四折}上復現，直接回答「哪條路線在本資料上有效」。
+
+\section{Presented Method}
+\subsection{整體架構與設計理由}
+整體流程如圖~\ref{fig:pipe} 所示。選擇「先框後判」的模組化架構有兩個原因：第一，本題的瑕疵框就是面板框，因此只要面板框準確，瑕疵偵測就化簡為逐片的二元分類，不必偵測小目標；第二，模組彼此獨立，每個改動只影響對應類別的 F1，能逐一驗證有效性，不會被其他模組的變動混淆。以下依資料流順序說明各模組，並交代每個設計要解決的問題。
+
+\begin{figure}[htbp]
+\centering\linespread{1.04}\small
+\resizebox{.74\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,inner sep=3pt,fill=gray!8},
+  hl/.style={box,fill=red!8,draw=red!60!black},
+  ar/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (in) {EO／IR\\空拍影像};
+\node[hl,right=6mm of in] (m1) {\textbf{模組一}\\面板框\\YOLOv8-seg};
+\node[hl,above right=1mm and 6mm of m1] (m2) {\textbf{模組二}\\IR 熱點分類\\C-RADIO};
+\node[hl,below right=1mm and 6mm of m1] (m3) {\textbf{模組三}\\EO 裂痕分類\\C-RADIO};
+\node[hl,right=34mm of m1] (m4) {\textbf{模組四}\\成因句};
+\node[box,right=6mm of m4] (out) {上傳\\框＋類別＋成因};
+\draw[ar] (in)--(m1); \draw[ar] (m1.east)--(m2.west); \draw[ar] (m1.east)--(m3.west);
+\draw[ar] (m2.east)--(m4.west); \draw[ar] (m3.east)--(m4.west); \draw[ar] (m4)--(out);
+\end{tikzpicture}}
+\caption{模組化流程。熱點與裂痕是兩條獨立管線，共用模組一的面板框。}
+\label{fig:pipe}
+\end{figure}
+
+\subsection{模組一：面板框}
+\textbf{問題。} 瑕疵框就是面板框，框不準會讓三類 F1 一起下降，因此它是所有分數的基礎。預訓練偵測器未曾見過空拍面板，且官方框是貼齊面板邊緣的任意四邊形。\textbf{做法。} 我們以 YOLOv8 分割模型逐折用比賽資料重訓（輸入 960 像素、20 epochs、batch 8），接著：(i) 刪除高度重疊的重複框；(ii) \emph{邊緣夾擠}：觀察到標註框外的影像幾乎是純黑，於是讓框邊沿面板的亮度邊緣向外延伸、遇到背景黑區即停止，從內外兩側把框邊精確貼合；(iii) \emph{偽色還原}：測試集部分 IR 是偽色，直接框會大量漏框，因此先把顏色還原成灰階再框（圖~\ref{fig:rebox}）；(iv) 遠景以兩種較高解析度推論後取平均。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/rebox_clean.jpg}
+\caption{偽色 IR 的面板框。左：直接在偽色圖上框，大量漏框與歪框；右：還原為灰階後再框。黃框為熱點。}
+\label{fig:rebox}
+\end{figure}
+
+\subsection{模組二：熱點分類}
+\textbf{問題。} 熱點在 IR 中是局部亮區，但不同影像的溫度範圍差異很大；中景熱點的亮條紋在原圖中對比偏低，容易被模型忽略。\textbf{做法。} 將每塊 IR 面板裁切後，依該張圖自身的亮度範圍進行對比拉伸（偽色圖先還原）再送入 C-RADIOv4-H 做二元分類（圖~\ref{fig:contrast}）。面板裁圖縮放至 $224\times384$，骨幹後接線性分類頭，以 binary cross-entropy 訓練，全參數微調學習率 $10^{-5}$。由於紅外線空拍與基礎模型的預訓練資料（自然影像）差距大，只調少量參數的 LoRA 不足以適應，因此採全參數微調；又因訓練資料少，單一模型的結果會隨隨機種子明顯波動（同一設定重訓，Public 裂痕分數可相差約 0.12），因此以三個種子訓練並平均機率以降低變異。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/contrast_clean.jpg}
+\caption{IR 熱點（紅框為答案）。左為原圖，中為實際採用的逐圖對比拉伸，右為拉伸幅度更大的版本（四折反而下降，因此未採用）。}
+\label{fig:contrast}
+\end{figure}
+
+\subsection{模組三：裂痕分類}
+\textbf{問題。} 裂痕在 EO 中是細微、不連續的紋理，易與格線、反光混淆，且只出現在有標註的近景。\textbf{做法。} 與模組二相同的理由，採 C-RADIO 全參數微調與三種子平均，平均機率 $\ge 0.5$ 判為裂痕。
+
+\subsection{模組四：成因句}
+評分以 BERTScore 比對成因句，而官方答案的成因句在同一類別內高度相似。我們從訓練答案改寫候選句，為熱點與裂痕各選一句與所有答案平均相似度最高的固定句。
+
+\subsection{補充方法：只學正常面板的 Dinomaly}
+模組三有一個結構性缺口：遠景裂痕在訓練集完全沒有標註，監督式模型無從學起。既然正常面板數量充足，我們移植只用正常面板訓練的 Dinomaly~\cite{dinomaly}，檢驗「把裂痕當作偏離正常的異常」能否補上這個缺口。
+
+\textbf{架構。} 圖~\ref{fig:arch} 為 Dinomaly 主流程。給定面板影像 $x$，凍結的 DINOv2-reg ViT-B/14 編碼器取第 2--9 層特徵，分成兩組各四層並平均融合，得編碼特徵 $\{f^{E}_{g}\}_{g=1,2}$。中間層特徵經 MLP 瓶頸（dropout $p=0.2$，即 noisy bottleneck）後，送入 8 層使用 linear attention 的 Transformer 解碼器，並以同樣分組融合得重建特徵 $\{f^{D}_{g}\}$。注入雜訊的目的是讓解碼器無法直接複製輸入，只能學會「把特徵還原成正常的樣子」。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.86\linewidth]{fig/dinomaly_flow.png}
+\caption{Dinomaly 主流程（取自作者程式庫~\cite{dinomaly}）。上排為凍結編碼器，下排為可訓練解碼器。}
+\label{fig:arch}
+\end{figure}
+
+\textbf{訓練目標。} 只用正常面板訓練，目標是逐位置的 cosine 距離：
+\begin{equation}
+d_{g}(u)=1-\frac{f^{E}_{g}(u)\cdot f^{D}_{g}(u)}{\lVert f^{E}_{g}(u)\rVert\,\lVert f^{D}_{g}(u)\rVert},
+\end{equation}
+其中 $u$ 為空間位置。作者採 hard-mining 版本：距離低於該批第 $q$ 分位的「容易點」梯度乘以 0.1，$q$ 隨訓練由 0 線性升至 0.9，使模型專注於難以重建的區域。這是 loose reconstruction 的核心：不要求逐點完全對齊，只要求整體方向一致。
+
+\textbf{異常分數。} 推論時將兩組 $d_g$ 平均為異常圖 $A$，雙線性放大到 $256\times256$，以 Gaussian（$k{=}5,\sigma{=}4$）平滑，再取前 1\% 像素的平均作為整片分數：
+\begin{equation}
+s(x)=\frac{1}{|\mathcal{T}|}\sum_{u\in\mathcal{T}}\tilde{A}(u),\quad \mathcal{T}=\text{top-1\% of }\tilde{A}.
+\end{equation}
+取前 1\% 而非整張平均，是因為裂痕只佔面板一小區域，整張平均會被正常區稀釋。
+
+\textbf{門檻。} 因為沒有 crack 標籤可用，門檻 $\tau$ 取訓練側另外保留的正常面板（最多 512 片）分數的第 99 百分位，$s>\tau$ 即告警。外層驗證資料不參與任何選擇。
+
+作者實作（固定 commit \texttt{1f252be}）的模型元件全部沿用；我們改變的是資料與評估：輸入換成整片面板（不做中央裁切，避免刪掉邊緣訊號）、依官方群組切折、只用正常資料校準。優化器為 StableAdamW（lr $2\times10^{-3}$、weight decay $10^{-4}$），batch 16，warmup 加 cosine 排程。
+
+
+\section{Experimental Results}
+實驗依序回答四個問題：(Q1) 各模組的設計是否真的有效？(Q2) 與前人方法相比如何？(Q3) 只學正常面板能否補上遠景裂痕？(Q4) 整體在官方測試集的表現？
+\subsection{實驗設定}
+\textbf{資料與切分。} 訓練集多為連拍，隨機切分會讓幾乎相同的場景同時出現在訓練與驗證，嚴重高估表現。因此我們依主辦方提供的拍攝群組切成四折，同一群組不跨訓練與驗證。主要結果與方法比較皆使用這套四折；表~\ref{tab:ft}、表~\ref{tab:aug} 是專題早期在三折切分上做的設定篩選，只用於選擇設定；部分改動另以官方 Public 分數佐證。由於早期三折的單一模型、單一種子且未對比拉伸，其絕對數值低於最終四折（例如全參數 C-RADIO 熱點 0.489 對最終 0.814），只用來比較同一表內的相對高低。
+
+\textbf{指標。} 模組一報告面板框 F1；模組二、三報告該類的四折 F1；整體報告官方 Public／Private 分數。四折與 Public 是不同資料，數字不可直接互比。
+
+\subsection{Q1：各模組消融}
+表~\ref{tab:box} 為面板框的逐步消融，對應 \S3.2 的每個步驟。IR 每一步都有提升，夾擠後達 0.922；EO 重訓後略降，夾擠後拉回 0.887，與原模型相差 0.007。我們仍採用重訓版，原因是夾擠與去重複都以重訓模型的輸出格式設計，兩個模態共用同一條流程較易維護，且 IR 從中提升了 0.046；EO 的小幅差距則顯示其面板外觀較多樣、比賽資料不足以完全重訓。偽色還原則需另外驗證：訓練與驗證資料沒有偽色影像，我們把 265 張驗證影像套上測試集常見的 INFERNO 調色盤來模擬。直接在偽色圖上框時面板分數只有 0.668，先還原成灰階後回升到 0.867，幾乎回到原圖水準，因此用於測試集的偽色影像。這是單項幅度最大的修正。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{面板框 F1（四折）。每列在上一列基礎上累加。}
+\label{tab:box}
+\begin{tabular}{lcc}
+\toprule
+設定 & EO & IR\\
+\midrule
+原模型（公開 PV 預訓練權重） & \textbf{0.894} & 0.876\\
+每折重訓 & 0.872 & 0.894\\
+＋去重複框 & 0.874 & 0.895\\
+＋邊緣夾擠 & 0.887 & \textbf{0.922}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:hot} 依拍攝距離拆開熱點 F1（近、中、遠景依面板在影像中的像素大小分組）。對比拉伸後近景由 0.920 升到 0.948，中景由 0.090 大幅升到 0.744，遠景持平。中景的大幅提升顯示，在原圖對比下中景熱點的分數普遍落在門檻以下；對比拉伸後模型對這些面板給出更高的分數，問題主要出在輸入對比。最終模組二（逐圖對比拉伸、全參數微調、三種子平均、門檻 0.5）的四折 F1 為 0.814。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{熱點 F1 依拍攝距離（四折）。}
+\label{tab:hot}
+\begin{tabular}{lccc}
+\toprule
+輸入 & 近景 & 中景 & 遠景\\
+\midrule
+原圖 & 0.920 & 0.090 & \textbf{0.514}\\
+逐圖對比拉伸 & \textbf{0.948} & \textbf{0.744} & 0.505\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{微調方式。} 這組比較驗證 \S3.3 的推論：預訓練領域差距大時，越能調整骨幹越好。熱點由小型 CNN 換成 C-RADIO＋LoRA 時，Public 熱點分數由 0.131 升到 0.317；之後在其他改動的基礎上，把 LoRA 改為全參數微調，又由 0.374 升到 0.434。裂痕的全參數微調是單步進步最多的改動（Public 0.475 $\rightarrow$ 0.588），加上三種子平均後 Public 裂痕達 0.834、四折 F1 0.902。為了補遠景裂痕，此外，我們嘗試把近景裂痕縮小模擬遠景來擴增資料，但 Public 反而下降，因此未採用；這個失敗也是後續改試 Dinomaly 的原因之一。
+
+\textbf{分類器的骨幹、微調方式與解析度。} 為了選定模組二、三的分類器，我們先在早期的三折群組切分上做了一組系統性比較（表~\ref{tab:ft}）。凍結骨幹、只訓練線性頭時，C-RADIO 的熱點 F1 為 0.404；改用 LoRA 微調並沒有更好（r16 為 0.378），換成 DINOv3-L 也相近；只有把整個骨幹解凍做全參數微調，F1 才明顯升到 0.489，再與 DINOv3-L LoRA（r32）做排名平均可達 0.537。提高輸入解析度則一致變差：凍結時 $320\times544$、$448\times768$ 分別降到 0.356、0.344，LoRA 在 $448\times768$ 更降至 0.214，訓練 loss 迅速趨近於零，顯示高解析度在少量正例下容易記住訓練集。這組結果直接決定了最終設定：C-RADIO、全參數微調、$224\times384$。排名平均雖然更高，但需要額外訓練一個骨幹；我們改以同一骨幹的三個種子平均取得相同的穩定效果，降低部署成本。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{熱點分類器的骨幹、微調方式與解析度（早期三折，單一種子，F1）。部分差距（如 0.477 對 0.489）小於表~\ref{tab:seed} 的種子變異，僅作趨勢參考；凍結與全參數之間的差距則遠大於此。}
+\label{tab:ft}
+\begin{tabular}{llcc}
+\toprule
+骨幹 & 訓練方式 & 解析度 & F1\\
+\midrule
+C-RADIO & 凍結＋線性頭 & $224\times384$ & 0.404\\
+C-RADIO & 凍結＋線性頭 & $320\times544$ & 0.356\\
+C-RADIO & 凍結＋線性頭 & $448\times768$ & 0.344\\
+C-RADIO & LoRA r16 & $224\times384$ & 0.378\\
+DINOv3-L & LoRA r16 & $224\times384$ & 0.328\\
+DINOv3-L & LoRA r16 & $448\times768$ & 0.214\\
+DINOv3-L & LoRA r32 & $224\times384$ & 0.477\\
+C-RADIO & 全參數 & $224\times384$ & \textbf{0.489}\\
+\midrule
+\multicolumn{3}{l}{全參數 C-RADIO＋LoRA r32 DINOv3 排名平均} & \textbf{0.537}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+裂痕的情況更極端。凍結骨幹時，C-RADIO、DINOv3-L 與提高解析度的版本在三折上都停在約 0.25（0.252、0.254、0.253），換骨幹、換解析度都無法突破，顯示凍結的預訓練特徵本身就難以區分裂痕；改為全參數微調後，官方測試集的裂痕分數達到 0.588。此外，早期三折中裂痕正例分布極不平均，評估變異大，這也是我們之後改用四折切分、並以官方分數做最終驗證的原因。
+
+\textbf{擴增正例的嘗試。} 瑕疵正例少是最直接的瓶頸，因此我們嘗試了三種擴增正例的方法（表~\ref{tab:aug}）：把真實裂痕貼到正常面板（copy-paste）、以 Poisson 融合把真實熱點貼合到正常面板，以及訓練 inpainting diffusion 模型生成熱點。三者都讓 F1 下降：模型學到的是合成的邊界假影，而不是真實瑕疵。diffusion 最差，因為只有約 170 個熱點可供訓練生成器，生成器本身就無法學得真實的缺陷外觀。因此最終只使用真實資料。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{擴增正例的嘗試（早期三折，F1）。0.252 與 0.253 的差距在種子變異範圍內，視為相當。}
+\label{tab:aug}
+\begin{tabular}{llc}
+\toprule
+類別 & 方法 & F1\\
+\midrule
+\multirow{3}{*}{裂痕（凍結）} & 只用真實資料 & 0.252\\
+ & ＋幾何／光度增強 & 0.253\\
+ & ＋copy-paste 合成裂痕 & 0.165\\
+\midrule
+\multirow{3}{*}{熱點（全參數）} & 只用真實資料 & \textbf{0.489}\\
+ & ＋Poisson 融合合成 & 0.379\\
+ & ＋diffusion 生成 & 0.218\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{種子變異與集成。} 少量資料下，單一模型的結果隨隨機種子明顯波動（表~\ref{tab:seed}）：同一配方的裂痕單模型在 0.833 到 0.874 之間，熱點在 0.750 到 0.757 之間，而熱點的 fold 2 甚至可從 0.417 變到 0.577。三種子平均把裂痕提升到 0.902、熱點到 0.814。此外，我們測試加入不同骨幹（DINOv3-L）做跨骨幹集成：裂痕 0.913、熱點 0.812，增益小於「換一組種子」本身的變異（裂痕兩種子即有 0.916），因此不採用，最終以同一骨幹的三個種子平均。兩種子（0.916）與三種子（0.902）的差距同樣在種子變異範圍內；在分數相當時我們選擇成員較多、變異較小的三種子，並與熱點使用相同設定。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{種子變異與集成（四折，F1，門檻 0.5）。}
+\label{tab:seed}
+{\begin{tabular}{lcc}
+\toprule
+設定 & 裂痕 & 熱點\\
+\midrule
+單模型（不同種子） & 0.833 / 0.866 / 0.874 & 0.750 / 0.757\\
+兩種子平均 & 0.916 & --\\
+三種子平均（採用） & 0.902 & 0.814\\
+三種子＋DINOv3-L & 0.913 & 0.812\\
+DINOv3-L 單模型 & 0.727 & 0.674\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{外部資料。} 為了緩解熱點正例不足，我們加入三個公開的紅外線資料集訓練（表~\ref{tab:ext}），每批中比賽資料至少佔一半以上。InfraredSolarModules（ISM）~\cite{ism} 為 $24\times40$ 的單板小圖，加入後 fold 2 降至 0.07--0.12，且降低外部比例也無改善，代表問題是資料外觀分布與比賽面板不一致，而非比例。PVF-10~\cite{pvf} 同樣是無人機偽色熱像、解析度接近測試集遠景，經相同的偽色還原後，單模型與基準相當（0.759）且 fold 2 不再大幅下降，併入集成後達 0.822--0.830，比「多加一個普通種子」的 0.804 高約 0.02。然而這個幅度仍在種子變異範圍內，且上傳含 PVF-10 的版本時，裂痕因重新訓練而由 0.834 降至 0.711（熱點僅 $+0.005$），總分 0.8034 低於不加的 0.8312，因此最終版本不使用外部資料。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{加入外部紅外線資料的熱點結果（四折，F1）。「集成」為三種子平均再加入該列模型共四個成員；$^\dagger$ 為加入第四個普通種子的對照，與表~\ref{tab:seed} 的三種子 0.814 不同，差距反映成員組合的變異。}
+\label{tab:ext}
+{\begin{tabular}{lccc}
+\toprule
+設定 & fold 2 & 平均 & 集成\\
+\midrule
+只用比賽資料（種子 1 / 4） & 0.417 / 0.577 & 0.750 / 0.757 & 0.804$^\dagger$\\
+＋ISM & 0.071 & 0.656 & --\\
+＋ISM（比例 0.25） & 0.105 & 0.606 & 0.801\\
+＋PVF-10 core & 0.307 & 0.677 & \textbf{0.830}\\
+＋PVF-10 all & \textbf{0.646} & \textbf{0.759} & 0.822\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{其他嘗試。} 除了上述主要消融，專題期間（約十週、560 次版本提交）還做了許多方向的嘗試，表~\ref{tab:other} 依模組整理。採用與否一律依同一套群組切分或官方分數決定；多數嘗試未能帶來穩定提升，但它們排除了可能的方向，也解釋了最終設定為何如此。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{其他嘗試總覽。}
+\label{tab:other}
+\setlength{\tabcolsep}{3pt}\footnotesize\begin{tabular}{l >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.7cm} l}
+\toprule
+模組 & 嘗試 & 結果 & 決定\\
+\midrule
+面板框 & 推論設定掃描（輸入解析度、信心門檻、NMS） & 遠景以 1600 與 1408 兩種解析度推論、框角點平均最穩 & 採用\\
+面板框 & 以視覺基礎模型分辨真／假框並剔除假框 & AUC 0.865（幾何特徵 0.694），但分析發現主要誤差來自重複框而非假框 & 改為調整去重複門檻\\
+偽色 & 辨識測試集調色盤並比較多種還原方式 & 反查 INFERNO 色譜還原後，熱點可分性與面板框皆恢復 & 採用\\
+熱點 & 偽標籤自我訓練 & 增益落在種子變異範圍內 & 未採用\\
+裂痕 & 可見光紋路強化（CLAHE＋高頻） & 四折與 Public 皆退步 & 未採用\\
+裂痕 & 無訓練的白點規則（板內對比拉伸、扣除格線） & 四折 F1 僅 0.09--0.13 & 未採用\\
+成因句 & 候選句以場景留出 BERTScore 與五折 OOF 比較，並測多語言模型敏感度 & 選出每類一句的固定句 & 採用\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{成因句。} 每類一句的固定句在驗證上的文字分數為 1.0：如 \S1.1 所述，成因句以 BERTScore 判斷是否與答案匹配，而同類答案句彼此高度相似，因此與所有答案平均最相似的一句代表句即可全數匹配。
+
+\subsection{Q2：與前人方法比較}
+表~\ref{tab:cmp} 在同一套四折上比較本方法與四種前人方法，前人方法皆取其自身最佳門檻。裂痕方面，PatchCore 偵測到的多為污漬、反光等非瑕疵異常；熱點方面，VLM 零樣本難以排序面板的可疑程度，Attention MIL 因熱點多為整片發熱而受切塊稀釋，EO＋IR 融合則因兩模態的框未完全對齊而在多數折表現較低。整體而言，本方法在兩類瑕疵上皆取得最高 F1。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{同一套四折上的 F1 比較。前人方法取其自身最佳門檻，對前人方法有利。}
+\label{tab:cmp}
+\begin{tabular}{llc}
+\toprule
+類別 & 方法 & F1\\
+\midrule
+\multirow{2}{*}{裂痕} & PatchCore~\cite{patchcore} & 0.177\\
+ & 本方法 & \textbf{0.902}\\
+\midrule
+\multirow{4}{*}{熱點} & Qwen2.5-VL 零樣本~\cite{qwen} & 0.167\\
+ & Attention MIL~\cite{mil} & 0.530\\
+ & EO＋IR 融合~\cite{pinho} & 0.771\\
+ & 本方法 & \textbf{0.814}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Q3：只學正常面板能否補上遠景裂痕}
+承 \S3.6，我們以作者原版程式、只用正常面板訓練 Dinomaly，四折共 16 個模型（有無 noisy bottleneck × 500／5{,}000 步）。AP 衡量分數能否把裂痕排在正常面板前面；因不同折是不同模型，報告三個有正例折的平均（macro）。fold 2 沒有裂痕，不計 AP，但其兩萬多片正常面板正好用來檢驗誤報。主設定沿用作者預設（含 noisy bottleneck），無雜訊版本作為消融。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{原圖條件的四折結果。AP／AUROC 為有正例三折平均；召回與誤報為四折合計（352 片裂痕、29{,}553 片正常）。}
+\label{tab:main}
+\begin{tabular}{llcccc}
+\toprule
+步數 & 設定 & AP & AUROC & 召回 & 誤報\\
+\midrule
+500 & full & 0.577 & 0.973 & 3.4\% & 861\\
+500 & no\_noise & 0.630 & 0.966 & 6.2\% & 587\\
+5000 & full & \textbf{0.715} & \textbf{0.985} & 5.1\% & 600\\
+5000 & no\_noise & 0.643 & 0.971 & \textbf{29.8\%} & \textbf{394}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{排序不等於告警。} 然而以正常資料 P99 為門檻時，full 只抓到 18／352 片裂痕，卻有 600 片誤報，其中 584 片來自無正例的 fold 2。也就是說，多數裂痕並沒有比「最可疑的那 1\% 正常面板」更可疑；而 P99 在訓練側代表 1\% 誤報，到了新場景卻升到約 2.9\%（fold 2）。AP 高不代表門檻能直接使用。
+
+\textbf{各折差異。} 表~\ref{tab:fold} 顯示平均值掩蓋了大幅差異：fold 3 的 8 片裂痕全數抓到（AP 0.916），fold 1 的 AP 卻只有 0.388。fold 0 佔了 310 片裂痕，主導整體召回率。由於 fold 3 僅 8 片正例，其 AP 變異很大，解讀時須保留。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{5{,}000 步、原圖條件的各折結果（TP／FP 為固定門檻）。}
+\label{tab:fold}
+\begin{tabular}{cc cc cc}
+\toprule
+\multirow{2}{*}{折} & \multirow{2}{*}{裂痕} & \multicolumn{2}{c}{full} & \multicolumn{2}{c}{no\_noise}\\
+ & & AP & TP／FP & AP & TP／FP\\
+\midrule
+0 & 310 & 0.841 & 10／0 & 0.883 & 97／0\\
+1 & 34 & 0.388 & 0／13 & 0.099 & 0／15\\
+2 & 0 & -- & 0／584 & -- & 0／351\\
+3 & 8 & 0.916 & 8／3 & 0.947 & 8／28\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{消融：noisy bottleneck。}
+5{,}000 步時 full 的 macro AP 較高（0.715 對 0.643），但這個優勢完全來自 fold 1（0.388 對 0.099）；fold 0 與 fold 3 反而是 no\_noise 較高。no\_noise 的召回率（29.8\% 對 5.1\%）與誤報（394 對 600）也都較好，且 500 步時 macro AP 同樣是 no\_noise 較高。綜合而言，\textbf{消融並未支持 noisy bottleneck 在本資料上的效益}。一個可能解釋是：太陽能板外觀高度規律，解碼器本就難以「複製」輸入，雜訊帶來的正則化收益有限。
+
+\paragraph{受控對照：學習式重建是否必要？}
+\label{sec:nn}
+前述消融只比較 Dinomaly 內部設計，仍未回答：排序訊號是否只靠預訓練 DINOv2 就能取得？為此我們設計一個只替換「參考特徵來源」的對照：保存同一批正常訓練面板的特徵，為每片驗證面板找出平均 cosine 相似度最高的正常樣板，以該樣板特徵取代解碼器輸出。骨幹權重、融合層、裁圖、異常圖計算、top-1\% 聚合與 P99 校準全部相同。注意這是整片對齊樣板的最近鄰，並非 PatchCore 的 patch 記憶庫。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{受控對照（原圖、5{,}000 步）。}
+\label{tab:nn}
+\begin{tabular}{c cc cc}
+\toprule
+\multirow{2}{*}{折} & \multicolumn{2}{c}{Dinomaly} & \multicolumn{2}{c}{樣板 NN}\\
+ & AP & TP／FP & AP & TP／FP\\
+\midrule
+0 & 0.841 & 10／0 & 0.589 & 0／4\\
+1 & 0.388 & 0／13 & 0.025 & 0／213\\
+2 & -- & 0／584 & -- & 0／0\\
+3 & 0.916 & 8／3 & 0.016 & 4／246\\
+\midrule
+macro／合計 & \textbf{0.715} & 18／600 & 0.210 & 4／463\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:nn} 顯示 Dinomaly 在 3／3 個有正例的折 AP 較高，macro AP 0.715 對 0.210。在本協議、單一種子下，這支持「學習式重建」相對於整片樣板比對提供額外訊號（單一種子、三折，fold 3 僅 8 片正例，需保留解讀）：一個可能解釋是樣板比對對面板角度、光照的細微差異過度敏感（fold 1、3 誤報達 213、246 片），而解碼器學到的是正常外觀的分布而非單一樣本。圖~\ref{fig:cases} 為各折診斷案例。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f0.jpg}\caption{fold 0，crack，TP}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f1.jpg}\caption{fold 1，crack，FN}\end{subfigure}\\[2pt]
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f2.jpg}\caption{fold 2，正常，FP}\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\includegraphics[width=\linewidth]{fig/case_f3.jpg}\caption{fold 3，crack，TP}\end{subfigure}
+\caption{5{,}000 步 full 的診斷案例，每張左為輸入、右為異常圖。(a) 分數 0.164 > 門檻 0.161；(b) 0.147 < 0.167；(c) 0.143 > 0.140；(d) 0.189 > 0.166。各折門檻由該折訓練側正常面板分別校準，因此數值不同。分數與門檻差距極小，說明決策邊界相當脆弱。}
+\label{fig:cases}
+\end{figure}
+
+\paragraph{解析度退化。}
+圖~\ref{fig:study} 顯示兩種設定的 AP 都隨解析度急降：5{,}000 步 full 在短邊 85 像素時為 0.504、42 像素時僅 0.167（AUROC 0.969、0.797）。這說明在遠景解析度下，裂痕這種細線本身就幾乎消失，問題不只在於缺乏標註；放大回輸入尺寸也無法補回已遺失的細節。此為合成退化，不等於真實遠距拍攝。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.74\linewidth]{fig/study_zh.png}
+\caption{四折 macro AP 隨面板短邊解析度變化。虛線 500 步，實線 5{,}000 步。}
+\label{fig:study}
+\end{figure}
+
+\textbf{Q3 的回答。} Dinomaly 確實學到有用的排序訊號，且優於簡單的樣板比對；但在原解析度下，以正常資料定的門檻召回已經偏低，而合成退化又使排序訊號再大幅衰退，因此它無法補上遠景裂痕，也顯示拍攝解析度是遠景裂痕的主要限制之一。
+
+\subsection{Q4：整體成績}
+表~\ref{tab:stage} 列出各階段的官方 Public 分數，每一列都在上一列的基礎上加入一組改動，可直接對應 Q1 的消融。全參數微調讓熱點與裂痕各提升 0.060 與 0.114；偽色還原、邊緣夾擠與對比拉伸主要提升面板框與熱點；最後改以三種子平均機率、門檻 0.5 判定，裂痕由 0.588 升到 0.834；由於單一模型的 Public 裂痕分數本身有約 0.12 的變異（\S3.3），這個提升不能全部歸功於集成，四折上三種子相對單模型的提升較溫和（0.833--0.874 對 0.902）。最終 Private 分數 0.8045，368 隊第 101 名。
+
+\begin{table}[htbp]
+\centering\linespread{1.04}\small
+\caption{官方 Public 分數的逐階段變化。}
+\label{tab:stage}
+{\begin{tabular}{lcccc}
+\toprule
+版本 & 總分 & 面板 & 熱點 & 裂痕\\
+\midrule
+官方 baseline & 0.6523 & -- & -- & --\\
+凍結特徵／小型分類器 & 0.6959 & 0.848 & 0.374 & 0.475\\
+＋熱點全參數微調 & 0.7103 & 0.849 & 0.434 & 0.475\\
+＋裂痕全參數微調 & 0.7368 & 0.850 & 0.434 & 0.588\\
+＋偽色還原、邊緣夾擠、對比拉伸 & 0.7645 & 0.889 & 0.513 & 0.588\\
+＋三種子平均（最終） & \textbf{0.8312} & \textbf{0.903} & \textbf{0.539} & \textbf{0.834}\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Conclusion}
+\textbf{主要發現。} 對應實驗的四個問題：(Q1) 先框後判的模組化流程有效，而帶來最大提升的往往是針對資料的修正：偽色還原、邊緣夾擠、逐圖對比拉伸，例如中景熱點 F1 由 0.090 升到 0.744；其次是因應領域差距的全參數微調：在骨幹、微調方式與解析度的比較中，只有全參數微調明顯勝出，凍結特徵的裂痕在早期三折中換骨幹或解析度都停在約 0.25；三種合成正例的方法則全部讓結果變差。(Q2) 在同一套四折上，監督式微調優於 PatchCore、Attention MIL、VLM 零樣本與 EO＋IR 融合。(Q3) 只學正常面板的 Dinomaly 有排序訊號（AP 0.715），但門檻無法直接使用，且其訊號隨解析度大幅衰退。(Q4) 組合後 Public 由 baseline 0.6523 提升到 0.8312，Private 0.8045。
+
+\textbf{貢獻與意義。} 本專題在依拍攝群組切分、不洩漏場景的同一協議下，比較了監督式微調與無監督（PatchCore、Dinomaly）、弱標註（MIL）、多模態融合與 VLM 零樣本等替代路線，提供「在少量標註的空拍巡檢資料上，哪條路線有效」的實證。對實務而言，結果指出：與其換更大的模型，先確認輸入（色彩、對比、解析度）是否讓瑕疵可見，往往收益更大。
+
+\textbf{限制。} 四折驗證全部來自訓練集，沒有偽色影像；而測試集的熱點預測約九成落在偽色影像上，偽色還原只是近似，模型在其上未經校準，這解釋了熱點四折 0.814 與 Public 0.539 的落差。 各模組消融多以單一種子比較；四折與 Public 分數來自不同資料，不能直接互比，部分改動只有 Public 分數佐證。前人方法為依其論文概念的復現，非原作者完整設定。資料只有整片標籤，沒有瑕疵像素位置，無法評估定位能力；遠景解析度實驗為縮小再放大的合成退化。成因句採固定句，反映的是評分方式的特性，而非真正理解成因。
+
+\linespread{1.05}\small
+\begin{thebibliography}{99}\raggedright\setlength{\itemsep}{0pt}
+\bibitem{corley} I. Corley et al. Aerial infrared health monitoring of solar photovoltaic farms at scale. In \emph{CVPR Workshops (PBVS)}, 2025.
+\bibitem{yolov8} G. Jocher, A. Chaurasia, and J. Qiu. Ultralytics YOLOv8, 2023.
+\bibitem{radio} M. Ranzinger, G. Heinrich, J. Kautz, and P. Molchanov. AM-RADIO: Agglomerative vision foundation model -- reduce all domains into one. In \emph{CVPR}, 2024.
+\bibitem{patchcore} K. Roth et al. Towards total recall in industrial anomaly detection. In \emph{CVPR}, 2022.
+\bibitem{dinomaly} J. Guo, S. Lu, W. Zhang, F. Chen, H. Li, and H. Liao. Dinomaly: The less is more philosophy in multi-class unsupervised anomaly detection. In \emph{CVPR}, pp. 20405--20415, 2025.
+\bibitem{mil} M. Ilse, J. Tomczak, and M. Welling. Attention-based deep multiple instance learning. In \emph{ICML}, 2018.
+\bibitem{pinho} Pinho et al. RGB and thermal early fusion for photovoltaic defect detection with YOLOv11 and RT-DETR. \emph{IEEE Access}, 2025.
+\bibitem{qwen} S. Bai et al. Qwen2.5-VL technical report. arXiv:2502.13923, 2025.
+\bibitem{sahi} F. C. Akyon, S. O. Altinuc, and A. Temizel. Slicing aided hyper inference and fine-tuning for small object detection. In \emph{ICIP}, 2022.
+\bibitem{ism} RaptorMaps. InfraredSolarModules dataset. \url{https://github.com/RaptorMaps/InfraredSolarModules}, 2020.
+\bibitem{pvf} Wang et al. PVF-10 photovoltaic fault dataset. \emph{Applied Energy}, 2024. \url{https://github.com/wangbobby1026/PVF-Dataset}.
+\bibitem{bertscore} T. Zhang et al. BERTScore: Evaluating text generation with BERT. In \emph{ICLR}, 2020.
+\end{thebibliography}
+\end{document}

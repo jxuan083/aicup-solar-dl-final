@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SolarLens</title>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>/*__vendor/d3.min.js__*/</script>
+<script>/*__vendor/jszip.min.js__*/</script>
 <style>
 :root{
   --bg:#f4f3ef;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--ink3:#8a8984;--line:#e3e2dc;
@@ -87,11 +88,44 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
 .paper-links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
 @media(max-width:600px){.paper dl{grid-template-columns:1fr;gap:4px}.paper dd{margin-bottom:8px}.paper-nav{margin-left:0}#paper-references{margin:0 12px 12px}main{padding:12px}}
 @media (max-width:900px){main{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+.inspecting header>.ctl,.inspecting #modSeg{display:none}
+input{accent-color:var(--sel)}
+select,.tools button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:4px 9px;border-radius:6px;cursor:pointer}
+:disabled{cursor:default;opacity:.6}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;margin:8px 0}
+.tools .push{margin-left:auto}
+.mosaic button{border:0;padding:0;background:none;cursor:pointer}
+#galGrid figure,#mapSvg circle{cursor:pointer}
+#galGrid .current,.mosaic .current{outline:3px solid var(--sel);outline-offset:-3px}
+#mapSvg circle.current{stroke:var(--sel);stroke-width:3px;r:6px}
+#inspector{margin:14px 20px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+#stage{position:relative;width:100%;margin:auto;background:#17181b;overflow:hidden}
+#view{width:100%;display:block}
+#divider{position:absolute;top:0;bottom:0;width:32px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;display:grid;place-items:center}
+#divider:before{content:"";height:100%;width:2px;background:white;box-shadow:0 0 4px black}
+#divider:after{content:"↔";position:absolute;background:white;color:#111;padding:6px;border-radius:20px;line-height:1.2;box-shadow:0 1px 6px #0008}
+#divider:focus-visible:after{outline:3px solid var(--sel)}
+#controls{font-size:13px}
+.layer{padding:12px 0;border-bottom:1px solid var(--line)}
+.layer:first-child{padding-top:0}.layer:last-child{border:0;padding-bottom:0}
+.layer>label{font-weight:600}
+.layer p,#notice{margin:4px 0;color:var(--ink2);font-size:12px}
+.layer div label{display:grid;grid-template-columns:72px 1fr 44px;gap:5px;align-items:center;margin-top:6px}
+.layer input[type=range]{min-width:0;width:100%;margin:0}
+.layer output{text-align:right;font-variant-numeric:tabular-nums}
+.layer select{grid-column:2/4}
+#source,#annotationStatus{font-size:12px;color:var(--ink2);margin-top:8px}
+#inspectTitle{font-size:15px}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr)}#inspector{margin:12px}header{gap:10px}.ctl{flex-wrap:wrap}}
+/*__demo.css__*/
 </style>
 </head>
 <body>
 <header>
   <h1>SolarLens<small>太陽能板瑕疵資料的視覺分析</small></h1>
+  <nav class="seg"><button id="overviewTab" class="on">影像總覽</button><button id="inspectTab">圖層檢視</button></nav>
   <div class="seg" id="modSeg"><button data-v="EO" class="on" title="看彩色相機拍的照片">EO 可見光</button><button data-v="IR" title="看熱像儀拍的照片">IR 熱影像</button></div>
   <div class="ctl">上色依據
     <div class="seg" id="colorSeg">
@@ -100,6 +134,59 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
   </div>
   <a class="paper-nav" href="#paper-references">論文與實作對照 · 5 篇</a>
 </header>
+<section id="inspector" hidden aria-label="圖層檢視">
+  <div class="tools">
+    <button id="back">返回地圖 · Esc</button>
+    <label>切片 <select id="membership"></select></label>
+    <span id="inspectMark"></span>
+    <button id="previous" class="push">← 上一張</button>
+    <span id="position" aria-live="polite"></span>
+    <button id="next">下一張 →</button>
+  </div>
+  <div class="workspace">
+    <section class="card">
+      <h2 id="inspectTitle"><span class="fig">圖 5</span>圖層檢視 · <span id="imageName"></span></h2>
+      <p class="sub">逐層比對面板的位置與模型關注區域。用 ← → 換照片，拖曳比較線查看左右差異。</p>
+      <div id="notice" role="status"></div>
+      <div id="stage" hidden>
+        <canvas id="view" aria-label="影像與已勾選的圖層"></canvas>
+        <div id="divider" role="slider" aria-label="比較線位置" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden></div>
+      </div>
+      <div class="tools"><label><input id="compare" type="checkbox"> 比較線 · 左側原圖／右側疊圖</label><span id="counts" class="push"></span></div>
+      <div class="legend" id="layerLegend"></div>
+      <div id="source"></div>
+    </section>
+    <aside class="card">
+      <div class="tools"><h2>圖層控制</h2><button class="push" id="reset">重設</button></div>
+      <div id="controls"></div>
+    </aside>
+  </div>
+</section>
+<div id="overview">
+<section class="card" id="intake">
+  <div id="drop">
+    <h2><span class="fig">輸入</span>拖入模型輸出資料夾或 ZIP</h2>
+    <div class="sub">照片與 embeddings.json 必填 · 可附 GT、預測與熱圖 · 僅在本機讀取</div>
+    <div class="tools">
+      <button id="chooseFolder">選擇資料夾</button><input id="folder" type="file" webkitdirectory multiple hidden>
+      <button id="chooseZip">選擇 ZIP</button><input id="zip" type="file" accept=".zip" hidden>
+      <button id="fallback">載入內建示範</button>
+      <button class="push primary" id="tourStart">展示模式</button>
+    </div>
+    <div id="summary" role="status"></div>
+    <div id="packError" role="alert"></div>
+  </div>
+  <section id="flow" hidden>
+    <div class="tools"><h2>特徵擷取 · <select id="sample" aria-label="流程照片"></select></h2>
+    <button id="prevStage" class="push">← 上一步</button><button id="play" class="primary">開始分析</button><button id="nextStage">下一步 →</button></div>
+    <div id="stages">
+      <figure><img id="original" alt="上傳照片"><figcaption>01　照片</figcaption></figure>
+      <figure><canvas id="patches" width="256" height="256"></canvas><figcaption>02　16 × 16 小塊</figcaption></figure>
+      <figure><canvas id="vector" width="320" height="240"></canvas><figcaption>03　768 維向量</figcaption></figure>
+    </div>
+    <div class="sub" id="caption"></div>
+  </section>
+</section>
 <section class="guide" id="guide" aria-label="三步驟上手">
   <h2>三步驟上手</h2>
   <ol>
@@ -109,11 +196,16 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
   </ol>
   <button id="guideBtn" aria-expanded="true">收起</button>
 </section>
-<main>
+<main id="mainViews">
   <section class="card" id="map">
     <h2><span class="fig">圖 1</span>影像地圖：每張照片在外觀上的相對位置 <a class="cite" href="#paper-atlas">[1] Embedding Atlas</a></h2>
     <p class="sub">一點＝一張照片（不是面板），兩點越近＝外觀越像（DINOv2 特徵經 UMAP 投影）。等高線＝train／test 照片密集的地方，文字＝該處照片的摘要。顏色可在上方「上色依據」切換，圖例在圖下方。</p>
     <div class="linkbar" id="linkBar"></div>
+    <div class="tools"><label>照片 <select id="photoSelect"></select></label><button id="openPhoto">圖層檢視 ↗</button><span class="note">也可直接點地圖上的照片點</span></div>
+    <div id="placed" hidden><b>新照片落點 · 依最近鄰落點，未重跑 UMAP</b>
+    <div class="sub">綠圈為上傳照片。同模態 cosine 前 15 名加權，綠色虛框為訓練近鄰推估的切片。<span id="coverage"></span></div>
+    <div class="tools" id="placedSlices"></div>
+    <div class="tools"><button id="rewind">← 回到向量</button><button id="showUploads">查看上傳照片</button><button id="unplace">只看原始資料</button></div></div>
     <svg id="mapSvg" viewBox="0 0 760 600" role="img" aria-label="影像特徵投影散點圖"></svg>
     <div class="legend" id="legend"></div>
     <div id="gallery">
@@ -127,12 +219,33 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
     <p class="sub">每片面板裁切拉正後，依外觀（DINOv2 特徵）分成 24 群。一格＝一群：面積＝面板數，紫色越深＝瑕疵比例越高。點一格看圖 4 細節，同時圖 1 標出來源照片。</p>
     <p class="note">借鑑論文的 Mosaic 呈現；分群依據是影像外觀，尚未加入模型歸因或錯誤切片。</p>
     <p class="unit">單位：左邊地圖一點＝一張照片；這裡一格＝一群面板。一張照片的面板可能分散在好幾群，所以選一群時，地圖標出的是「含有這群面板的照片」。</p>
-    <svg id="tmSvg" viewBox="0 0 520 420" role="img" aria-label="外觀切片 treemap：面積為面板數，顏色為瑕疵比例"></svg>
+    <svg id="tmSvg" viewBox="0 0 520 420" role="group" aria-label="外觀切片 treemap：面積為面板數，顏色為瑕疵比例"></svg>
     <div class="legend" id="tmLegend"></div>
     <span class="note" id="sampleNote"></span>
+    <div class="tools"><span id="tileMark">點選一格即可標註切片</span><button class="push" id="export">匯出 JSON</button><button id="import">匯入</button><input hidden type="file" id="marksFile" accept=".json"></div>
+    <span class="note" id="tourNote">標註與再訓練清單會保留，退出展示模式後仍在。</span>
+    <div id="annotationStatus" role="status"></div>
     <div id="sliceDetail"></div>
+    <section id="attribution" hidden>
+      <h2>圖 6　切片熱圖拼貼 · <span id="gridName"></span></h2>
+      <div class="sub">每格一片面板，依重建群組排列。紫到黃表示原圖注意力由低到高。</div>
+      <div id="heatPair"><div id="single"><canvas id="heatSample"></canvas><div id="heatName"></div></div>
+      <div id="gridBox"><img id="heatGrid" alt="切片面板疊加熱圖"></div></div>
+      <div id="gridSource" class="sub"></div>
+    </section>
   </section>
 </main>
+<section class="card" id="queue">
+  <div class="tools"><h2>CoRM · 再訓練清單</h2><button class="push primary" id="download">匯出 retrain_request.json</button></div>
+  <p class="sub">標為「虛假」的切片自動加入清單。保留熱圖前 20% 為核心區域，其餘區域加高斯雜訊，下一步離線再訓練。</p>
+  <div id="requests"></div><div id="queueSource" class="sub"></div>
+</section>
+<div id="spot" hidden></div>
+<section id="tourCard" class="card" hidden>
+  <div><b id="concept"></b><div id="practice"></div></div>
+  <div class="tools"><button id="tourBack">←</button><button class="primary" id="tourNext">→</button><button id="exit">退出 Esc</button></div>
+</section>
+</div>
 
 <section class="card" id="paper-references" aria-labelledby="paper-heading">
   <h2 id="paper-heading">論文依據與實作對照</h2>
@@ -173,7 +286,10 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--train);outline-off
 <div class="tip" id="tip"></div>
 <script>
 const DATA = /*__DATA__*/null;
-const state = {mod: "EO", color: "split", slice: null, brushed: null, hoverSlice: null, hoverPhoto: null};
+const REFERENCES = /*__REFERENCES__*/null;
+const bundle = /*__BUNDLE__*/null;
+let uploads=[], placed=false, tour=0;
+const state = {mod: "EO", color: "split", slice: null, brushed: null, hoverSlice: null, hoverPhoto: null, photo: null, group: null};
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const W = 760, H = 600, M = 18;
 const svg = d3.select("#mapSvg");
@@ -192,17 +308,17 @@ function color(d) {
     case "sim": return d.s === "test" ? simColor(d.sim) : css("--unk");
   }
 }
-function pts() { return DATA.images.filter(d => d.m === state.mod); }
+function pts() { return (placed?uploads.concat(DATA.images):DATA.images).filter(d => d.m === state.mod); }
 const filesOf = s => s._set || (s._set = new Set(s.files));
 // 滑過的切片優先（預覽），其次是點選的切片
 function focusSlice() { return state.hoverSlice || state.slice; }
-function inSlice(d, s = focusSlice()) { return !!s && s.modality === d.m && d.s === "train" && filesOf(s).has(d.f); }
+function inSlice(d, s = focusSlice()) { return !!s && s.modality === d.m && (d.s==="upload"?d.slice===s:d.s==="train" && filesOf(s).has(d.f)); }
 
 function legend() {
   const el = d3.select("#legend").html(""), f = focusSlice();
   if (f) {
     const n = pts().filter(d => inSlice(d, f)).length;
-    el.html(`<span><i style="background:${css("--sel")}"></i>含切片 ${f.id} 面板的照片（${n} 張）</span><span><i style="background:${css("--unk")}"></i>其他照片</span>`);
+    el.html(`<span><i style="background:${css("--sel")}"></i>切片 ${f.id} 相關照片（${n} 張）</span><span><i style="background:${css("--unk")}"></i>其他照片</span>`);
     return;
   }
   const L = {
@@ -221,7 +337,7 @@ function linkBar() {
   if (f) {
     const n = pts().filter(d => inSlice(d, f)).length, picked = !state.hoverSlice;
     el.attr("class", "linkbar on");
-    el.append("span").html(`${picked ? "已選" : "預覽"} <b>切片 ${f.id}</b>（${f.n} 片面板）→ 地圖上亮起的 <b>${n}</b> 張照片含有這群面板${picked ? "，下方列出這些照片" : "；點一下可固定"}`);
+    el.append("span").html(`${picked ? "已選" : "預覽"} <b>切片 ${f.id}</b>（${f.n} 片面板）→ 地圖上亮起的 <b>${n}</b> 張照片與切片相關${picked ? "，下方列出這些照片" : "；點一下可固定"}`);
     if (picked) jump(el);
     if (picked) el.append("button").text("清除選取").on("click", () => { clearSlice(); gallery(null); });
   } else if (state.brushed && state.brushed.length) {
@@ -255,6 +371,8 @@ function drawMap() {
   const P = pts(), f = focusSlice();
   gContour.attr("opacity", f ? 0.2 : 1);
   gPts.selectAll("circle").data(P, d => d.id).join("circle")
+    .classed("current", d => d === state.photo)
+    .on("click", (e,d) => inspect(d))
     .attr("cx", d => x(d.u)).attr("cy", d => y(d.v))
     .attr("r", d => f ? (inSlice(d, f) ? 4.6 : 1.8) : 2.8)
     .attr("fill", d => f ? (inSlice(d, f) ? css("--sel") : css("--unk")) : color(d))
@@ -262,10 +380,11 @@ function drawMap() {
     .attr("stroke", css("--card")).attr("stroke-width", d => f && inSlice(d, f) ? 1.4 : 0.6)
     .on("mousemove", (e, d) => {
       tip.style("display", "block").style("left", Math.min(e.clientX + 14, innerWidth - 216) + "px").style("top", Math.min(e.clientY + 14, innerHeight - 220) + "px")
-        .html(`<img src="${d.t}"><b>${d.s}/${d.m}/${d.f}</b><br>${d.s === "train" ? (d.d === "defect" ? "有瑕疵" : "無瑕疵") + ` · ${d.n} 片面板` : "test（無標註）"}${d.p ? " · 偽色" : ""}<br>與最相似 train：<b>${d.sim.toFixed(3)}</b>`);
+        .html(`<img src="${d.t}"><b>${d.s}/${d.m}/${d.f}</b><br>${d.s==="upload" ? "推估切片 · "+d.slice.id : d.s === "train" ? (d.d === "defect" ? "有瑕疵" : "無瑕疵") + ` · ${d.n} 片面板` : "test（無標註）"}${d.p ? " · 偽色" : ""}<br>與最相似 train：<b>${d.sim.toFixed(3)}</b>`);
       if (state.hoverPhoto !== d) { state.hoverPhoto = d; drawTiles(); }
     })
     .on("mouseleave", () => { tip.style("display", "none"); state.hoverPhoto = null; drawTiles(); });
+  gPts.selectAll("circle").classed("uploaded",d=>d.s==="upload").filter(d=>d.s==="upload").raise();
   if (f) gPts.selectAll("circle").filter(d => inSlice(d, f)).raise();
   gLab.attr("opacity", f ? 0.25 : 1);
   const labs = DATA.labels.filter(l => l.modality === state.mod).sort((a, b) => parseInt(b.text) - parseInt(a.text));
@@ -294,17 +413,21 @@ const brush = d3.brush().extent([[0, 0], [W, H]]).on("end", ({selection}) => {
   clearSlice(); gallery(state.brushed, "框選的照片");
 });
 gBrush.call(brush);
+// Keep the brush background draggable without blocking clicks on photos.
+gPts.raise(); gLab.raise();
 
 function gallery(list, title) {
   const grid = d3.select("#galGrid").html("");
   d3.select("#galTitle").text(title || "選取的照片");
   if (!list || !list.length) { grid.html('<div class="empty">在地圖上拖曳框選，或點右邊的切片。</div>'); d3.select("#galStats").text(""); return; }
-  const tr = list.filter(d => d.s === "train"), te = list.length - tr.length, bad = tr.filter(d => d.d === "defect").length;
-  d3.select("#galStats").text(`${list.length} 張｜train ${tr.length}（有瑕疵 ${bad}）· test ${te}`);
+  const tr = list.filter(d => d.s === "train"), te = list.filter(d=>d.s==="test").length, bad = tr.filter(d => d.d === "defect").length;
+  d3.select("#galStats").text(`${list.length} 張｜train ${tr.length}（有瑕疵 ${bad}）· test ${te}${placed?" · 上傳 "+(list.length-te-tr.length):""}`);
   list.slice(0, 160).forEach(d => {
-    const f = grid.append("figure");
+    const f = grid.append("figure").datum(d).attr("role","button").attr("tabindex",0)
+      .classed("current", state.photo === d).on("click", () => inspect(d))
+      .on("keydown", e => { if (["Enter"," "].includes(e.key)) { e.preventDefault(); inspect(d); } });
     f.append("img").attr("src", d.t).attr("alt", d.f);
-    const tag = d.s === "test" ? ["test", "--test"] : d.d === "defect" ? ["瑕疵", "--bad"] : null;
+    const tag = d.s==="upload" ? ["上傳","--sel"] : d.s === "test" ? ["test", "--test"] : d.d === "defect" ? ["瑕疵", "--bad"] : null;
     if (tag) f.append("span").attr("class", "tag").style("background", css(tag[1])).text(tag[0]);
     f.append("figcaption").text(`${d.s}/${d.f}`);
   });
@@ -317,8 +440,8 @@ const rateColor = d3.scaleSequential(t => d3.interpolatePurples(0.08 + 0.9 * t))
 // 框選照片中，屬於這群來源照片的比例（雙向連動：地圖 → 切片）
 function brushedShare(s) {
   if (!state.brushed || !state.brushed.length) return null;
-  const B = new Set(state.brushed.filter(d => d.s === "train" && d.m === s.modality).map(d => d.f));
-  return s.files.filter(f => B.has(f)).length / s.files.length;
+  const extra=placed?uploads.filter(p=>inSlice(p,s)).length:0;
+  return state.brushed.filter(p=>inSlice(p,s)).length/(s.files.length+extra);
 }
 function pickSlice(d) {
   state.hoverSlice = null;
@@ -332,16 +455,19 @@ function drawTiles() {
   const root = d3.hierarchy({children: S}).sum(d => d.n || 0).sort((a, b) => b.value - a.value);
   d3.treemap().size([TW, TH]).paddingInner(2).round(true)(root);
   const sel = state.slice, anyBrush = state.brushed && state.brushed.length, hp = state.hoverPhoto;
-  const hasPhoto = s => !!hp && hp.s === "train" && hp.m === s.modality && filesOf(s).has(hp.f);
+  const hasPhoto = s => !!hp && inSlice(hp,s);
+
   const g = tmSvg.selectAll("g.cell").data(root.leaves(), d => d.data.id).join(enter => {
     const e = enter.append("g").attr("class", "cell").attr("tabindex", 0).attr("role", "button");
     e.append("rect").attr("class", "bg").attr("rx", 3);
+    e.append("rect").attr("class","mark").attr("fill","none").attr("rx",2);
+    e.append("text").attr("class","markText");
     e.append("rect").attr("class", "share");
     e.append("rect").attr("class", "ring").attr("rx", 3).attr("fill", "none");
     e.append("text").attr("class", "cid"); e.append("text").attr("class", "cnum"); e.append("text").attr("class", "cshare"); e.append("title");
     return e;
   });
-  g.attr("transform", d => `translate(${d.x0},${d.y0})`)
+  g.classed("incoming",d=>placed && uploads.some(p=>p.slice===d.data)).attr("transform", d => `translate(${d.x0},${d.y0})`)
     .attr("aria-label", d => `${d.data.id}，${d.data.n} 片，瑕疵 ${(d.data.rate * 100).toFixed(0)}%`)
     .on("click", (e, d) => pickSlice(d.data))
     .on("mouseenter", (e, d) => { state.hoverSlice = d.data; drawMap(); })
@@ -363,25 +489,50 @@ function drawTiles() {
   g.select(".cnum").attr("x", 6).attr("y", 29).attr("fill", d => dark(d) ? "#fff" : "#3a3a3a")
     .text(d => w(d) < 64 || h(d) < 36 ? "" : `${d.data.n} 片 · ${(d.data.rate * 100).toFixed(0)}%`);
   g.select(".cshare").attr("x", 6).attr("y", 43).attr("fill", d => dark(d) ? "#fff" : "#3a3a3a").attr("font-weight", 600)
-    .text(d => { const r = brushedShare(d.data); return r != null && r > 0 && w(d) >= 64 && h(d) >= 52 ? `框到 ${(r * 100).toFixed(0)}%` : ""; });
-  g.select("title").text(d => `${d.data.id}：${d.data.n} 片面板，瑕疵 ${d.data.n_defect} 片（${(d.data.rate * 100).toFixed(1)}%），來自 ${d.data.files.length} 張照片`);
+    .text(d => { const r = brushedShare(d.data), k = placed ? uploads.filter(p => p.slice === d.data).length : 0;
+      if (w(d) < 64 || h(d) < 52) return "";
+      return r != null && r > 0 ? `框到 ${(r * 100).toFixed(0)}%` : k ? `上傳 ${k} 張` : ""; });
+  const suggested = suggestions();
+  const mark = s => marks[s.id] || (suggested.has(s.id) ? "建議檢查" : "");
+  g.select(".mark").attr("x",4).attr("y",4).attr("width",d=>Math.max(0,w(d)-8)).attr("height",d=>Math.max(0,h(d)-8))
+    .attr("stroke",d=>mark(d.data) ? (dark(d)?"white":"#392858") : "none")
+    .attr("stroke-width",2).attr("stroke-dasharray",d=>({"核心":"9 2","虛假":"4 3","標註有雜訊":"1 3"})[mark(d.data)] || "2 5");
+  g.select(".markText").attr("x",7).attr("y",d=>h(d)-10).attr("fill",d=>dark(d)?"white":"#392858")
+    .text(d=>h(d)>(anyBrush?68:50) && w(d)>76 ? mark(d.data) : "");
+  g.attr("aria-label",function(d){return this.getAttribute("aria-label")+" "+mark(d.data)});
+  g.select("title").text(d => `${d.data.id} ${mark(d.data)}：${d.data.n} 片面板，瑕疵 ${d.data.n_defect} 片（${(d.data.rate * 100).toFixed(1)}%），來自 ${d.data.files.length} 張照片`);
   const L = d3.select("#tmLegend").html("");
   L.append("span").html(`瑕疵比例 0%<span class="ramp" style="background:linear-gradient(90deg,${rateColor(0)},${rateColor(0.5)},${rateColor(1)})"></span>100%`);
   L.append("span").text("面積＝面板數");
   L.append("span").html(`<i style="background:${css("--sel")};border-radius:2px"></i>綠色＝與左邊地圖連動的部分`);
   d3.select("#sampleNote").text(`正常面板為抽樣（每模態 ${DATA.n_normal_sampled} 片），瑕疵全取，比例偏高於全體`);
+  markSelector("tileMark",sel);
+  const review = [...suggested].join("、");
+  $("annotationStatus").textContent = (review ? "建議檢查 · "+review+"（重建的 DINOv2 切片中心，相似度取 cosine）" : "") +
+    (Object.values(marks).includes("虛假") && !hasCenters() ? " 缺少完整切片中心，無法提供相似切片建議。" : "");
   sliceDetail(sel && sel.modality === state.mod ? sel : null);
 }
 function sliceDetail(d) {
+  showGrid(d);
   const el = d3.select("#sliceDetail").html("");
   el.append("h3").html(d ? `<span class="fig">圖 4</span>切片 ${d.id} 細節：這群面板長什麼樣` : `<span class="fig">圖 4</span>切片細節`);
   if (!d) { el.append("div").attr("class", "empty").text("點圖 2 的一格，這裡會顯示該群的代表面板。"); return; }
   el.append("p").attr("class", "meta").text(`${d.n} 片面板 · 瑕疵 ${d.n_defect} 片（${(d.rate * 100).toFixed(1)}%）· 來自 ${d.files.length} 張照片 · 面積中位 ${(d.area_median * 100).toFixed(2)}%`);
-  el.append("div").attr("class", "lbl").text("上排：最接近群中心的 9 片＝這群的典型外觀");
-  el.append("div").attr("class", "mosaic").selectAll("img").data(d.mosaic).join("img").attr("src", s => s).attr("alt", "");
+  el.append("div").attr("class", "lbl").text("上排：最接近群中心的 9 片＝這群的典型外觀。點面板開啟圖層檢視。");
+  function mosaic(images,start){
+    const row = el.append("div").attr("class","mosaic");
+    images.forEach((src,i)=>{
+      const photo = byId.get(assets.sources[d.id]?.[start+i]);
+      const title = photo ? "檢視 "+photo.id : "缺少代表面板來源對照";
+      const button = row.append("button").datum(photo).attr("data-index",start+i).attr("title",title).property("disabled",!photo)
+        .classed("current",!!photo && photo===state.photo).on("click",()=>inspect(photo,d));
+      button.append("img").attr("src",src).attr("alt",title);
+    });
+  }
+  mosaic(d.mosaic,0);
   if (d.defect_examples && d.defect_examples.length) {
     el.append("div").attr("class", "lbl").text("下排：群內有標註瑕疵的面板範例");
-    el.append("div").attr("class", "mosaic").selectAll("img").data(d.defect_examples).join("img").attr("src", s => s).attr("alt", "");
+    mosaic(d.defect_examples,d.mosaic.length);
   }
 }
 
@@ -391,10 +542,422 @@ function seg(id, key, after) {
     state[key] = this.dataset.v; after();
   });
 }
-seg("modSeg", "mod", () => { state.slice = null; state.hoverSlice = null; state.brushed = null; gBrush.call(brush.move, null); gallery(null); drawMap(); drawTiles(); });
+seg("modSeg", "mod", () => { state.photo = state.group = null; photoOptions(); syncHash(); state.slice = null; state.hoverSlice = null; state.brushed = null; gBrush.call(brush.move, null); gallery(null); drawMap(); drawTiles(); });
 seg("colorSeg", "color", drawMap);
 darkMQ.addEventListener("change", () => { contourKey = null; drawMap(); drawTiles(); });
-drawMap(); drawTiles();
+const $ = id => document.getElementById(id);
+const byId = new Map(DATA.images.map(d=>[d.id,d]));
+const sliceById = new Map(DATA.slices.map(s=>[s.id,s]));
+let assets = bundle?.index || {images:{},sources:{},centers:{}};
+const markKey = "solarlens-slice-marks";
+const choices = ["未標","核心","虛假","標註有雜訊"];
+function parseMarks(json){
+  const obj = JSON.parse(json);
+  if(!obj || typeof obj!=="object" || Array.isArray(obj) ||
+     Object.entries(obj).some(([k,v])=>!sliceById.has(k)||!choices.includes(v))) throw Error("格式錯誤");
+  return Object.fromEntries(Object.entries(obj).filter(([,v])=>v!=="未標"));
+}
+let marks = {};
+try { marks = parseMarks(localStorage.getItem(markKey)||"{}"); } catch {}
+function saveMarks(){
+  showQueue();
+  try { localStorage.setItem(markKey,JSON.stringify(marks)); }
+  catch { alert("無法儲存至瀏覽器，請匯出 JSON。"); }
+  drawTiles();
+  markSelector("inspectMark",state.group);
+}
+function markSelector(id,s){
+  const host = $(id);
+  if(!s){ host.textContent = id==="tileMark" ? "點選一格即可標註切片" : ""; return; }
+  if(host.firstElementChild?.dataset.id===s.id){
+    host.firstElementChild.value=marks[s.id]||"未標";
+    return;
+  }
+  host.textContent = s.id+" 標註 ";
+  const select = host.appendChild(document.createElement("select"));
+  select.dataset.id=s.id;
+  select.setAttribute("aria-label",host.textContent);
+  choices.forEach(v=>select.add(new Option(v,v)));
+  select.value=marks[s.id]||"未標";
+  // Spurious slices go straight into the CoRM queue; changing the mark removes them.
+  select.onchange=()=>{
+    if(select.value==="未標") delete marks[s.id];
+    else marks[s.id]=select.value;
+    if(select.value==="虛假") queue.add(s.id); else queue.delete(s.id);
+    saveMarks();
+  };
+}
+$("export").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(marks,null,2)],{type:"application/json"}));
+  a.download="solarlens-slices.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("import").onclick=()=>$("marksFile").click();
+$("marksFile").onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try { marks=parseMarks(await file.text()); queue=new Set(Object.keys(marks).filter(id=>marks[id]==="虛假")); saveMarks(); }
+  catch { alert("匯入失敗，請檢查切片 ID 與標註名稱。"); }
+  e.target.value="";
+};
+function hasCenters(){ return DATA.slices.every(s=>assets.centers[s.id]?.length); }
+function suggestions(){
+  const result=new Set();
+  if(!hasCenters()) return result;
+  const centers=assets.centers;
+  const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+  const cosine=(a,b)=>dot(a,b)/Math.sqrt(dot(a,a)*dot(b,b));
+  for(const id in marks){
+    if(marks[id]!=="虛假") continue;
+    const scores=new Map(DATA.slices.map(s=>[s,cosine(centers[id],centers[s.id])]));
+    DATA.slices.filter(s=>!marks[s.id]).sort((a,b)=>scores.get(b)-scores.get(a))
+      .slice(0,3).forEach(s=>result.add(s.id));
+  }
+  return result;
+}
+
+let savedY=0, returnFocus, sequence=[];
+function photoOptions(){
+  const select=$("photoSelect");
+  select.replaceChildren(...pts().map(d=>new Option(d.id+(d.p?" · 偽色":""),d.id)));
+}
+function syncHash(){
+  const hash=new URLSearchParams();
+  if(state.photo) hash.set("image",state.photo.id);
+  if(state.group) hash.set("group",state.group.id);
+  if(state.slice) hash.set("slice",state.slice.id);
+  if(!$("inspector").hidden) hash.set("tab","layers");
+  history.replaceState(null,"",location.pathname+location.search+(hash.size?"#"+hash:""));
+}
+function switchTab(open){
+  document.body.classList.toggle("inspecting",open);
+  $("overview").hidden=open;
+  $("inspector").hidden=!open;
+  $("inspectTab").classList.toggle("on",open);
+  $("overviewTab").classList.toggle("on",!open);
+  syncHash();
+}
+function reflectPhoto(){
+  $("photoSelect").value=state.photo.id;
+  d3.selectAll("#mapSvg circle,#galGrid figure,.mosaic button").classed("current",d=>d===state.photo);
+}
+function inspect(photo,preferred=state.slice){
+  if(!photo) return;
+  if(tour) exitTour();
+  const entering=$("inspector").hidden;
+  if(entering){
+    savedY=scrollY; returnFocus=document.activeElement;
+    state.hoverSlice=state.hoverPhoto=null;
+    tip.style("display","none");
+  }
+  const groups=DATA.slices.filter(s=>inSlice(photo,s));
+  state.photo=photo;
+  state.group=groups.includes(preferred)?preferred:groups[0]||null;
+  const menu=$("membership");
+  menu.replaceChildren(...groups.map(s=>new Option((photo.layers?"近鄰推估 · ":"")+s.id,s.id)));
+  if(!groups.length) menu.add(new Option("無所屬切片 · "+photo.s,""));
+  menu.value=state.group?.id||"";
+  menu.disabled=groups.length<2;
+  sequence=pts().filter(p=>state.group?inSlice(p,state.group):p.s===photo.s&&!DATA.slices.some(s=>inSlice(p,s)));
+  $("position").textContent=(sequence.indexOf(photo)+1)+" / "+sequence.length;
+  $("previous").disabled=$("next").disabled=sequence.length<2;
+  $("imageName").textContent=photo.id+(photo.p?" · 原始偽色":"");
+  markSelector("inspectMark",state.group);
+  reflectPhoto(); switchTab(true);
+  if(entering){ window.scrollTo(0,0); $("back").focus({preventScroll:true}); }
+  loadLayers(photo);
+}
+function step(n){
+  inspect(sequence[(sequence.indexOf(state.photo)+sequence.length+n)%sequence.length],state.group);
+}
+$("membership").onchange=e=>inspect(state.photo,sliceById.get(e.target.value));
+$("previous").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("openPhoto").onclick=()=>inspect(byId.get($("photoSelect").value));
+$("inspectTab").onclick=()=>{
+  if(!$("inspector").hidden) return;
+  const current=byId.get($("photoSelect").value);
+  if(state.slice && !inSlice(current,state.slice)) inspect(pts().find(d=>inSlice(d,state.slice)));
+  else inspect(current,state.slice||state.group);
+};
+$("overviewTab").onclick=$("back").onclick=()=>{
+  if($("inspector").hidden) return;
+  switchTab(false); drawMap(); drawTiles();
+  const panel=returnFocus?.dataset.index;
+  const origin=panel!=null?document.querySelector('.mosaic button[data-index="'+panel+'"]'):returnFocus;
+  (origin?.isConnected && origin!==document.body ? origin : $("inspectTab")).focus({preventScroll:true});
+  window.scrollTo(0,savedY);
+};
+document.addEventListener("keydown",e=>{
+  if($("inspector").hidden||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey) return;
+  if(e.key==="Escape") $("back").click();
+  else if(!e.target.matches("select,input[type=range]") && ["ArrowLeft","ArrowRight"].includes(e.key)){
+    e.preventDefault(); step(e.key==="ArrowLeft"?-1:1);
+  }
+});
+
+document.querySelectorAll(".paper-links a[href^='#']").forEach(link=>{
+  link.addEventListener("click",()=>{ if(!$("inspector").hidden) $("back").click(); });
+});
+
+// Each image owns its decoded pixels and cached color transforms.
+const canvas=$("view"), ctx=canvas.getContext("2d");
+const divider=$("divider");
+const layers={img:"原圖",gt:"正確答案 GT",pred:"模型預測",heat:"熱圖"};
+const palettes={viridis:d3.interpolateViridis,inferno:d3.interpolateInferno,cividis:d3.interpolateCividis};
+const tables=Object.fromEntries(Object.entries(palettes).map(([name,fn])=>
+  [name,Array.from({length:256},(_,i)=>d3.rgb(fn(i/255)))]));
+let frame={}, split=50, request=0;
+const checked=id=>$(id).checked&&!$(id).disabled;
+const value=id=>+$(id).value;
+function range(id,label,min,max,initial,step=1){
+  return `<label>${label}<input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${initial}"><output for="${id}"></output></label>`;
+}
+function controls(){
+  const fields={
+    img:range("brightness","亮度 %",0,200,100)+range("contrast","對比 %",0,200,100)+range("gamma","Gamma",.2,3,1,.05)+
+      '<label id="irMode">IR 顯示<select id="ir"><option>原始</option><option>灰階</option><option>偽色</option></select></label>',
+    gt:range("gtAlpha","透明度 %",0,100,90),
+    pred:range("predAlpha","透明度 %",0,100,95)+range("threshold","信心門檻",0,1,0,.01),
+    heat:range("heatAlpha","透明度 %",0,100,55)+
+      '<label>色表<select id="palette"><option>viridis</option><option>inferno</option><option>cividis</option></select></label>'+
+      range("top","前 N %",1,100,100)
+  };
+  $("controls").innerHTML=Object.entries(layers).map(([id,name])=>
+    `<section class="layer"><label><input type="checkbox" id="${id}" ${id==="img"?"checked":""}> ${name}</label><p id="${id}Reason"></p><div id="${id}Fields">${fields[id]}</div></section>`).join("");
+}
+function availability(){
+  const reasons={
+    img:location.protocol==="file:"?"請透過本機 HTTP 伺服器開啟":"本機沒有這張原圖資產",
+    gt:state.photo.s==="upload"?"上傳資料夾沒有這張照片的 GT":state.photo.s==="test"?"test 未提供正確答案":"未載入訓練標註",
+    pred:"尚未提供這張照片的模型提交結果",
+    heat:assets.heatError||"沒有可用的熱圖或來源標示"
+  };
+  for(const id in layers){
+    const missing=!frame[id];
+    const toggle=$(id);
+    if(missing && !toggle.disabled){
+      toggle.dataset.want=toggle.checked?"yes":"no";
+      toggle.checked=false;
+    }
+    if(!missing && toggle.disabled) toggle.checked=toggle.dataset.want==="yes";
+    toggle.disabled=missing;
+    $(id+"Reason").textContent=missing?(frame.img||id==="img"?reasons[id]:"缺少底圖，無法疊加"):"";
+    $(id+"Fields").querySelectorAll("input,select").forEach(el=>el.disabled=missing);
+  }
+  $("irMode").hidden=state.photo.m!=="IR";
+  if(frame.pred && !frame.pred.length) $("predReason").textContent="提交檔中此張照片為 0 個預測。";
+  if(frame.pred && frame.pred.some(p=>p.score==null)){
+    $("predReason").textContent="提交檔未提供分數的框會保留，不套用門檻。";
+    $("threshold").disabled=!frame.pred.some(p=>p.score!=null);
+  }
+  $("compare").disabled=!frame.img;
+  $("source").textContent=frame.heat?"熱圖來源 · "+frame.source:"";
+  $("stage").hidden=!frame.img;
+  render();
+}
+function pixels(img){
+  const c=document.createElement("canvas");
+  c.width=img.width; c.height=img.height;
+  const context=c.getContext("2d");
+  context.drawImage(img,0,0);
+  return context.getImageData(0,0,c.width,c.height).data;
+}
+async function getAsset(path,type){
+  try {
+    const res=await fetch("inspector/"+path);
+    if(!res.ok) return null;
+    if(type==="image") return await createImageBitmap(await res.blob());
+    return type==="text"?(await res.text()).trim():await res.json();
+  } catch { return null; }
+}
+const ready=(bundle||location.protocol==="file:")?Promise.resolve():getAsset("index.json").then(index=>{
+  if(index) assets=index;
+  drawTiles();
+});
+async function loadLayers(photo){
+  const token=++request;
+  frame={}; availability();
+  $("notice").textContent="讀取圖層中…";
+  await ready;
+  const id=photo.id, found=assets.images[id];
+  const [img,gt,pred,heat,source]=photo.layers || await Promise.all([
+    found && getAsset("img/"+id+".jpg","image"),
+    found?.includes("gt") && getAsset("gt/"+id+".json"),
+    found?.includes("pred") && getAsset("pred/"+id+".json"),
+    found?.includes("heat") && getAsset("heat/"+id+".png","image"),
+    found?.includes("heat") && getAsset("heat/SOURCE.txt","text")
+  ]);
+  if(token!==request) return;
+  $("notice").textContent=img?"":"無法顯示疊圖，請確認 inspector/ 資產已產生並透過 HTTP 開啟。";
+  if(img){
+    canvas.width=img.width; canvas.height=img.height;
+    $("stage").style.maxWidth="min("+img.width+"px, "+(65*img.width/img.height)+"vh)";
+    frame={img,gt,pred,source,original:pixels(img)};
+    if(heat && source && heat.width===img.width && heat.height===img.height){
+      frame.heat=pixels(heat);
+      frame.hist=new Uint32Array(256);
+      for(let i=0;i<frame.heat.length;i+=4) frame.hist[frame.heat[i]]++;
+    }
+  }
+  availability();
+}
+function transformed(isHeat){
+  const {width:w,height:h}=canvas;
+  const mode=state.photo.m==="IR"?$("ir").value:"原始";
+  const key=isHeat?[$("palette").value,value("top")]:[mode,value("brightness"),value("contrast"),value("gamma")];
+  const slot=isHeat?"colored":"adjusted";
+  if(frame[slot]?.key===key.join()) return frame[slot];
+  const c=document.createElement("canvas");
+  c.width=w; c.height=h; c.key=key.join();
+  const context=c.getContext("2d"), image=context.createImageData(w,h), dst=image.data;
+  if(isHeat){
+    const lut=tables[key[0]];
+    let cutoff=255, left=Math.ceil(w*h*key[1]/100);
+    while(cutoff>0 && left>frame.hist[cutoff]) left-=frame.hist[cutoff--];
+    for(let i=0;i<dst.length;i+=4){
+      const v=frame.heat[i], color=lut[v];
+      dst[i]=color.r; dst[i+1]=color.g; dst[i+2]=color.b; dst[i+3]=v>=cutoff?255:0;
+    }
+  } else {
+    const src=frame.original;
+    const lut=Uint8ClampedArray.from({length:256},(_,i)=>
+      255*Math.pow(Math.max(0,((i/255-.5)*key[2]/100+.5)*key[1]/100),1/key[3]));
+    for(let i=0;i<dst.length;i+=4){
+      if(mode==="原始"){
+        for(let k=0;k<3;k++) dst[i+k]=lut[src[i+k]];
+      } else {
+        const v=lut[Math.round(.299*src[i]+.587*src[i+1]+.114*src[i+2])];
+        if(mode==="灰階") dst[i]=dst[i+1]=dst[i+2]=v;
+        else {
+          const color=tables.inferno[v];
+          dst[i]=color.r; dst[i+1]=color.g; dst[i+2]=color.b;
+        }
+      }
+      dst[i+3]=255;
+    }
+  }
+  context.putImageData(image,0,0);
+  frame[slot]=c;
+  return c;
+}
+
+const colors={TP:"#40dc91",FP:"#ff9735",FN:"#e580ff"};
+function bounds(o){
+  const [x0,x1]=d3.extent(o.points,p=>p[0]), [y0,y1]=d3.extent(o.points,p=>p[1]);
+  return o.box||[x0,y0,x1,y1];
+}
+function iou([x,y,r,b],[u,v,s,t]){
+  const area=Math.max(0,Math.min(r,s)-Math.max(x,u))*Math.max(0,Math.min(b,t)-Math.max(y,v));
+  return area/((r-x)*(b-y)+(s-u)*(t-v)-area);
+}
+function evaluate(gt,pred){
+  const status=new Map(gt.map(g=>[g,"FN"]));
+  for(const p of pred){
+    let best, overlap=0;
+    for(const g of gt){
+      if(g.label!==p.label || status.get(g)==="TP") continue;
+      const score=iou(bounds(g),p.box);
+      if(score>=.5 && score>overlap){ best=g; overlap=score; }
+    }
+    if(best) status.set(best,"TP");
+    status.set(p,best?"TP":"FP");
+  }
+  return status;
+}
+function outline(o,isPred,status){
+  const [x,y,r,b]=bounds(o);
+  const color=colors[status]||(isPred?colors.FP:colors.TP);
+  ctx.beginPath();
+  if(isPred) ctx.rect(x,y,r-x,b-y);
+  else { o.points.forEach(([u,v])=>ctx.lineTo(u,v)); ctx.closePath(); }
+  ctx.lineWidth=2.5; ctx.strokeStyle=color; ctx.setLineDash(isPred?[8,5]:[]); ctx.stroke();
+  const score=isPred?(o.score==null?" 未提供分數":" "+o.score.toFixed(2)):"";
+  const text=(status?status+" ":"")+o.label+score;
+  ctx.font="bold 13px sans-serif";
+  const width=ctx.measureText(text).width+6;
+  const left=Math.max(0,Math.min(x,canvas.width-width));
+  const top=Math.max(0,Math.min(isPred?b-18:y,canvas.height-18));
+  ctx.fillStyle="#101318e0"; ctx.fillRect(left,top,width,18);
+  ctx.fillStyle=color; ctx.fillText(text,left+3,top+14);
+}
+function render(){
+  document.querySelectorAll(".layer output").forEach(o=>o.value=$(o.htmlFor[0]).value);
+  const legend=$("layerLegend");
+  legend.replaceChildren(); $("counts").textContent="";
+  if(!frame.img) return;
+  const {width:w,height:h}=canvas;
+  ctx.clearRect(0,0,w,h);
+  if(checked("img")) ctx.drawImage(transformed(false),0,0);
+  if(checked("heat")){
+    ctx.globalAlpha=value("heatAlpha")/100;
+    ctx.drawImage(transformed(true),0,0); ctx.globalAlpha=1;
+    const palette=palettes[$("palette").value];
+    const ramp=Array.from({length:11},(_,i)=>palette(i/10));
+    legend.innerHTML=`<span>低<span class="ramp" style="background:linear-gradient(90deg,${ramp})"></span>高 · 前 ${value("top")}%</span>`;
+  }
+  const pred=(frame.pred||[]).filter(o=>o.score==null||o.score>=value("threshold"))
+    .sort((a,b)=>(b.score??-1)-(a.score??-1));
+  const both=checked("gt")&&checked("pred");
+  const status=both?evaluate(frame.gt,pred):new Map();
+  if(checked("gt")){
+    ctx.globalAlpha=value("gtAlpha")/100;
+    frame.gt.forEach(o=>outline(o,false,status.get(o)));
+  }
+  if(checked("pred")){
+    ctx.globalAlpha=value("predAlpha")/100;
+    pred.forEach(o=>outline(o,true,status.get(o)));
+  }
+  ctx.globalAlpha=1;
+  const key=(color,text)=>legend.insertAdjacentHTML("beforeend",`<span><i style="background:${color}"></i>${text}</span>`);
+  if(both){
+    const tp=pred.filter(o=>status.get(o)==="TP").length;
+    $("counts").textContent=`TP ${tp} · FP ${pred.length-tp} · FN ${frame.gt.length-tp}`;
+    key(colors.TP,"TP 答對"); key(colors.FP,"FP 誤報"); key(colors.FN,"FN 漏抓");
+    legend.append("實線 GT／虛線預測 · 同類外接框 IoU ≥ 0.5，依信心一對一配對（檢視用）");
+  } else {
+    key(colors.TP,"實線多邊形 · GT"); key(colors.FP,"虛線框 · 預測");
+  }
+  divider.hidden=!checked("compare");
+  if(!divider.hidden){
+    divider.style.left=split+"%"; divider.setAttribute("aria-valuenow",Math.round(split));
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,w*split/100,h); ctx.clip();
+    ctx.drawImage(frame.img,0,0); ctx.restore();
+  }
+}
+$("compare").oninput=$("controls").oninput=render;
+$("reset").onclick=()=>{
+  controls(); split=50; $("compare").checked=false; availability();
+};
+divider.onpointerdown=e=>{divider.setPointerCapture(e.pointerId);};
+divider.onpointermove=e=>{
+  if(!divider.hasPointerCapture(e.pointerId)) return;
+  const r=canvas.getBoundingClientRect();
+  split=Math.max(0,Math.min(100,(e.clientX-r.left)*100/r.width)); render();
+};
+divider.onkeydown=e=>{
+  const target={ArrowLeft:split-2,ArrowRight:split+2,Home:0,End:100}[e.key];
+  if(target==null) return;
+  e.preventDefault(); split=Math.max(0,Math.min(100,target)); render();
+};
+
+/*__demo.js__*/
+controls();
+const initial=new URLSearchParams(location.hash.slice(1));
+const photo=byId.get(initial.get("image"));
+if(photo){
+  state.mod=photo.m;
+  d3.selectAll("#modSeg button").classed("on",function(){return this.dataset.v===state.mod;});
+  state.photo=photo;
+  state.group=sliceById.get(initial.get("group"));
+  const slice=sliceById.get(initial.get("slice"));
+  if(slice?.modality===state.mod) pickSlice(slice);
+}
+photoOptions(); drawMap(); drawTiles();
+if(photo){
+  reflectPhoto();
+  if(initial.get("tab")==="layers") inspect(photo,state.group);
+}
 (function () {
   const g = document.getElementById("guide"), b = document.getElementById("guideBtn");
   const set = hide => { g.classList.toggle("hide", hide); b.textContent = hide ? "展開說明" : "收起"; b.setAttribute("aria-expanded", String(!hide)); };

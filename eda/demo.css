@@ -1,0 +1,75 @@
+#intake,#queue{margin:16px 20px}
+#drop{border:1px dashed var(--ink3);border-radius:8px;padding:12px 16px}
+#drop.over{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 10%,var(--card))}
+#summary,#placed{color:var(--sel);font-size:13px}
+#packError{color:var(--test)}
+.tools button.primary{background:var(--ink);color:var(--card)}
+.tools button:hover:not(:disabled){border-color:var(--sel)}
+#flow{max-width:960px;margin:16px auto 0}
+#stages{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0}
+#stages figure{margin:0;padding:12px;border-radius:10px;background:var(--bg);text-align:center;transition:opacity .45s,transform .45s;min-width:0}
+#stages figure.active{outline:2px solid var(--sel)}
+#stages figure.pending{opacity:.26;transform:translateY(6px)}
+#stages :is(img,canvas){width:100%;height:min(26vh,240px);object-fit:contain}
+#stages figcaption{font-weight:600;margin-top:6px}
+#mapSvg circle.uploaded{r:6px;fill:var(--card);stroke:var(--sel);stroke-width:3px}
+#mapSvg circle.uploaded.current{fill:var(--sel)}
+#tmSvg .incoming rect.bg{stroke:var(--sel);stroke-width:3px;stroke-dasharray:6 3}
+#attribution{margin-top:14px}
+#gridBox{overflow:auto;max-height:48vh}
+#heatGrid{display:block;width:100%;margin:auto}
+#gridSource{margin-top:10px}
+#single{display:none}
+#requests .tools{padding:10px 0;border-top:1px solid var(--line)}
+#requests button{margin-left:auto}
+#spot{position:fixed;pointer-events:none;z-index:10;outline:4px solid #fa3939;border-radius:12px;box-shadow:0 0 0 200vmax #080811a8}
+#tourCard{position:fixed;z-index:11;bottom:3vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;width:min(850px,90vw);padding:14px 24px;box-shadow:0 8px 20px #0003}
+#concept{font-size:18px}
+#practice{font-size:16px;color:var(--ink2);margin-top:4px}
+#tourCard button{font-size:16px;padding:6px 15px}
+body[data-tour]{overflow:hidden}
+[data-tour] :is(header,#paper-references,#guide,#gallery,#sliceDetail,#sampleNote,.tip,#map>.tools,#map>.sub,#slices>.sub,#slices>.note,#slices>.unit,#placed .tools,#import,#export){display:none!important}
+[data-tour] #overview{height:84vh;display:grid;place-items:center}
+[data-tour] :is(#intake,#queue){width:min(960px,85vw);padding:26px;margin:0}
+[data-tour] #flow{margin:0}
+[data-tour] #drop{padding:32px}
+[data-tour] .card h2{font-size:18px}
+[data-tour] .sub,[data-tour] .tools{font-size:15px}
+[data-tour]:not([data-tour="1"],[data-tour="2"]) #intake,
+[data-tour="1"] #flow,[data-tour="2"] #drop,[data-tour]:not([data-tour="8"]) #queue,
+[data-tour]:is([data-tour="1"],[data-tour="2"],[data-tour="8"]) main,
+[data-tour]:is([data-tour="3"],[data-tour="4"]) #slices,
+[data-tour]:is([data-tour="6"],[data-tour="7"]) #map,
+[data-tour="6"] #slices>:not(#attribution),
+[data-tour]:not([data-tour="6"]) #attribution,
+[data-tour]:not([data-tour="7"]) #slices>.tools,
+[data-tour]:not([data-tour="5"]) #linkBar{display:none!important}
+[data-tour] main{display:block;width:min(108vh,84vw);padding:0}
+[data-tour] #map #mapSvg,[data-tour] #tmSvg{height:56vh}
+[data-tour="5"] main{display:grid;grid-template-columns:1.25fr 1fr;width:93vw}
+[data-tour="5"] #tmSvg{height:59vh}
+[data-tour="5"] #map #mapSvg{height:52vh}
+[data-tour="5"] #mapSvg,[data-tour] .mosaic{pointer-events:none}
+[data-tour="6"] main{width:min(128vh,88vw)}
+[data-tour="6"] #attribution{margin:0}
+[data-tour="6"] #single{display:block;font-size:13px}
+[data-tour="6"] #heatPair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+[data-tour="6"] #heatSample{width:100%;max-height:44vh;object-fit:contain}
+[data-tour="6"] #gridBox{max-height:52vh}
+[data-tour="7"] #tmSvg{height:52vh}
+[data-tour="7"] #annotationStatus{font-size:14px}
+[data-tour="7"] .cell[aria-label*="建議檢查"] .bg{opacity:1;stroke:var(--sel);stroke-width:4}
+[data-tour] #queue{font-size:16px}
+[data-tour] #queue .tools{font-size:17px}
+
+[data-tour="1"] #tourStart{display:none}
+[data-tour="3"] #mapSvg circle:not(.uploaded){opacity:.32}
+[data-tour="3"] #mapSvg circle.uploaded{r:8px;stroke-width:4}
+[data-tour="3"] #mapSvg .lab{opacity:.65}
+[data-tour="3"] #legend{display:none}
+[data-tour="4"] #mapSvg .lab.testonly{font-size:14px}
+[data-tour="7"] #slices .tools{font-size:16px}
+body:not([data-tour="7"]) #tourNote{display:none}
+[data-tour="7"] #tourNote.note{display:inline!important;color:var(--ink2)}
+[data-tour] #placed #placedSlices{display:flex!important}
+#placedSlices button{font-size:13px}

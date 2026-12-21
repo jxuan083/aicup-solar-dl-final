@@ -289,3 +289,31 @@
 - 上手與圖說（依期末公告「每張圖要有圖名、圖例、簡短說明」）：四張圖編號為圖 1 影像地圖、圖 2 外觀切片、圖 3 選取的照片、圖 4 切片細節，各自補圖名、圖例與一句說明；頁首加可收起的「三步驟上手」；上方切換按鈕加滑過提示。
 - 新增 `eda/rebuild_solarlens_from_artifact.py`：沿用 `artifacts/visuals/solarlens.html` 內嵌的資料重套模板（不需 `eda/embeddings/`）；未改模板時重建結果與原檔逐位元相同。
 - 尚未處理：瑕疵比例仍為抽樣比例（偏高）；原圖上畫 GT 框的細節視圖需要 train 標註檔，這台電腦沒有。
+
+### SolarLens 圖層檢視（2026-12-15）
+
+- 延續 12/13 版的紫色瑕疵、灰階相似度、綠色連動與圖說。圖 1 照片點、圖 3 縮圖及圖 4 代表／瑕疵面板可開啟圖 5。支援同切片 ← →、多重歸屬切換、Esc 回總覽保留選取、URL hash 復原。無切片的照片依同模態、同資料集的未分群照片瀏覽。
+- Canvas 提供原圖亮度、對比、gamma、IR 灰階／偽色、GT 多邊形、預測框、熱圖、比較線與獨立控制。GT 與預測同開時依信心高到低，同類別外接框 IoU ≥ 0.5 一對一配對顯示 TP／FP／FN，僅供視覺檢查，不等同官方 TIoU。官方提交格式沒有必填分數，支援額外的 score 或 confidence，未提供時標示缺分並保留該框。
+- 兩頁共用切片標註、不同線型外框、localStorage 與 JSON 匯出／匯入。原頁沒有面板來源 ID 或群中心，依 eda/slices.py 抽樣與透視校正，比對 483 個面板縮圖。用 DINOv2 面板特徵及原群的來源照片、面板數、瑕疵數、代表面板約束重建 48 個中心，並用 cosine 排出每個虛假切片最接近的三個未標切片。中心是估計值，未取得原始 KMeans 指派與中心，不能保證完全一致。
+- 用 python eda/rebuild_solarlens_from_artifact.py 重套模板。另以 python eda/build_inspector_assets.py <資料根目錄> --heatmap-source dinov2 --model <本機 DINOv2-small 目錄> 產生 inspector/index.json、img、gt、heat 與 heat/SOURCE.txt。可加 --submission <提交檔>，或改用 --heatmap-dir <含 SOURCE.txt 與分層灰階 PNG 的目錄>。用 python -m http.server 8000 --bind 127.0.0.1 --directory artifacts/visuals 開啟 /solarlens.html。交付時 HTML 需附 inspector/ 資產，排除 qa/，競賽資料未納入 Git。
+- 本機覆蓋全 48 群、2,092 張 train（EO／IR 各 1,046）及 696 張 test IR（200 張偽色）。已核對 2,788 對長邊 1024 縮圖與同尺寸 8-bit 灰階熱圖。熱圖為暫用的 DINOv2-small 最後一層 CLS 對 patch 的多頭平均注意力。仍缺 test EO、真實模型預測、決策模型 Grad-CAM／attention rollout。test 無 GT。未變更原有抽樣瑕疵比例。
+- 透過本機 HTTP 與 Playwright Chromium 驗證地圖與面板入口、框選和連動、換圖與復原、圖層和比較線、IR、三色表、門檻、標註存取和建議、缺資料提示。離線測試以本機 D3 7.9.0 回應原 CDN 請求。預測只以 inspector/qa/ 的獨立 fixture 測試，未放進正常展示。最終測試零 console error，四張截圖存於同目錄。
+
+### SolarLens 第二階段 · 離線上傳與八步展示（2026-12-15）
+
+- 依現行方案 B，網頁不執行模型。以含 torch、transformers 4.48.3、numpy、Pillow、OpenCV、SciPy 的本機 Python 執行 `python eda/build_upload_pack.py ROOT --demo --references --model MODEL --heatmap-source dinov2`。ROOT 是含 9_16_train_set 與 9_30_test_set 的資料根目錄，MODEL 為本機 DINOv2-small。可指定 `--ids train/IR/train_0001 ...`、空白的 `--output DIR`、`--submission FILE` 或改用 `--heatmap-dir DIR`（含 SOURCE.txt 和 split/modality/stem.png）。embeddings.json 以不含副檔名的照片名稱索引，每筆包含 modality、競賽路徑 path 及 vector。只有提交檔中有對應路徑的項目才會進 pred.json。本次沒有真實提交檔，示範包沒有預測。
+- 以 eda/dino_vectors.py 共用 eda/embed.py 的 AutoImageProcessor 與 AutoModel 路徑。讀取原始 RGB 照片，串接 CLS 384 維與 patch token 均值 384 維後 L2 正規化。參考庫為 train EO／IR 各 1,046、test IR 696，共 2,788 張。保留原地圖 3,484 張與所有座標，缺原圖的 696 張 test EO 不參與近鄰計算。HTML 內的 float16 小端序矩陣為 4,282,368 bytes，Base64 為 5,709,824 bytes，含 ID 的參考 JSON 為 5,771,880 bytes。
+- 本機未找到原建圖 dinov2_small.npy。從參考資料依順序等距選 10 張（train EO 0001／0310／0620／0930、train IR 0193／0503／0813、test IR 076／386／696），另開一批由原圖重算，比對本次新算的未量化向量，最低 cosine 1.000000。僅證實本機同流程重算一致，無法驗證與歷史建圖向量 cosine ≥ 0.999。若有原矩陣可用 --original 指定，優先依同目錄 meta.csv 對齊 ID。
+- 落點為同模態 cosine 前 15 名，以非負分數加權平均原圖的 u、v。示範照片本來就在圖中，保留自身匹配，不代表未見過的新樣本表現。面板切片和照片向量單位不同，另取有切片資訊的 15 張同模態訓練近鄰，依 cosine 投票，每張票重均分給該張所屬切片。綠框和檢視器標明為估計，不修改原切片統計。拼貼來自重建的面板分群，依 GT 四邊形同步透視校正照片與熱圖。熱圖為暫用 DINOv2-small 最後一層 CLS 注意力，不能當作瑕疵決策模型的 Grad-CAM。
+- `python eda/build_inspector_assets.py ROOT --heatmap-source dinov2 --model MODEL` 可重建圖層與拼貼。再執行 `python eda/rebuild_solarlens_from_artifact.py`，內嵌 D3 7.9.0、JSZip 3.10.1 和授權聲明。受追蹤的 artifacts/visuals/solarlens.html 僅因本私有 repo 這個檔案原已包含同批私有競賽照片縮圖，才例外內嵌參考向量。原圖、熱圖、GT、示範 ZIP、離線整包、獨立向量與 QA 全部 gitignore，禁止公開。
+- 完整版由 `python -m http.server 8000 --bind 127.0.0.1 --directory artifacts/visuals` 提供 /solarlens.html?demo=1，保留 inspector/ 與 demo_upload.zip 同層。另產生不進 Git 的 solarlens-offline.html，直接開檔即可用內嵌的同一份 ZIP、切片中心和拼貼跑完展示及檢視上傳照片，未封入全部舊照片的高解析圖層。展示的範例標註和清單退出後還原。匯出僅含有熱圖的 ID，同一批限相同來源模型，優先列出該切片的上傳照片。CoRM 保留前 20% 熱區，後續雜訊及重訓由深度學習 repo 離線執行。
+- 共 48 群 6,796 片拼貼，逐群核對 n，舊圖層索引、483 個代表／範例來源與 48 個中心和重建結果一致。受原群樣本數、來源與瑕疵數約束，EO 3,304/3,352 片、IR 3,345/3,444 片的重建指派符合最近中心，未取得原始 KMeans 指派。示範包 10 張 test IR 偽色、3 張 train IR hotspot、2 張 train IR 正常，37 檔共 2,749,473 bytes，重建兩次內容相同，ZIP 2,533,117 bytes。拼貼 11,344,756 bytes。主頁 14,589,529 bytes，單檔版 33,924,923 bytes。
+- 本機靜態 HTTP + Playwright 無頭 Chromium 封鎖一切站外請求。執行 node eda/demo_qa.cjs http://127.0.0.1:8275 驗證選檔與原生拖放資料夾／ZIP、內建備援、缺選配層、動畫與回退、15 張同模態前 15 名加權座標、地圖與切片、上傳照片圖層、拼貼、標註與再訓練 JSON 下載。兩個解析度 1366×768、1920×1080 各 8 步及每步縮窄 50px 再放大，紅框四邊距目標 6px，無遮卡，按鍵與按鈕可前後切換，Esc 退出。另測 file:// 單檔版封鎖所有後續請求仍可跑完。23 張截圖在 inspector/qa/demo-*.png。另測同名跨 EO／IR 的 ZIP、上傳點擊、主頁框選與雙向連動、圖層控制與標註回歸。TP／FP／FN 只用隔離 QA fixture，沒有驗證真實瑕疵預測、決策熱圖或執行 CoRM。最終測試零 console error。
+
+### SolarLens 展示模式改為導覽真實功能（2026-12-15）
+
+- 依使用者指正，展示模式只做導覽，不代點、不還原。上傳照片的落點在第 3 步後常駐地圖，退出後保留，只有按「只看原始資料」才清除。原本第 4 步起會隱藏落點。
+- 地圖上方列出各上傳照片的落點切片與張數（估計，可點選跳到該群）；treemap 相關格子除綠色虛框外，加註「上傳 n 張」文字。
+- 切片標為「虛假」即自動加入 CoRM 再訓練清單，改標即移出，移除「加入再訓練」按鈕；匯入標註時同步清單。標註於展示模式中也存入 localStorage。
+- 驗證：Mac 本機 Chrome（Playwright channel chrome）1366×768 跑 offline 單檔 8 步，每步 15 個上傳落點都在，第 7 步手動標虛假後第 8 步清單有 IR-20，退出後標註、清單、落點保留，零 console error。demo_qa.cjs 尚未依新行為更新。
+- 已知限制：solarlens-offline.html 不含 3,484 張舊照片的圖層，圖 5 點舊照片會顯示缺資料；完整展示需以 HTTP 開啟並附 inspector/（img、heat、gt、mosaic，約 485 MB）。

@@ -9,6 +9,7 @@ import torch
 from PIL import Image
 from transformers import AutoImageProcessor, AutoModel
 import umap
+from dino_vectors import encode
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "eda/embeddings")
@@ -34,10 +35,7 @@ for split, base in SPLITS.items():
         for i in range(0, len(paths), 32):
             batch = paths[i:i + 32]
             ims = [Image.open(p).convert("RGB") for p in batch]
-            with torch.no_grad():
-                out = model(**proc(images=ims, return_tensors="pt").to(device))
-            f = torch.cat([out.last_hidden_state[:, 0], out.last_hidden_state[:, 1:].mean(1)], 1)
-            feats.append(torch.nn.functional.normalize(f, dim=1).cpu().numpy())
+            feats.append(encode(ims, proc, model, device))
             for p, im in zip(batch, ims):
                 stem = os.path.basename(p)[:-4]
                 sat, black, bright = saturation(im)
