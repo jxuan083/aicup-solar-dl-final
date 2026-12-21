@@ -51,6 +51,6 @@ bash pipeline/run.sh TRAIN_DIR TEST_DIR WORK_DIR [train|infer]
 |---|---|
 | `pipeline/` | 最終提交流程（一條指令從影像到上傳檔） |
 | `src/`、`experiments/` | 模型訓練與各項對照實驗 |
-| `report_latex/IEEE_single.pdf` | 期末書面報告 |
+| `最終上傳/` | 期末書面報告（PDF）與期末簡報（PPTX）最終版 |
 | `presentation/final_deck/` | 期末簡報 |
 | `docs/dev_log/` | 開發過程紀錄（逐日進度、舊版 README） |
